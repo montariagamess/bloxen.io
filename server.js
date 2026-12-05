@@ -1,7 +1,7 @@
 /* Bloxen.io server (v0.5) — by Montaria Games
  *
  *   npm i ws
- *   OWNER_KEY=choose-a-long-secret PUBLIC_URL=https://your-server.example.com SITE_URL=https://yourname.github.io/bloxen node server.js
+ *   OWNER_KEY=choose-a-long-secret PUBLIC_URL=https://your-server.example.com SITE_URL=https://montariagamess.github.io/bloxen node server.js
  *
  * WHAT THIS SERVER DOES
  *  - Accounts: the first player to join with a username claims it and gets a private token (kept in their browser).
