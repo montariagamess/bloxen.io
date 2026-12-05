@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1020">
+  <title>Bloxen.io | Montaria Games</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><polygon points='32,4 58,19 32,34 6,19' fill='%236bff6b'/><polygon points='6,19 32,34 32,62 6,47' fill='%238a5a33'/><polygon points='58,19 32,34 32,62 58,47' fill='%235f3d22'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    { "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
+  </script>
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <div id="underwater"></div>
+  <div id="loading" class="screen hidden">
+    <div class="ld-card">
+      <div id="loadArt"></div>
+      <h2 id="loadTitle"></h2>
+      <p id="loadTip"></p>
+      <div id="loadBar"><i></i></div>
+      <small>Montaria Games • Bloxen.io</small>
+    </div>
+  </div>
+  <div id="blind" class="hidden"><span>🙈 Close your eyes… the hiders are hiding!</span></div>
+  <div id="big"></div>
+  <div id="lookpad" class="hidden"></div>
+
+  <!-- ============ TITLE SCREEN ============ -->
+  <div id="menu" class="screen">
+    <div class="settings">
+      <button id="settingsBtn" class="gear" title="Settings">⚙️</button>
+      <ul id="settingsMenu" class="dropdown hidden">
+        <li data-modal="news">📰 <span data-i18n="news">News</span></li>
+        <li data-modal="languages">🌐 <span data-i18n="languages">Languages</span></li>
+        <li data-modal="privacy">🔒 <span data-i18n="privacy">Privacy Policy</span></li>
+        <li data-modal="contacts">✉️ <span data-i18n="contacts">Contacts</span></li>
+        <li data-modal="socials">🔗 <span data-i18n="socials">Socials</span></li>
+        <li data-modal="about">ℹ️ <span data-i18n="about">About Us</span></li>
+        <li data-modal="account">👤 <span data-i18n="account">Account</span></li>
+        <li id="muteLi"></li>
+      </ul>
+    </div>
+
+    <div class="menu-card">
+      <h1 class="logo-wrap">
+        <svg class="logo-svg" viewBox="0 0 470 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bloxen.io">
+          <defs>
+            <linearGradient id="gTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9dff7a"/><stop offset="1" stop-color="#46c846"/></linearGradient>
+            <linearGradient id="gWord" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b4ff8f"/><stop offset="1" stop-color="#3fc03f"/></linearGradient>
+            <linearGradient id="gGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff08a"/><stop offset="1" stop-color="#ffb520"/></linearGradient>
+          </defs>
+          <g transform="translate(6,6)" stroke-linejoin="round">
+            <polygon points="70,10 125,40 70,70 15,40" fill="url(#gTop)"/>
+            <polygon points="15,40 70,70 70,132 15,102" fill="#8a5a33"/>
+            <polygon points="125,40 70,70 70,132 125,102" fill="#5f3d22"/>
+            <polygon points="15,40 70,70 70,87 58,80 52,93 40,85 32,77 15,69" fill="#4fcf4f"/>
+            <polygon points="125,40 70,70 70,87 82,80 88,93 100,85 108,77 125,69" fill="#2f9a2f"/>
+            <polygon points="60,22 72,28 62,34 50,28" fill="#c8ffb0" opacity=".7"/>
+            <polygon points="86,30 96,35 88,40 78,35" fill="#c8ffb0" opacity=".5"/>
+            <polygon points="28,90 40,96 40,106 28,100" fill="#6e4526"/>
+            <polygon points="48,106 60,113 60,123 48,116" fill="#8c8c92"/>
+            <polygon points="82,104 94,98 94,108 82,114" fill="#46301a"/>
+            <polygon points="100,84 112,78 112,88 100,94" fill="#7b7b80"/>
+            <polygon points="70,10 125,40 125,102 70,132 15,102 15,40" fill="none" stroke="#16341c" stroke-width="3.5"/>
+            <polyline points="15,40 70,70 125,40" fill="none" stroke="#16341c" stroke-width="3"/>
+            <line x1="70" y1="70" x2="70" y2="132" stroke="#16341c" stroke-width="3"/>
+          </g>
+          <g font-family="'Press Start 2P',monospace" font-weight="400">
+            <text x="150" y="86" font-size="42" fill="#164f16" transform="translate(4,5)">BLOXEN</text>
+            <text x="150" y="86" font-size="42" fill="url(#gWord)" stroke="#164f16" stroke-width="2.5" paint-order="stroke">BLOXEN</text>
+            <text x="150" y="130" font-size="38" fill="#7a4f00" transform="translate(4,4)">.io</text>
+            <text x="150" y="130" font-size="38" fill="url(#gGold)" stroke="#7a4f00" stroke-width="2.5" paint-order="stroke">.io</text>
+          </g>
+        </svg>
+      </h1>
+      <p class="studio">by Montaria Games</p>
+      <div class="namebox">
+        <label for="nameInput">👤 Username</label>
+        <input id="nameInput" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Your username">
+        <span id="rankPrev"></span>
+        <input id="keyInput" type="password" maxlength="40" autocomplete="off" placeholder="Rank key (optional)">
+      </div>
+      <p id="nameErr" class="nameErr"></p>
+      <p class="choose" data-i18n="choose">Choose a game mode</p>
+      <div id="modes" class="modes"></div>
+      <div class="row">
+        <button id="playBtn" class="btn big play">▶ <span data-i18n="play">Play</span></button>
+      </div>
+      <p id="netNote" class="mpnote"></p>
+      <div class="row" style="margin-top:6px">
+        <button id="skinsBtn" class="btn">🧍 <span data-i18n="skins">Skins</span></button>
+        <button id="friendsBtn" class="btn">👥 <span data-i18n="friends">Friends</span><b id="friendBadge" class="badge hidden">0</b></button>
+        <a id="discordBtn" class="btn discord" href="https://discord.gg/c4DssxKtH" target="_blank" rel="noopener">💬 <span data-i18n="discord">Join our Discord</span></a>
+      </div>
+      <div class="coins">🪙 <b id="coinCount">0</b> BloxenCoin</div>
+    </div>
+    <footer>© 2026 Montaria Games • Bloxen.io</footer>
+  </div>
+
+  <!-- ============ SKIN SHOP ============ -->
+  <div id="shop" class="screen hidden">
+    <div class="panel wide">
+      <header>
+        <h2>🧍 <span data-i18n="skins">Skins</span></h2>
+        <div class="coins">🪙 <b id="shopCoins">0</b></div>
+        <button class="close" id="shopClose">✕</button>
+      </header>
+      <div class="shop-body">
+        <div id="skinGrid" class="skin-grid"></div>
+        <div class="preview">
+          <canvas id="skinPreview" width="320" height="400"></canvas>
+          <h3 id="skinName"></h3>
+          <p id="skinDesc"></p>
+          <button id="skinAction" class="btn big"></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SETTINGS MODAL ============ -->
+  <div id="modal" class="screen hidden">
+    <div class="panel">
+      <header><h2 id="modalTitle"></h2><button class="close" id="modalClose">✕</button></header>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- ============ INVENTORY ============ -->
+  <div id="inv" class="screen hidden">
+    <div class="panel wide">
+      <header>
+        <h2>🎒 <span data-i18n="inv">Inventory</span></h2>
+        <button class="close" id="invClose">✕</button>
+      </header>
+      <p class="hint">Tap / click an item to put it in your selected hotbar slot. Place a Furnace and right-click it to cook.</p>
+      <div id="invGrid" class="inv-grid"></div>
+      <h3 class="sub" id="craftTitle">🔨 <span data-i18n="craft">Crafting</span></h3>
+      <div id="craftList" class="craft-list"></div>
+    </div>
+  </div>
+
+  <!-- ============ FURNACE ============ -->
+  <div id="furn" class="screen hidden">
+    <div class="panel wide">
+      <header>
+        <h2>🔥 <span data-i18n="furnace">Furnace</span></h2>
+        <button class="close" id="furnClose">✕</button>
+      </header>
+      <p class="hint" id="fuelInfo"></p>
+      <div id="cookBar"><i></i></div>
+      <div id="cookList" class="craft-list"></div>
+    </div>
+  </div>
+
+  <!-- ============ HUD ============ -->
+  <div id="hud" class="hidden">
+    <div id="crosshair"></div>
+    <div id="info"></div>
+    <div id="plist" class="hidden"></div>
+    <div id="chatlog"></div>
+    <div id="chatbox" class="hidden"><input id="chatInput" maxlength="120" autocomplete="off" placeholder="Type a message…"><button id="chatSend" class="btn">Send</button></div>
+    <div id="coinsHud">🪙 <span id="hudCoins">0</span></div>
+    <div id="bars"><span id="hearts"></span><span id="food"></span></div>
+    <div id="hotbar"></div>
+    <div id="itemName"></div>
+    <div id="toast"></div>
+    <div id="hurt"></div>
+  </div>
+
+  <!-- ============ TOUCH CONTROLS ============ -->
+  <div id="touch" class="hidden">
+    <div id="joy"><div id="knob"></div></div>
+    <button class="tb" id="bPlace">🧱</button>
+    <button class="tb" id="bBreak">⛏️</button>
+    <button class="tb" id="bJump">⬆️</button>
+    <button class="tb hidden" id="bFly">🕊️</button>
+    <button class="tb hidden" id="bDown">⬇️</button>
+    <div id="ttop">
+      <button class="tb sm" id="bChat">💬</button>
+      <button class="tb sm" id="bInv">🎒</button>
+      <button class="tb sm" id="bView">👁️</button>
+      <button class="tb sm" id="bPause">⏸</button>
+    </div>
+  </div>
+
+  <!-- ============ PAUSE / END ============ -->
+  <div id="pause" class="screen hidden">
+    <div class="panel">
+      <header><h2>⏸ Paused</h2></header>
+      <p class="help desk">
+        <b>WASD</b> move • <b>Space</b> jump / swim up (double-tap = fly in Creative) • <b>Shift</b> sprint<br>
+        <b>C</b> fly down • <b>Hold left click</b> mine / attack • <b>Right click</b> place / eat / use furnace<br>
+        <b>1-9 / wheel</b> hotbar • <b>E</b> inventory &amp; crafting • <b>Enter / T</b> chat • <b>V</b> third person • <b>Esc</b> pause
+      </p>
+      <p class="help mob">
+        Left stick = move (push far = sprint) • Drag the screen = look<br>
+        ⬆️ jump / swim • ⛏️ hold to mine / attack • 🧱 place / eat / furnace • 🎒 inventory • 💬 chat • 👁️ camera
+      </p>
+      <div class="row">
+        <button id="resumeBtn" class="btn big" data-i18n="resume">Resume</button>
+        <button id="pFriends" class="btn">👥 Friends</button>
+        <button id="quitBtn" class="btn" data-i18n="quit">Quit to Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="end" class="screen hidden">
+    <div class="panel">
+      <h2 id="endTitle"></h2>
+      <p id="endMsg" class="help"></p>
+      <p class="coins">🪙 <b id="endCoins"></b></p>
+      <button id="endBtn" class="btn big" data-i18n="back">Back to Menu</button>
+    </div>
+  </div>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>
