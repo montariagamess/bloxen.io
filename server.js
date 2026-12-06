@@ -1,7 +1,7 @@
 /* Bloxen.io server (v0.5) — by Montaria Games
  *
  *   npm i ws
- *   OWNER_KEY=choose-a-long-secret PUBLIC_URL=https://your-server.example.com SITE_URL=https://montariagamess.github.io/bloxen node server.js
+ *   OWNER_KEY=choose-a-long-secret PUBLIC_URL=https://your-server.example.com SITE_URL=https://yourname.github.io/bloxen node server.js
  *
  * WHAT THIS SERVER DOES
  *  - Accounts: the first player to join with a username claims it and gets a private token (kept in their browser).
@@ -28,7 +28,7 @@ const PORT = E.PORT || 8080, OWNER_KEY = E.OWNER_KEY || '', RANKS_FILE = E.RANKS
 const PUBLIC_URL = (E.PUBLIC_URL || '').replace(/\/+$/, ''), SITE_URL = E.SITE_URL || '';
 const MAX_FRIENDS = 100, MAX_REQ = 50, MAX_ROOM = 24;
 const GRANTABLE = ['developer', 'admin', 'youtuber', 'verified'];
-const MODES = ['survival', 'peaceful', 'creative', 'infection', 'skywars', 'bedwars', 'hideseek', 'parkour', 'oneblock'];
+const MODES = ['survival', 'peaceful', 'creative', 'infection', 'skywars', 'bedwars', 'hideseek', 'parkour', 'oneblock', 'war'];
 const VERIFIED_SKINS = ['vip'];
 const PROVIDERS = ['google', 'apple', 'gmail', 'email', 'discord'];
 if (!OWNER_KEY) console.warn('WARNING: OWNER_KEY is not set, so nobody can join as "Montaria Games…" yet.');
@@ -41,6 +41,10 @@ const accounts = db.accounts, identities = db.identities;
 const saveTable = () => { try { fs.writeFileSync(RANKS_FILE, JSON.stringify(table, null, 1)); } catch (e) { console.warn('ranks save failed', e.message); } };
 let saveT = 0;
 const saveDb = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { fs.writeFileSync(ACCOUNTS_FILE, JSON.stringify(db)); } catch (e) { console.warn('accounts save failed', e.message); } }, 300); };
+
+/* ---------- Bloxen War config (Red vs Blue, real players only) ---------- */
+const WAR = { COUNT: Number(E.WAR_COUNT) || 15, MATCH: Number(E.WAR_MATCH) || 300, END: Number(E.WAR_END) || 12, HP: 100, RESPAWN: Number(E.WAR_RESPAWN) || 3000, REGEN_DELAY: 5000,
+  GUNS: { pistol: { dmg: 18, rate: .35, range: 70, pel: 1 }, smg: { dmg: 9, rate: .09, range: 50, pel: 1 }, rifle: { dmg: 14, rate: .13, range: 90, pel: 1 }, shotgun: { dmg: 12, rate: .85, range: 26, pel: 8 }, sniper: { dmg: 80, rate: 1.4, range: 180, pel: 1 } } };
 
 /* ---------- helpers ---------- */
 const normName = n => String(n || '').trim().replace(/\s+/g, ' ').toLowerCase();
@@ -128,8 +132,70 @@ function youMsg(me, token) { return { t: 'you', name: me.name, ranks: me.ranks, 
 const bcastRoom = (me, m) => { if (me.room) me.room.clients.forEach(c => c !== me && send(c, m)); };
 function leaveRoom(me) {
   if (!me.room) return; const r = me.room; r.clients.delete(me.id); bcastRoom(me, { t: 'leave', id: me.id }); me.room = null;
-  if (!r.clients.size) r.edits.clear();
+  const wasWar = !!me.war; me.war = null; if (wasWar && r.war && r.clients.size) warBroadcast(r);
+  if (!r.clients.size) { r.edits.clear(); r.war = null; }
 }
+/* ---------- Bloxen War ---------- */
+const skinOf = c => c.war ? c.war.team : c.skin; // team names double as skin ids ('red' / 'blue')
+const warPlayers = room => [...room.clients.values()].filter(c => c.war);
+const warCounts = room => { const p = warPlayers(room); return { nr: p.filter(c => c.war.team === 'red').length, nb: p.filter(c => c.war.team === 'blue').length }; };
+function warState(room) {
+  const W = room.war, n = warCounts(room), now = Date.now();
+  return { t: 'war', phase: W.phase, left: W.phase === 'wait' ? 0 : Math.max(0, Math.ceil((W.until - now) / 1000)), red: W.kills.red, blue: W.kills.blue, nr: n.nr, nb: n.nb,
+    players: warPlayers(room).map(c => ({ id: c.id, name: c.name, team: c.war.team, kills: c.war.kills, deaths: c.war.deaths })) };
+}
+function warBroadcast(room) { if (!room.war) return; const m = warState(room); room.clients.forEach(c => send(c, m)); }
+function warJoin(me, room, want) {
+  room.war ??= { phase: 'wait', until: 0, kills: { red: 0, blue: 0 }, lastBc: 0 };
+  const n = warCounts(room); let team = want === 'blue' ? 'blue' : 'red';
+  const mine = team === 'red' ? n.nr : n.nb, other = team === 'red' ? n.nb : n.nr; if (mine - other >= 2) team = team === 'red' ? 'blue' : 'red'; // auto-balance
+  me.war = { team, hp: WAR.HP, kills: 0, deaths: 0, dead: false, respawnAt: 0, nextShot: 0, lastSeq: -1, lastHit: 0, hitTargets: new Set() };
+}
+function warResetPlayers(room) { for (const c of warPlayers(room)) Object.assign(c.war, { hp: WAR.HP, kills: 0, deaths: 0, dead: false, lastHit: 0 }); }
+function warStart(room) {
+  const W = room.war, now = Date.now(); W.phase = 'play'; W.until = now + WAR.MATCH * 1000; W.kills = { red: 0, blue: 0 }; warResetPlayers(room);
+  room.clients.forEach(c => { send(c, { t: 'war_start', left: WAR.MATCH }); warPlayers(room).forEach(o => send(c, { t: 'pdead', id: o.id, dead: false })); });
+}
+function warEnd(room, forfeit) {
+  const W = room.war, n = warCounts(room); let winner = 'draw';
+  if (forfeit) winner = n.nr > 0 ? 'red' : n.nb > 0 ? 'blue' : 'draw'; else if (W.kills.red !== W.kills.blue) winner = W.kills.red > W.kills.blue ? 'red' : 'blue';
+  const players = warPlayers(room).map(c => ({ id: c.id, name: c.name, team: c.war.team, kills: c.war.kills, deaths: c.war.deaths }));
+  room.clients.forEach(c => send(c, { t: 'war_end', winner, red: W.kills.red, blue: W.kills.blue, forfeit, players }));
+  W.phase = 'end'; W.until = Date.now() + WAR.END * 1000;
+}
+function warShoot(me, m) {
+  const room = me.room, W = room && room.war; if (!W || W.phase !== 'play' || !me.war || me.war.dead) return;
+  const g = WAR.GUNS[String(m.gun)]; if (!g) return; const now = Date.now(), seq = Number.isInteger(m.s) ? m.s : -1;
+  if (seq !== me.war.lastSeq) { if (now < me.war.nextShot) return; me.war.nextShot = now + g.rate * 750; me.war.lastSeq = seq; me.war.hitTargets = new Set(); } // one shot may hit several targets (shotgun)
+  const tc = [...room.clients.values()].find(c => c.id === m.target);
+  if (!tc || tc === me || !tc.war || tc.war.dead || tc.war.team === me.war.team || me.war.hitTargets.has(tc.id)) return;
+  me.war.hitTargets.add(tc.id);
+  if (!me.pos || !tc.pos || Math.hypot(me.pos.x - tc.pos.x, me.pos.y - tc.pos.y, me.pos.z - tc.pos.z) > g.range + 5) return;
+  const n = Math.max(1, Math.min(g.pel, Math.floor(Number(m.n)) || 1)), head = !!m.head && g.pel === 1, dmg = Math.round(g.dmg * n * (head ? 1.5 : 1));
+  tc.war.hp -= dmg; tc.war.lastHit = now;
+  if (tc.war.hp > 0) return send(tc, { t: 'war_hp', hp: tc.war.hp });
+  tc.war.hp = 0; tc.war.dead = true; tc.war.deaths++; tc.war.respawnAt = now + WAR.RESPAWN; me.war.kills++; W.kills[me.war.team]++;
+  send(tc, { t: 'war_hp', hp: 0 }); send(tc, { t: 'war_dead', by: me.name });
+  room.clients.forEach(c => { send(c, { t: 'war_kill', killer: me.name, victim: tc.name, gun: String(m.gun), kt: me.war.team, vt: tc.war.team }); if (c !== tc) send(c, { t: 'pdead', id: tc.id, dead: true }); });
+  warBroadcast(room);
+}
+function warTick() {
+  const now = Date.now();
+  for (const room of Object.values(rooms)) {
+    const W = room.war; if (!W) continue; const n = warCounts(room), both = n.nr > 0 && n.nb > 0; let changed = false;
+    if (W.phase === 'wait') { if (both) { W.phase = 'count'; W.until = now + WAR.COUNT * 1000; changed = true; } }
+    else if (W.phase === 'count') { if (!both) { W.phase = 'wait'; changed = true; } else if (now >= W.until) { warStart(room); changed = true; } }
+    else if (W.phase === 'play') { if (!both) { warEnd(room, true); changed = true; } else if (now >= W.until) { warEnd(room, false); changed = true; } }
+    else if (W.phase === 'end' && now >= W.until) { W.phase = 'wait'; W.kills = { red: 0, blue: 0 }; warResetPlayers(room); changed = true; }
+    if (W.phase === 'play') for (const c of warPlayers(room)) {
+      const w = c.war;
+      if (w.dead && now >= w.respawnAt) { w.dead = false; w.hp = WAR.HP; w.lastHit = now; send(c, { t: 'war_hp', hp: w.hp }); send(c, { t: 'war_respawn' }); room.clients.forEach(o => o !== c && send(o, { t: 'pdead', id: c.id, dead: false })); }
+      else if (!w.dead && w.hp < WAR.HP && now - w.lastHit > WAR.REGEN_DELAY) { w.hp = Math.min(WAR.HP, w.hp + 3); send(c, { t: 'war_hp', hp: w.hp }); }
+    }
+    if (changed || now - (W.lastBc || 0) >= 1000) { W.lastBc = now; warBroadcast(room); }
+  }
+}
+setInterval(warTick, 250).unref();
 
 /* ---------- friends ---------- */
 function friendAdd(me, raw) {
@@ -284,15 +350,18 @@ wss.on('connection', (ws, req) => {
         leaveRoom(me); const room = rooms[mode] ??= { clients: new Map(), edits: new Map() };
         if (room.clients.size >= MAX_ROOM) { me.mode = null; return send(me, { t: 'sys', text: 'That game is full right now. You are playing solo.' }); }
         me.mode = mode; me.room = room; send(me, { t: 'room', mode, count: room.clients.size + 1 });
-        room.clients.forEach(c => send(me, { t: 'join', id: c.id, name: c.name, skin: c.skin, ranks: c.ranks }));
+        if (mode === 'war') warJoin(me, room, m.team); else me.war = null;
+        room.clients.forEach(c => { send(me, { t: 'join', id: c.id, name: c.name, skin: skinOf(c), ranks: c.ranks, team: c.war ? c.war.team : undefined }); if (c.war && c.war.dead) send(me, { t: 'pdead', id: c.id, dead: true }); });
         room.edits.forEach((id, k) => { const [x, y, z] = k.split(',').map(Number); send(me, { t: 'b', x, y, z, id }); });
-        room.clients.set(me.id, me); bcastRoom(me, { t: 'join', id: me.id, name: me.name, skin: me.skin, ranks: me.ranks }); presence(me, true); return;
+        room.clients.set(me.id, me); bcastRoom(me, { t: 'join', id: me.id, name: me.name, skin: skinOf(me), ranks: me.ranks, team: me.war ? me.war.team : undefined }); presence(me, true);
+        if (me.war) { send(me, { t: 'war_you', team: me.war.team }); warBroadcast(room); } return;
       }
       if (m.t === 'menu') { leaveRoom(me); me.mode = null; presence(me, true); return; }
       if (!me.room) return;
-      if (m.t === 'p') { if (![m.x, m.y, m.z, m.yaw].every(Number.isFinite)) return; bcastRoom(me, { t: 'p', id: me.id, x: m.x, y: m.y, z: m.z, yaw: m.yaw }); }
+      if (m.t === 'shoot') return warShoot(me, m);
+      if (m.t === 'p') { if (![m.x, m.y, m.z, m.yaw].every(Number.isFinite)) return; me.pos = { x: m.x, y: m.y, z: m.z }; bcastRoom(me, { t: 'p', id: me.id, x: m.x, y: m.y, z: m.z, yaw: m.yaw }); }
       else if (m.t === 'b') {
-        if (![m.x, m.y, m.z, m.id].every(Number.isInteger) || m.y < 0 || m.y >= 64 || m.id < 0 || m.id > 60 || Math.abs(m.x) > 100000 || Math.abs(m.z) > 100000) return;
+        if (![m.x, m.y, m.z, m.id].every(Number.isInteger) || m.y < 0 || m.y >= 64 || m.id < 0 || m.id > 127 || Math.abs(m.x) > 100000 || Math.abs(m.z) > 100000) return;
         if (me.room.edits.size < 100000) me.room.edits.set(`${m.x},${m.y},${m.z}`, m.id);
         bcastRoom(me, { t: 'b', x: m.x, y: m.y, z: m.z, id: m.id });
       } else if (m.t === 'chat') {
