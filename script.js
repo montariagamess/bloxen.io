@@ -2,9 +2,9 @@ import * as THREE from 'three';
 /* =========================================================
    BLOXEN.IO v0.6 — by Montaria Games
    Online play, friends & account linking need server.js (v0.5):
-   put its WebSocket URL here, e.g. 'wss://your-server.example.com'.
+   put its WebSocket URL here,  'wss://your-server.example.com'.
    ========================================================= */
-const MULTIPLAYER_URL = ''; // e.g. 'wss://your-server.example.com'
+const MULTIPLAYER_URL = '';  'wss://montariagamess.github.io/bloxen.io'
 const DISCORD_URL = 'https://discord.gg/c4DssxKtH';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
