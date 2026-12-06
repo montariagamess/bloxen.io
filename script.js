@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 /* =========================================================
-   BLOXEN.IO v0.5 — by Montaria Games
+   BLOXEN.IO v0.6 — by Montaria Games
    Online play, friends & account linking need server.js (v0.5):
-   put its WebSocket URL here, e.g. 'wss://montariagamess.github.io'.
+   put its WebSocket URL here, e.g. 'wss://your-server.example.com'.
    ========================================================= */
-const MULTIPLAYER_URL = 'wss://montariagamess.github.io';
-const DISCORD_URL = 'https://discord.gg/vaCmgUWz';
+const MULTIPLAYER_URL = ''; // e.g. 'wss://your-server.example.com'
+const DISCORD_URL = 'https://discord.gg/c4DssxKtH';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const V3 = THREE.Vector3;
@@ -42,14 +42,27 @@ const rankBadge = r => { const k = topRank(r); if (!k) return ''; return `<span 
 const nameHtml = (n, r) => `${rankBadge(r)}<b style="color:${rankColor(r)}">${esc(n)}</b>`;
 
 /* ---------------- Languages (missing keys fall back to English) ---------------- */
-const LANGS = { en: 'English', es: 'Español', fr: 'Français', de: 'Deutsch', pt: 'Português', ar: 'العربية' };
+const LANGS = { en: 'English', es: 'Español', fr: 'Français', de: 'Deutsch', pt: 'Português', ar: 'العربية', ja: "日本語", ko: "한국어", zh: "中文（简体）", ru: "Русский", it: "Italiano", tr: "Türkçe", id: "Bahasa Indonesia", hi: "हिन्दी", pl: "Polski", nl: "Nederlands", vi: "Tiếng Việt", th: "ไทย", uk: "Українська" };
 const T = {
   en: { play: 'Play', friends: 'Friends', account: 'Account', news: 'News', languages: 'Languages', privacy: 'Privacy Policy', contacts: 'Contacts', socials: 'Socials', about: 'About Us', skins: 'Skins', resume: 'Resume', quit: 'Quit to Menu', back: 'Back to Menu', buy: 'Buy', equip: 'Equip', equipped: 'Equipped', choose: 'Choose a game mode', inv: 'Inventory', craft: 'Crafting', discord: 'Join our Discord', solo: 'Singleplayer', multi: 'Multiplayer', furnace: 'Furnace' },
-  es: { news: 'Noticias', languages: 'Idiomas', privacy: 'Política de privacidad', contacts: 'Contactos', socials: 'Redes sociales', about: 'Sobre nosotros', solo: 'Un jugador', multi: 'Multijugador', resume: 'Continuar', quit: 'Salir al menú', back: 'Volver al menú', buy: 'Comprar', equip: 'Equipar', equipped: 'Equipado', choose: 'Elige un modo de juego', inv: 'Inventario', craft: 'Fabricación', discord: 'Únete a nuestro Discord' },
-  fr: { news: 'Actualités', languages: 'Langues', privacy: 'Politique de confidentialité', contacts: 'Contacts', socials: 'Réseaux sociaux', about: 'À propos', solo: 'Solo', multi: 'Multijoueur', resume: 'Reprendre', quit: 'Quitter vers le menu', back: 'Retour au menu', buy: 'Acheter', equip: 'Équiper', equipped: 'Équipé', choose: 'Choisis un mode de jeu', inv: 'Inventaire', craft: 'Fabrication', discord: 'Rejoins notre Discord' },
-  de: { news: 'Neuigkeiten', languages: 'Sprachen', privacy: 'Datenschutz', contacts: 'Kontakt', socials: 'Soziale Medien', about: 'Über uns', solo: 'Einzelspieler', multi: 'Mehrspieler', resume: 'Fortsetzen', quit: 'Zum Menü', back: 'Zurück zum Menü', buy: 'Kaufen', equip: 'Anlegen', equipped: 'Angelegt', choose: 'Wähle einen Spielmodus', inv: 'Inventar', craft: 'Herstellen', discord: 'Tritt unserem Discord bei' },
-  pt: { news: 'Notícias', languages: 'Idiomas', privacy: 'Política de Privacidade', contacts: 'Contactos', socials: 'Redes Sociais', about: 'Sobre Nós', solo: 'Um jogador', multi: 'Multijogador', resume: 'Continuar', quit: 'Sair para o menu', back: 'Voltar ao menu', buy: 'Comprar', equip: 'Equipar', equipped: 'Equipado', choose: 'Escolhe um modo de jogo', inv: 'Inventário', craft: 'Criação', discord: 'Entra no nosso Discord' },
-  ar: { news: 'الأخبار', languages: 'اللغات', privacy: 'سياسة الخصوصية', contacts: 'اتصل بنا', socials: 'التواصل الاجتماعي', about: 'من نحن', solo: 'لاعب واحد', multi: 'متعدد اللاعبين', resume: 'متابعة', quit: 'الخروج إلى القائمة', back: 'العودة إلى القائمة', buy: 'شراء', equip: 'ارتداء', equipped: 'مرتدى', choose: 'اختر وضع اللعب', inv: 'الحقيبة', craft: 'الصناعة', discord: 'انضم إلى ديسكورد' }
+  es: { news: 'Noticias', languages: 'Idiomas', privacy: 'Política de privacidad', contacts: 'Contactos', socials: 'Redes sociales', about: 'Sobre nosotros', solo: 'Un jugador', multi: 'Multijugador', resume: 'Continuar', quit: 'Salir al menú', back: 'Volver al menú', buy: 'Comprar', equip: 'Equipar', equipped: 'Equipado', choose: 'Elige un modo de juego', inv: 'Inventario', craft: 'Fabricación', discord: 'Únete a nuestro Discord', play: "Jugar", friends: "Amigos", account: "Cuenta", skins: "Skins", furnace: "Horno" },
+  fr: { news: 'Actualités', languages: 'Langues', privacy: 'Politique de confidentialité', contacts: 'Contacts', socials: 'Réseaux sociaux', about: 'À propos', solo: 'Solo', multi: 'Multijoueur', resume: 'Reprendre', quit: 'Quitter vers le menu', back: 'Retour au menu', buy: 'Acheter', equip: 'Équiper', equipped: 'Équipé', choose: 'Choisis un mode de jeu', inv: 'Inventaire', craft: 'Fabrication', discord: 'Rejoins notre Discord', play: "Jouer", friends: "Amis", account: "Compte", skins: "Skins", furnace: "Four" },
+  de: { news: 'Neuigkeiten', languages: 'Sprachen', privacy: 'Datenschutz', contacts: 'Kontakt', socials: 'Soziale Medien', about: 'Über uns', solo: 'Einzelspieler', multi: 'Mehrspieler', resume: 'Fortsetzen', quit: 'Zum Menü', back: 'Zurück zum Menü', buy: 'Kaufen', equip: 'Anlegen', equipped: 'Angelegt', choose: 'Wähle einen Spielmodus', inv: 'Inventar', craft: 'Herstellen', discord: 'Tritt unserem Discord bei', play: "Spielen", friends: "Freunde", account: "Konto", skins: "Skins", furnace: "Ofen" },
+  pt: { news: 'Notícias', languages: 'Idiomas', privacy: 'Política de Privacidade', contacts: 'Contactos', socials: 'Redes Sociais', about: 'Sobre Nós', solo: 'Um jogador', multi: 'Multijogador', resume: 'Continuar', quit: 'Sair para o menu', back: 'Voltar ao menu', buy: 'Comprar', equip: 'Equipar', equipped: 'Equipado', choose: 'Escolhe um modo de jogo', inv: 'Inventário', craft: 'Criação', discord: 'Entra no nosso Discord', play: "Jogar", friends: "Amigos", account: "Conta", skins: "Skins", furnace: "Fornalha" },
+  ar: { news: 'الأخبار', languages: 'اللغات', privacy: 'سياسة الخصوصية', contacts: 'اتصل بنا', socials: 'التواصل الاجتماعي', about: 'من نحن', solo: 'لاعب واحد', multi: 'متعدد اللاعبين', resume: 'متابعة', quit: 'الخروج إلى القائمة', back: 'العودة إلى القائمة', buy: 'شراء', equip: 'ارتداء', equipped: 'مرتدى', choose: 'اختر وضع اللعب', inv: 'الحقيبة', craft: 'الصناعة', discord: 'انضم إلى ديسكورد', play: 'العب', friends: 'الأصدقاء', account: 'الحساب', skins: 'الأزياء', furnace: 'الفرن' },
+  ja: { play: "プレイ", friends: "フレンド", account: "アカウント", news: "お知らせ", languages: "言語", privacy: "プライバシーポリシー", contacts: "お問い合わせ", socials: "SNS", about: "会社情報", skins: "スキン", resume: "再開", quit: "メニューに戻る", back: "メニューへ戻る", buy: "購入", equip: "装備", equipped: "装備中", choose: "ゲームモードを選択", inv: "インベントリ", craft: "クラフト", discord: "Discordに参加", furnace: "かまど" },
+  ko: { play: "플레이", friends: "친구", account: "계정", news: "소식", languages: "언어", privacy: "개인정보 처리방침", contacts: "문의", socials: "소셜", about: "회사 소개", skins: "스킨", resume: "계속하기", quit: "메뉴로 나가기", back: "메뉴로 돌아가기", buy: "구매", equip: "장착", equipped: "장착됨", choose: "게임 모드를 선택하세요", inv: "인벤토리", craft: "제작", discord: "디스코드 참여", furnace: "화로" },
+  zh: { play: "开始游戏", friends: "好友", account: "账号", news: "新闻", languages: "语言", privacy: "隐私政策", contacts: "联系我们", socials: "社交媒体", about: "关于我们", skins: "皮肤", resume: "继续", quit: "返回菜单", back: "返回菜单", buy: "购买", equip: "装备", equipped: "已装备", choose: "选择游戏模式", inv: "背包", craft: "合成", discord: "加入我们的 Discord", furnace: "熔炉" },
+  ru: { play: "Играть", friends: "Друзья", account: "Аккаунт", news: "Новости", languages: "Языки", privacy: "Политика конфиденциальности", contacts: "Контакты", socials: "Соцсети", about: "О нас", skins: "Скины", resume: "Продолжить", quit: "В меню", back: "Назад в меню", buy: "Купить", equip: "Надеть", equipped: "Надето", choose: "Выбери режим игры", inv: "Инвентарь", craft: "Создание", discord: "Наш Discord", furnace: "Печь" },
+  it: { play: "Gioca", friends: "Amici", account: "Account", news: "Novità", languages: "Lingue", privacy: "Privacy", contacts: "Contatti", socials: "Social", about: "Chi siamo", skins: "Skin", resume: "Riprendi", quit: "Esci al menu", back: "Torna al menu", buy: "Compra", equip: "Equipaggia", equipped: "Equipaggiato", choose: "Scegli una modalità di gioco", inv: "Inventario", craft: "Creazione", discord: "Unisciti al Discord", furnace: "Fornace" },
+  tr: { play: "Oyna", friends: "Arkadaşlar", account: "Hesap", news: "Haberler", languages: "Diller", privacy: "Gizlilik Politikası", contacts: "İletişim", socials: "Sosyal Medya", about: "Hakkımızda", skins: "Görünümler", resume: "Devam Et", quit: "Menüye Dön", back: "Menüye Dön", buy: "Satın Al", equip: "Kuşan", equipped: "Kuşanıldı", choose: "Bir oyun modu seç", inv: "Envanter", craft: "Üretim", discord: "Discord'a Katıl", furnace: "Fırın" },
+  id: { play: "Main", friends: "Teman", account: "Akun", news: "Berita", languages: "Bahasa", privacy: "Kebijakan Privasi", contacts: "Kontak", socials: "Media Sosial", about: "Tentang Kami", skins: "Skin", resume: "Lanjutkan", quit: "Keluar ke Menu", back: "Kembali ke Menu", buy: "Beli", equip: "Pakai", equipped: "Dipakai", choose: "Pilih mode permainan", inv: "Inventaris", craft: "Membuat", discord: "Gabung Discord", furnace: "Tungku" },
+  hi: { play: "खेलें", friends: "दोस्त", account: "खाता", news: "समाचार", languages: "भाषाएँ", privacy: "गोपनीयता नीति", contacts: "संपर्क", socials: "सोशल मीडिया", about: "हमारे बारे में", skins: "स्किन", resume: "जारी रखें", quit: "मेनू पर जाएँ", back: "मेनू पर वापस", buy: "खरीदें", equip: "पहनें", equipped: "पहना हुआ", choose: "गेम मोड चुनें", inv: "इन्वेंटरी", craft: "क्राफ्टिंग", discord: "हमारे डिस्कॉर्ड से जुड़ें", furnace: "भट्ठी" },
+  pl: { play: "Graj", friends: "Znajomi", account: "Konto", news: "Aktualności", languages: "Języki", privacy: "Polityka prywatności", contacts: "Kontakt", socials: "Social media", about: "O nas", skins: "Skórki", resume: "Wznów", quit: "Wyjdź do menu", back: "Powrót do menu", buy: "Kup", equip: "Załóż", equipped: "Założone", choose: "Wybierz tryb gry", inv: "Ekwipunek", craft: "Wytwarzanie", discord: "Dołącz do Discorda", furnace: "Piec" },
+  nl: { play: "Spelen", friends: "Vrienden", account: "Account", news: "Nieuws", languages: "Talen", privacy: "Privacybeleid", contacts: "Contact", socials: "Socials", about: "Over ons", skins: "Skins", resume: "Hervatten", quit: "Naar menu", back: "Terug naar menu", buy: "Kopen", equip: "Uitrusten", equipped: "Uitgerust", choose: "Kies een spelmodus", inv: "Inventaris", craft: "Maken", discord: "Word lid van onze Discord", furnace: "Oven" },
+  vi: { play: "Chơi", friends: "Bạn bè", account: "Tài khoản", news: "Tin tức", languages: "Ngôn ngữ", privacy: "Chính sách bảo mật", contacts: "Liên hệ", socials: "Mạng xã hội", about: "Giới thiệu", skins: "Trang phục", resume: "Tiếp tục", quit: "Thoát ra menu", back: "Về menu", buy: "Mua", equip: "Trang bị", equipped: "Đã trang bị", choose: "Chọn chế độ chơi", inv: "Túi đồ", craft: "Chế tạo", discord: "Tham gia Discord", furnace: "Lò nung" },
+  th: { play: "เล่น", friends: "เพื่อน", account: "บัญชี", news: "ข่าวสาร", languages: "ภาษา", privacy: "นโยบายความเป็นส่วนตัว", contacts: "ติดต่อ", socials: "โซเชียล", about: "เกี่ยวกับเรา", skins: "สกิน", resume: "เล่นต่อ", quit: "ออกไปที่เมนู", back: "กลับเมนู", buy: "ซื้อ", equip: "สวมใส่", equipped: "สวมใส่แล้ว", choose: "เลือกโหมดเกม", inv: "คลังของ", craft: "คราฟต์", discord: "เข้าร่วม Discord", furnace: "เตาหลอม" },
+  uk: { play: "Грати", friends: "Друзі", account: "Акаунт", news: "Новини", languages: "Мови", privacy: "Політика конфіденційності", contacts: "Контакти", socials: "Соцмережі", about: "Про нас", skins: "Скіни", resume: "Продовжити", quit: "У меню", back: "Назад до меню", buy: "Купити", equip: "Вдягнути", equipped: "Вдягнено", choose: "Обери режим гри", inv: "Інвентар", craft: "Створення", discord: "Приєднатися до Discord", furnace: "Піч" }
 };
 const t = k => (T[save.lang] && T[save.lang][k]) || T.en[k] || k;
 function applyLang() {
@@ -69,7 +82,8 @@ const MODES = [
   { id: 'bedwars', name: 'Bedwars', icon: '🛏️', desc: 'Guard your bed, break theirs.' },
   { id: 'hideseek', name: 'Hide & Seek', icon: '👀', desc: 'Hide or hunt. Find them all.' },
   { id: 'parkour', name: 'Parkour', icon: '🏃', desc: '14 stages, each harder.' },
-  { id: 'oneblock', name: 'One Block', icon: '🧊', desc: 'One block, endless possibilities.' }
+  { id: 'oneblock', name: 'One Block', icon: '🧊', desc: 'One block, endless possibilities.' },
+  { id: 'war', name: 'Bloxen War', icon: '🔫', desc: 'Red vs Blue with guns. Most kills wins. Real players only.' }
 ];
 const modeInfo = id => MODES.find(m => m.id === id) || { icon: '🏠', name: 'Lobby' };
 const rc = (x, y, w, h, f, ex = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${ex}/>`;
@@ -94,6 +108,7 @@ const MODE_ART = {
   bedwars: `<rect width="160" height="100" fill="#2b2252"/>${rc(10, 70, 60, 10, '#8a8a90')}${rc(10, 80, 60, 8, '#5a5a60')}${rc(96, 70, 54, 10, '#8a8a90')}${rc(96, 80, 54, 8, '#5a5a60')}${bedArt(16, 60, '#e0385a')}${bedArt(108, 60, '#3aa0e0')}${person(62, 38, 1.3, { extra: SWORD })}${rc(130, 12, 3, 3, '#fff')}${rc(30, 14, 3, 3, '#fff')}`,
   hideseek: `<rect width="160" height="100" fill="#9ad88a"/>${rc(0, 76, 160, 24, '#5fae3b')}${person(42, 42, 1.4, { shirt: '#ffb000' })}${rc(18, 56, 52, 26, '#2f7d32')}${rc(24, 50, 16, 10, '#3f9a40')}${rc(48, 52, 16, 10, '#3f9a40')}${person(114, 52, 1, { shirt: '#d03030' })}<circle cx="104" cy="50" r="14" fill="rgba(255,255,255,.22)" stroke="#fff" stroke-width="3"/><line x1="94" y1="60" x2="82" y2="74" stroke="#fff" stroke-width="4"/><text x="100" y="22" font-size="22">👀</text>`,
   parkour: `<rect width="160" height="100" fill="#a8dcff"/>${rc(8, 80, 26, 14, '#8a3ad6')}${rc(44, 70, 22, 12, '#ff8a2a')}${rc(76, 58, 20, 12, '#2ad6c4')}${rc(110, 44, 26, 12, '#38e07a')}${rc(132, 14, 3, 30, '#ddd')}<polygon points="135,14 153,20 135,26" fill="#e03030"/>${person(58, 34, 1.1, { point: -40 })}`,
+  war: `<rect width="160" height="100" fill="#2a2f45"/>${rc(0, 74, 160, 26, '#4a5a3a')}${rc(0, 82, 160, 18, '#5a4a32')}${rc(66, 58, 28, 18, '#7a5a3a')}${rc(66, 58, 28, 3, '#9a7a5a')}${person(30, 50, 1.3, { shirt: '#d62a2a', pants: '#5a1a1a', extra: rc(8, 3, 14, 3.5, '#2a2a2e') + rc(20, 2, 3, 2, '#ffd23a') })}<g transform="translate(160 0) scale(-1 1)">${person(30, 50, 1.3, { shirt: '#2a62d6', pants: '#1c3d94', extra: rc(8, 3, 14, 3.5, '#2a2a2e') + rc(20, 2, 3, 2, '#ffd23a') })}</g><line x1="58" y1="44" x2="102" y2="44" stroke="#ffe27a" stroke-width="1.6" stroke-dasharray="4 3"/><line x1="102" y1="48" x2="60" y2="48" stroke="#ffe27a" stroke-width="1.6" stroke-dasharray="4 3"/><text x="64" y="26" font-size="16" font-weight="900" fill="#fff" stroke="#000" stroke-width=".6">VS</text><rect x="8" y="8" width="28" height="9" fill="#d62a2a"/><rect x="124" y="8" width="28" height="9" fill="#2a62d6"/>`,
   oneblock: `<rect width="160" height="100" fill="#0b1030"/>${rc(12, 12, 2, 2, '#fff')}${rc(70, 8, 2, 2, '#fff')}${rc(140, 18, 2, 2, '#fff')}${rc(120, 70, 2, 2, '#fff')}${rc(50, 30, 2, 2, '#fff')}${cube(98, 34, 30, '#6fd04a', '#7a5233', '#5f3d22')}${rc(14, 74, 40, 6, '#5fae3b')}${rc(14, 80, 40, 8, '#7a5233')}${person(34, 52, 1.1, { extra: PICK })}`
 };
 
@@ -101,21 +116,23 @@ const MODE_ART = {
 // 1 grass 2 dirt 3 stone 4 log 5 leaves 6 sand 7 planks 8 bricks 9 snow 10/11 wool 12 glow 13 bedrock 14 water 15 ice 16 cactus
 // 17 snowy grass 18 sandstone 19 spruce leaves 20/21 beds 22 jungle leaves 23 jungle grass 24 coal 25 iron 26 gold 27 diamond
 // 28 furnace 29 metal 30-35 plants 36 checkpoint 37 finish gold 38 purple 39 orange 40 pink 41 teal
-const BLOCKS = { 1: '#5fae3b', 2: '#7a5233', 3: '#8a8a8f', 4: '#6b4a2b', 5: '#2f7d32', 6: '#e3d49a', 7: '#b88a4a', 8: '#a4472f', 9: '#f2f6ff', 10: '#d63a3a', 11: '#3a63d6', 12: '#ffe27a', 13: '#2a2a2e', 14: '#2f6fe0', 15: '#a8d8ff', 16: '#2f8a3a', 17: '#eef4fa', 18: '#d8c585', 19: '#2a5a3a', 20: '#e0385a', 21: '#3aa0e0', 22: '#1f8a2a', 23: '#3f9a2a', 24: '#2a2a30', 25: '#d8a878', 26: '#ffd83a', 27: '#3df0f0', 28: '#6e6e74', 29: '#5c6068', 36: '#38e07a', 37: '#ffd23a', 38: '#8a3ad6', 39: '#ff8a2a', 40: '#ff7bd5', 41: '#2ad6c4' };
+const BLOCKS = { 1: '#5fae3b', 2: '#7a5233', 3: '#8a8a8f', 4: '#6b4a2b', 5: '#2f7d32', 6: '#e3d49a', 7: '#b88a4a', 8: '#a4472f', 9: '#f2f6ff', 10: '#d63a3a', 11: '#3a63d6', 12: '#ffe27a', 13: '#2a2a2e', 14: '#2f6fe0', 15: '#a8d8ff', 16: '#2f8a3a', 17: '#eef4fa', 18: '#d8c585', 19: '#2a5a3a', 20: '#e0385a', 21: '#3aa0e0', 22: '#1f8a2a', 23: '#3f9a2a', 24: '#2a2a30', 25: '#d8a878', 26: '#ffd83a', 27: '#3df0f0', 28: '#6e6e74', 29: '#5c6068', 36: '#38e07a', 37: '#ffd23a', 38: '#8a3ad6', 39: '#ff8a2a', 40: '#ff7bd5', 41: '#2ad6c4', 42: '#d63a3a', 43: '#3a63d6', 44: '#3f9a3a', 45: '#f2f2f2', 46: '#e0385a', 47: '#3aa0e0', 48: '#48c46a', 49: '#9a6a30', 50: '#b8bec8', 51: '#e8c030', 52: '#3de0e0', 53: '#9a6a30', 54: '#ffd83a', 55: '#3df0f0', 56: '#d8dce0', 57: '#7a7a7e', 58: '#ffcf5a', 59: '#1c1428', 60: '#d8b030' };
+const HGT = { 42: .0625, 43: .0625, 44: .0625, 45: .0625, 46: .5625, 47: .5625, 48: .5625, 49: .875, 50: .875, 51: .875, 52: .875 }; // block heights (carpets, beds, chests)
+const CHEST_CAP = { 49: 9, 50: 18, 51: 27, 52: 36 }, isChest = b => b >= 49 && b <= 52;
 const toRGB = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 const COL = {}, COLS = {};
 for (const k in BLOCKS) COL[k] = toRGB(BLOCKS[k]);
 COL[4] = toRGB('#a98650'); COL[28] = toRGB('#8a8a90');
-const SIDE = { 1: '#76603a', 17: '#bdb6aa', 23: '#6a5a34', 4: '#5a3d22', 28: '#44444a' };
+const SIDE = { 1: '#76603a', 17: '#bdb6aa', 23: '#6a5a34', 4: '#5a3d22', 28: '#44444a', 46: '#6b4a2b', 47: '#6b4a2b', 48: '#6b4a2b', 49: '#6e4a20', 50: '#8a9098', 51: '#b89020', 52: '#20b8b8', 53: '#7a4a22' };
 for (const k in SIDE) COLS[k] = toRGB(SIDE[k]);
 const PL = { 30: toRGB('#e0302f'), 31: toRGB('#ffd23a'), 32: toRGB('#58b030'), 33: toRGB('#8a6a3a'), 34: toRGB('#3a7be0'), 35: toRGB('#ff7bd5') };
 const STEM = toRGB('#3f8a2a'), WCOL = toRGB('#3a78e8');
 const isPlant = b => b >= 30 && b <= 35;
-const isSolid = b => b !== 0 && b !== 14 && !(b >= 30 && b <= 35);
-const BNAMES = { 1: 'Grass', 2: 'Dirt', 3: 'Stone', 4: 'Log', 5: 'Leaves', 6: 'Sand', 7: 'Planks', 8: 'Bricks', 9: 'Snow', 10: 'Red Wool', 11: 'Blue Wool', 12: 'Glow Block', 15: 'Ice', 16: 'Cactus', 18: 'Sandstone', 19: 'Spruce Leaves', 22: 'Jungle Leaves', 23: 'Jungle Grass', 24: 'Coal Ore', 25: 'Iron Ore', 26: 'Gold Ore', 27: 'Diamond Ore', 28: 'Furnace', 29: 'Metal', 38: 'Purple Block', 39: 'Orange Block', 40: 'Pink Block', 41: 'Teal Block' };
-const PLACEABLE = [7, 3, 2, 1, 4, 5, 6, 18, 8, 9, 15, 10, 11, 12, 16, 28, 29, 38, 39, 40, 41, 22, 23, 24, 25, 26, 27];
-const HARD = { 1: .6, 2: .5, 3: 1.6, 4: 1.2, 5: .25, 6: .5, 7: 1, 8: 2, 9: .3, 10: .5, 11: .5, 12: .6, 15: .5, 16: .4, 17: .6, 18: 1, 19: .25, 20: .3, 21: .3, 22: .25, 23: .6, 24: 2.2, 25: 3, 26: 3.4, 27: 4.2, 28: 2, 29: 2.5, 36: 1.5, 37: 2, 38: .5, 39: .5, 40: .5, 41: .5 };
-const NEED = { 3: 1, 8: 1, 24: 1, 25: 2, 26: 3, 27: 3, 28: 1, 29: 1 }; // pickaxe tier needed (survival, peaceful, one block)
+const isSolid = b => b !== 0 && b !== 14 && !(b >= 30 && b <= 35) && !(b >= 42 && b <= 45);
+const BNAMES = { 1: 'Grass', 2: 'Dirt', 3: 'Stone', 4: 'Log', 5: 'Leaves', 6: 'Sand', 7: 'Planks', 8: 'Bricks', 9: 'Snow', 10: 'Red Wool', 11: 'Blue Wool', 12: 'Glow Block', 15: 'Ice', 16: 'Cactus', 18: 'Sandstone', 19: 'Spruce Leaves', 22: 'Jungle Leaves', 23: 'Jungle Grass', 24: 'Coal Ore', 25: 'Iron Ore', 26: 'Gold Ore', 27: 'Diamond Ore', 28: 'Furnace', 29: 'Metal', 38: 'Purple Block', 39: 'Orange Block', 40: 'Pink Block', 41: 'Teal Block', 42: 'Red Carpet', 43: 'Blue Carpet', 44: 'Green Carpet', 45: 'White Carpet', 46: 'Red Bed', 47: 'Blue Bed', 48: 'Green Bed', 49: 'Wooden Chest', 50: 'Iron Chest', 51: 'Gold Chest', 52: 'Diamond Chest', 53: 'Bookshelf', 54: 'Gold Block', 55: 'Diamond Block', 56: 'Iron Block', 57: 'Cobblestone', 58: 'Lantern', 59: 'Obsidian', 60: 'Hay Bale' };
+const PLACEABLE = [7, 3, 2, 1, 4, 5, 6, 18, 8, 9, 15, 10, 11, 12, 16, 28, 29, 38, 39, 40, 41, 22, 23, 24, 25, 26, 27, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60];
+const HARD = { 1: .6, 2: .5, 3: 1.6, 4: 1.2, 5: .25, 6: .5, 7: 1, 8: 2, 9: .3, 10: .5, 11: .5, 12: .6, 15: .5, 16: .4, 17: .6, 18: 1, 19: .25, 20: .3, 21: .3, 22: .25, 23: .6, 24: 2.2, 25: 3, 26: 3.4, 27: 4.2, 28: 2, 29: 2.5, 36: 1.5, 37: 2, 38: .5, 39: .5, 40: .5, 41: .5, 42: .1, 43: .1, 44: .1, 45: .1, 46: .3, 47: .3, 48: .3, 49: 1.5, 50: 2, 51: 2, 52: 2.5, 53: 1, 54: 3, 55: 4, 56: 3, 57: 1.6, 58: .4, 59: 6, 60: .4 };
+const NEED = { 3: 1, 8: 1, 24: 1, 25: 2, 26: 3, 27: 3, 28: 1, 29: 1, 54: 2, 55: 3, 56: 2, 57: 1, 59: 4 }; // pickaxe tier needed (survival, peaceful, one block)
 const ORE = { 24: ['coal', 0], 25: ['rawiron', 1], 26: ['rawgold', 3], 27: ['diamond', 6] };
 
 /* ---------------- Items: food, materials, tools ---------------- */
@@ -124,13 +141,27 @@ const ITEMS = {
   chicken: { n: 'Cooked Chicken', i: '🍗', f: 7 }, steak: { n: 'Steak', i: '🥩', f: 9 }, pork: { n: 'Cooked Pork', i: '🥓', f: 8 }, mutton: { n: 'Cooked Mutton', i: '🍖', f: 7 }, salmon: { n: 'Cooked Salmon', i: '🍣', f: 7 }, fish: { n: 'Cooked Fish', i: '🍤', f: 5 },
   rawchicken: { n: 'Raw Chicken', i: '🐔', f: 2 }, rawbeef: { n: 'Raw Beef', i: '🥩', f: 2 }, rawpork: { n: 'Raw Pork', i: '🐖', f: 2 }, rawmutton: { n: 'Raw Mutton', i: '🐑', f: 2 }, rawsalmon: { n: 'Raw Salmon', i: '🐟', f: 2 }, rawfish: { n: 'Raw Fish', i: '🐠', f: 1 },
   wheat: { n: 'Wheat', i: '🌾' }, egg: { n: 'Egg', i: '🥚' }, coal: { n: 'Coal', i: '⚫' }, rawiron: { n: 'Raw Iron', i: '🪨' }, rawgold: { n: 'Raw Gold', i: '🟡' }, ironingot: { n: 'Iron Ingot', i: '⬜' }, goldingot: { n: 'Gold Ingot', i: '🟨' }, diamond: { n: 'Diamond', i: '💎' },
+  woodsword: { n: 'Wooden Sword', i: '🗡️', sword: 6 }, ironsword: { n: 'Iron Sword', i: '🗡️', sword: 8 }, diamondsword: { n: 'Diamond Sword', i: '🗡️', sword: 11 },
+  medkit: { n: 'Medkit', i: '🩹', heal: 14 }, goldapple: { n: 'Golden Apple', i: '🍏', f: 10 }, cookie: { n: 'Cookie', i: '🍪', f: 2 }, burger: { n: 'Burger', i: '🍔', f: 9 },
+  pistol: { n: 'Pistol', i: '🔫', rate: .35, dmg: 18, range: 70, pel: 1, spread: .008, auto: false }, smg: { n: 'SMG', i: '🔫', rate: .09, dmg: 9, range: 50, pel: 1, spread: .03, auto: true },
+  rifle: { n: 'Assault Rifle', i: '🔫', rate: .13, dmg: 14, range: 90, pel: 1, spread: .012, auto: true }, shotgun: { n: 'Shotgun', i: '🔫', rate: .85, dmg: 12, range: 26, pel: 8, spread: .075, auto: false },
+  sniper: { n: 'Sniper Rifle', i: '🔫', rate: 1.4, dmg: 80, range: 180, pel: 1, spread: 0, auto: false, zoom: true },
   pick1: { n: 'Wooden Pickaxe', i: '⛏️', tier: 1, spd: 2 }, pick2: { n: 'Stone Pickaxe', i: '⛏️', tier: 2, spd: 3.5 }, pick3: { n: 'Iron Pickaxe', i: '⛏️', tier: 3, spd: 5.5 }, pick4: { n: 'Diamond Pickaxe', i: '⛏️', tier: 4, spd: 9 }
 };
 const PICKS = ['pick1', 'pick2', 'pick3', 'pick4'];
 const RECIPES = [
   { out: 7, n: 4, need: { 4: 1 } }, { out: 'bread', n: 1, need: { wheat: 3 } }, { out: 'cake', n: 1, need: { wheat: 3, egg: 2, apple: 1 } },
   { out: 28, n: 1, need: { 3: 8 } }, { out: 'pick1', n: 1, need: { 7: 5 } }, { out: 'pick2', n: 1, need: { 7: 2, 3: 3 } },
-  { out: 'pick3', n: 1, need: { 7: 2, ironingot: 3 } }, { out: 'pick4', n: 1, need: { 7: 2, diamond: 3 } }
+  { out: 'pick3', n: 1, need: { 7: 2, ironingot: 3 } }, { out: 'pick4', n: 1, need: { 7: 2, diamond: 3 } },
+  { out: 'woodsword', n: 1, need: { 7: 3 } }, { out: 'ironsword', n: 1, need: { 7: 1, ironingot: 2 } }, { out: 'diamondsword', n: 1, need: { 7: 1, diamond: 2 } },
+  { out: 42, n: 3, need: { 10: 1 } }, { out: 43, n: 3, need: { 11: 1 } }, { out: 44, n: 3, need: { 5: 2 } }, { out: 45, n: 3, need: { 9: 1 } },
+  { out: 46, n: 1, need: { 7: 3, 10: 3 } }, { out: 47, n: 1, need: { 7: 3, 11: 3 } }, { out: 48, n: 1, need: { 7: 3, 5: 3 } },
+  { out: 49, n: 1, need: { 7: 8 } }, { out: 50, n: 1, need: { 49: 1, ironingot: 8 } }, { out: 51, n: 1, need: { 49: 1, goldingot: 8 } }, { out: 52, n: 1, need: { 49: 1, diamond: 8 } },
+  { out: 53, n: 1, need: { 7: 6, wheat: 3 } }, { out: 54, n: 1, need: { goldingot: 9 } }, { out: 55, n: 1, need: { diamond: 9 } }, { out: 56, n: 1, need: { ironingot: 9 } },
+  { out: 57, n: 1, need: { 3: 1 } }, { out: 58, n: 1, need: { coal: 1, ironingot: 1 } }, { out: 59, n: 1, need: { diamond: 1, 3: 4 } }, { out: 60, n: 1, need: { wheat: 9 } },
+  { out: 'pistol', n: 1, need: { ironingot: 4, coal: 1 } }, { out: 'smg', n: 1, need: { ironingot: 6, coal: 2 } }, { out: 'rifle', n: 1, need: { ironingot: 8, coal: 3, 7: 2 } },
+  { out: 'shotgun', n: 1, need: { ironingot: 7, 7: 3 } }, { out: 'sniper', n: 1, need: { ironingot: 8, diamond: 2 } },
+  { out: 'medkit', n: 1, need: { 10: 2, goldingot: 1 } }, { out: 'goldapple', n: 1, need: { goldingot: 8, apple: 1 } }, { out: 'cookie', n: 2, need: { wheat: 2, egg: 1 } }, { out: 'burger', n: 1, need: { bread: 1, steak: 1 } }
 ];
 const COOK = [
   { in: 'rawbeef', out: 'steak', t: 4 }, { in: 'rawchicken', out: 'chicken', t: 4 }, { in: 'rawpork', out: 'pork', t: 4 }, { in: 'rawmutton', out: 'mutton', t: 4 },
@@ -138,7 +169,135 @@ const COOK = [
 ];
 const normKey = k => /^\d+$/.test(String(k)) ? +k : k;
 const itemName = k => typeof k === 'number' ? (BNAMES[k] || 'Block') : ITEMS[k].n;
-const iconHtml = k => typeof k === 'number' ? `<i style="background:${BLOCKS[k]}"></i>` : ITEMS[k].i;
+/* ---------------- Pixel-art icons (drawn with canvas, no emojis) ---------------- */
+const hex2 = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
+const shadeHex = (h, f) => { const c = hex2(h).map(v => clamp(Math.round(v * f), 0, 255)); return `rgb(${c[0]},${c[1]},${c[2]})`; };
+const mixHex = (a, b, t) => { const x = hex2(a), y = hex2(b); return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * t)).join(',')})`; };
+const ihash = (a, b, c) => { let h = (a * 374761393 + b * 668265263 + c * 1274126177) | 0; h = (h ^ (h >>> 13)) * 1103515245 | 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
+const ICON_CACHE = {};
+/* ----- block textures: returns a CSS colour for texel (tu,tv) in 0..7 on a 'top' or 'side' face ----- */
+function blockTexel(id, face, tu, tv) {
+  const base = BLOCKS[id] || '#888888', r = ihash(id, tu, tv * 3 + (face === 'top' ? 17 : 5));
+  const nz = (a = .1) => shadeHex(base, 1 - a + r * a * 2);
+  const side = face !== 'top';
+  if (id === 1 || id === 17 || id === 23) { if (!side) return nz(.12); return tv < 2 + (r < .5 ? 1 : 0) ? shadeHex(base, .95 + r * .1) : shadeHex('#7a5233', .85 + r * .3); }
+  if (id === 2) return shadeHex('#7a5233', .8 + r * .4);
+  if (id === 3) return r < .18 ? shadeHex('#8a8a8f', .7) : r > .88 ? shadeHex('#8a8a8f', 1.2) : nz(.07);
+  if (id === 57) { const k = ((tu + (tv >> 1) * 3) % 4); return k === 0 || tv % 3 === 0 && tu % 2 === 0 ? shadeHex('#5a5a5e', .8 + r * .3) : shadeHex('#8d8d92', .85 + r * .3); }
+  if (id === 4) { if (!side) { const d = Math.hypot(tu - 3.5, tv - 3.5); return Math.floor(d) % 2 ? '#8a6a3a' : '#a98650'; } return tu % 3 === 0 ? '#4a3018' : shadeHex('#6b4a2b', .85 + r * .3); }
+  if (id === 5 || id === 19 || id === 22) return r < .3 ? shadeHex(base, .7) : r > .8 ? shadeHex(base, 1.3) : shadeHex(base, .95);
+  if (id === 6 || id === 18) return id === 18 && side && tv === 3 ? shadeHex(base, .8) : nz(.07);
+  if (id === 7) { if (tv % 4 === 3) return shadeHex(base, .65); const off = ((tv >> 2) % 2) * 4; return (tu + off) % 8 === 0 ? shadeHex(base, .8) : shadeHex(base, .95 + r * .12); }
+  if (id === 8) { const row = tv >> 1, off = row % 2 ? 2 : 0; return tv % 2 === 1 || (tu + off) % 4 === 3 ? '#cfc7b8' : shadeHex(base, .9 + r * .2); }
+  if (id === 9) return nz(.04);
+  if (id === 12) { const d = Math.max(Math.abs(tu - 3.5), Math.abs(tv - 3.5)); return d < 2 ? '#fff6c0' : shadeHex(base, .95 + r * .1); }
+  if (id === 58) { const d = Math.max(Math.abs(tu - 3.5), Math.abs(tv - 3.5)); return d < 1.5 ? '#fffbe0' : d < 3 ? '#ffcf5a' : '#6a5030'; }
+  if (id === 15) return (tu + tv) % 5 === 0 ? '#e8f6ff' : nz(.06);
+  if (id === 16) return tu % 3 === 1 ? shadeHex(base, .7) : r < .1 ? '#d8e8a0' : shadeHex(base, .95);
+  if (id >= 24 && id <= 27) return r < .28 ? shadeHex(base, .9 + r * .8) : shadeHex('#8a8a8f', .85 + r * .25);
+  if (id === 28) { if (side && tu > 1 && tu < 6 && tv > 3 && tv < 7) return tv > 5 ? '#ff9a2a' : '#1a1a1e'; return nz(.08); }
+  if (id === 29) return (tu % 7 === 0 && tv % 7 === 0) ? '#2a2c30' : (tu + tv) % 7 === 0 ? shadeHex(base, 1.3) : nz(.06);
+  if (id === 53) { if (!side) return tv % 4 === 3 ? shadeHex('#b88a4a', .7) : shadeHex('#b88a4a', .95 + r * .1); if (tv % 4 === 3) return '#8a5a2b'; const cols = ['#c0392b', '#2e6bd0', '#2f9a3a', '#e0a020', '#8a3ad6', '#e8e0d0']; return shadeHex(cols[Math.floor(ihash(tu, tv >> 2, 9) * 6)], .85 + r * .3); }
+  if (id === 54 || id === 55 || id === 56) { const hl = (tu + tv === 5 || tu + tv === 6) ? 1.35 : 1; const edge = tu === 0 || tv === 0 || tu === 7 || tv === 7; return shadeHex(base, (edge ? .8 : .95) * hl + r * .06); }
+  if (id === 59) return r < .12 ? '#5a3a8a' : shadeHex('#1c1428', .7 + r * .8);
+  if (id === 60) return side ? (tu % 2 === 0 ? shadeHex(base, .85 + r * .2) : shadeHex(base, 1.05 + r * .1)) : shadeHex(base, .9 + r * .15) + '';
+  if (id >= 42 && id <= 45) { const e = tu === 0 || tv === 0 || tu === 7 || tv === 7; return e ? shadeHex(base, .78) : (tu + tv) % 2 ? shadeHex(base, .96) : shadeHex(base, 1.04); }
+  if (id >= 46 && id <= 48) { if (side) return tv < 3 ? shadeHex(base, .9 + r * .1) : '#6b4a2b'; return tv < 2 && tu > 0 && tu < 7 ? '#f4f4f4' : (tu + tv) % 4 === 0 ? shadeHex(base, 1.1) : shadeHex(base, .95); }
+  if (id >= 49 && id <= 52) {
+    const trim = id === 49 ? '#4a3018' : id === 50 ? '#7a8088' : id === 51 ? '#a07810' : '#1ea0a0';
+    if (!side) return (tu === 0 || tu === 7 || tv === 0 || tv === 7) ? trim : shadeHex(base, .9 + r * .15);
+    if (tu === 0 || tu === 7 || tv === 3 || tv === 7 || tv === 0) return trim;
+    if (tu >= 3 && tu <= 4 && tv >= 3 && tv <= 4) return id === 49 ? '#d8d8d8' : '#fff2a0';
+    return shadeHex(base, .85 + r * .25);
+  }
+  return nz(.1);
+}
+/* isometric cube icon on a 32x32 grid, drawn at 2x */
+function drawBlockIcon(ctx, id) {
+  const hgt = HGT[id] || 1, drop = Math.round(14 * (1 - hgt)); const S = 2; ctx.clearRect(0, 0, 64, 64);
+  const topY = 9 + drop, px = (x, y, c) => { ctx.fillStyle = c; ctx.fillRect(x * S, y * S, S, S); };
+  const outline = '#14101c', out = new Set(), cell = [];
+  for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) {
+    const cx = x + .5, cy = y + .5; let face = null, u = 0, v = 0;
+    if (Math.abs(cx - 16) / 14 + Math.abs(cy - topY) / 7 <= 1) { face = 'top'; const a = (cx - 16) / 14, b = (cy - topY) / 7; u = (a + b) / 2 + .5; v = (b - a) / 2 + .5; }
+    else if (cx >= 2 && cx < 16 && cy >= topY + (cx - 2) / 2 && cy <= 23 + (cx - 2) / 2) { face = 'L'; u = (cx - 2) / 14; v = (cy - (topY + (cx - 2) / 2)) / (23 - topY || 1); }
+    else if (cx >= 16 && cx <= 30 && cy >= 16 + drop - (cx - 16) / 2 && cy <= 30 - (cx - 16) / 2) { face = 'R'; u = (cx - 16) / 14; v = (cy - (16 + drop - (cx - 16) / 2)) / (14 - drop || 1); }
+    if (!face) continue; cell[y * 32 + x] = 1;
+    const tu = clamp(Math.floor(u * 8), 0, 7), tv = clamp(Math.floor(v * 8), 0, 7);
+    let col = blockTexel(id, face === 'top' ? 'top' : 'side', tu, tv);
+    const m = face === 'top' ? 1 : face === 'L' ? .78 : .58;
+    if (m !== 1) { const mm = /rgb\((\d+),(\d+),(\d+)\)/.exec(col); const c3 = mm ? [+mm[1], +mm[2], +mm[3]] : hex2(col); col = `rgb(${Math.round(c3[0] * m)},${Math.round(c3[1] * m)},${Math.round(c3[2] * m)})`; }
+    px(x, y, col);
+  }
+  for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) if (!cell[y * 32 + x]) {
+    const n = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => cell[(y + dy) * 32 + (x + dx)] && x + dx >= 0 && x + dx < 32);
+    if (n) px(x, y, outline);
+  }
+}
+/* 16x16 pixel sprites for items */
+function mkSprite(fn) {
+  const g = Array.from({ length: 16 }, () => Array(16).fill(null));
+  const P = (x, y, c) => { x = Math.round(x); y = Math.round(y); if (x >= 0 && x < 16 && y >= 0 && y < 16) g[y][x] = c; };
+  const R = (x, y, w, h, c) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) P(x + i, y + j, c); };
+  const D = (cx, cy, r, c) => { for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if ((x - cx) ** 2 + (y - cy) ** 2 <= r * r + r * .6) P(x, y, c); };
+  const E = (cx, cy, rx, ry, c) => { for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1.05) P(x, y, c); };
+  const L = (x1, y1, x2, y2, c) => { const n = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1)) || 1; for (let i = 0; i <= n; i++) P(x1 + (x2 - x1) * i / n, y1 + (y2 - y1) * i / n, c); };
+  fn({ P, R, D, E, L }); return g;
+}
+const SPR = {};
+const fishSpr = (body, belly, fin) => ({ P, R, E, L }) => { E(7, 8, 5, 3, body); E(7, 10, 4, 1, belly); for (let i = 0; i < 4; i++) L(12 + i * .5, 8 - i, 12 + i * .5, 8 + i, fin); P(4, 7, '#111'); L(6, 5, 9, 4, fin); };
+const meatSpr = (a, b, bone) => ({ P, R, D, L }) => { D(7, 7, 4, a); D(6, 6, 2, b); L(10, 10, 13, 13, bone); R(12, 12, 3, 3, bone); P(14, 11, bone); P(11, 14, bone); };
+const pickSpr = mat => ({ P, R, L }) => { L(3, 14, 11, 6, '#8a5a2b'); L(4, 14, 12, 6, '#a47038'); L(3, 7, 7, 3, mat); L(7, 3, 13, 6, mat); L(3, 8, 7, 4, shadeHex(mat, .75)); L(7, 4, 13, 7, shadeHex(mat, .75)); L(4, 6, 8, 3, shadeHex(mat, 1.25)); };
+const swordSpr = mat => ({ P, R, L }) => { L(5, 11, 13, 3, mat); L(6, 11, 13, 4, shadeHex(mat, .78)); L(4, 10, 12, 2, shadeHex(mat, 1.2)); L(4, 8, 8, 12, '#d0a020'); L(3, 9, 7, 13, '#a07810'); L(2, 14, 4, 12, '#6b4a2b'); L(1, 14, 3, 13, '#4a3018'); };
+Object.assign(SPR, {
+  apple: ({ P, R, D }) => { D(8, 9, 5, '#d62a2a'); D(6, 8, 2, '#f04a4a'); P(5, 7, '#ff9a9a'); R(8, 3, 1, 3, '#6b4a2b'); R(9, 3, 3, 2, '#3fa83a'); },
+  goldapple: ({ P, R, D }) => { D(8, 9, 5, '#e8b020'); D(6, 8, 2, '#ffd83a'); P(5, 7, '#fff6b0'); R(8, 3, 1, 3, '#6b4a2b'); R(9, 3, 3, 2, '#3fa83a'); P(12, 5, '#fff'); P(3, 12, '#fff'); },
+  mango: ({ P, R, E }) => { E(8, 9, 5, 4, '#f0a020'); E(10, 10, 3, 3, '#e8602a'); E(6, 8, 2, 2, '#ffd060'); R(7, 4, 2, 2, '#6b4a2b'); R(9, 3, 3, 2, '#3fa83a'); },
+  carrot: ({ P, R, D, L }) => { for (let i = 0; i <= 10; i++) D(4 + i * .9, 6 + i * .85, 2.2 - i * .17, i % 3 ? '#f08a20' : '#e07010'); L(3, 5, 1, 2, '#3fa83a'); L(3, 5, 4, 1, '#3fa83a'); L(3, 5, 6, 2, '#58c040'); },
+  bread: ({ P, R, E, L }) => { E(8, 9, 6, 4, '#c88a3a'); E(8, 8, 5, 3, '#dba04a'); L(5, 6, 6, 9, '#a8702a'); L(8, 5, 9, 9, '#a8702a'); L(11, 6, 12, 9, '#a8702a'); R(3, 12, 10, 1, '#a8702a'); },
+  cake: ({ P, R, D }) => { R(2, 12, 12, 2, '#cfcfd8'); R(3, 7, 10, 5, '#f4e4c8'); R(3, 6, 10, 3, '#ff6a9a'); for (let i = 0; i < 5; i++) R(3 + i * 2, 9, 1, 2, '#ff6a9a'); R(3, 9, 10, 1, '#ff8aae'); D(8, 5, 1, '#d02020'); P(8, 3, '#3fa83a'); },
+  chicken: meatSpr('#c47a2c', '#e0a050', '#f0e8d8'), rawchicken: meatSpr('#f0b8a8', '#ffd8cc', '#f0e8d8'),
+  steak: ({ P, R, E, L }) => { E(8, 8, 6, 5, '#f0d8c0'); E(8, 8, 5, 4, '#a04a2a'); E(7, 7, 2, 2, '#c0623a'); L(5, 10, 10, 11, '#7a3418'); P(11, 6, '#7a3418'); },
+  rawbeef: ({ P, R, E, L }) => { E(8, 8, 6, 5, '#f0d8c0'); E(8, 8, 5, 4, '#c0392b'); E(7, 7, 2, 2, '#e0605a'); L(5, 10, 10, 8, '#f4c8c0'); L(6, 6, 9, 6, '#f4c8c0'); },
+  pork: ({ P, R, E, L }) => { E(8, 8, 6, 5, '#e0a070'); E(7, 7, 4, 3, '#d08a5a'); L(5, 5, 9, 4, '#f0c8a0'); L(5, 11, 11, 11, '#9a5a30'); },
+  rawpork: ({ P, R, E, L }) => { E(8, 8, 6, 5, '#f4b0b0'); E(7, 7, 4, 3, '#f08a8a'); L(5, 5, 9, 4, '#ffe0e0'); },
+  mutton: meatSpr('#a05a3a', '#c07a50', '#f0e8d8'), rawmutton: meatSpr('#d86a6a', '#f09090', '#f0e8d8'),
+  salmon: fishSpr('#e0804a', '#f4b090', '#c06030'), rawsalmon: fishSpr('#f08070', '#ffc0b0', '#d86050'),
+  fish: fishSpr('#c8a070', '#e8d0a8', '#a07840'), rawfish: fishSpr('#8aa0b8', '#d0dce8', '#5a7088'),
+  wheat: ({ P, R, L }) => { L(8, 14, 8, 5, '#c8a030'); for (let i = 0; i < 4; i++) { P(7, 4 + i * 2, '#e8c040'); P(9, 5 + i * 2, '#e8c040'); P(6, 3 + i * 2, '#d8b030'); P(10, 4 + i * 2, '#d8b030'); } P(8, 2, '#e8c040'); P(8, 3, '#e8c040'); },
+  egg: ({ P, R, E }) => { E(8, 9, 4, 5, '#f4ecd8'); E(7, 7, 1.5, 2, '#ffffff'); },
+  coal: ({ P, R, D }) => { D(8, 8, 5, '#2a2a30'); D(6, 6, 2, '#4a4a52'); D(11, 10, 2, '#1a1a1e'); P(9, 5, '#5a5a64'); P(5, 10, '#44444c'); },
+  rawiron: ({ P, R, D }) => { D(8, 8, 5, '#9a8a80'); D(6, 6, 2, '#baa89a'); P(10, 9, '#d8a878'); P(9, 11, '#d8a878'); P(6, 10, '#d8a878'); P(11, 6, '#7a6a60'); },
+  rawgold: ({ P, R, D }) => { D(8, 8, 5, '#a09060'); D(6, 6, 2, '#c0b078'); P(10, 9, '#ffd83a'); P(9, 11, '#ffd83a'); P(6, 10, '#ffd83a'); P(7, 7, '#ffe27a'); },
+  ironingot: ({ P, R, L }) => { for (let i = 0; i < 4; i++) L(3, 11 - i, 11, 7 - i, i === 0 ? '#9ea4ac' : i === 3 ? '#f4f6f8' : '#d8dce0'); R(3, 11, 9, 1, '#7a8088'); L(11, 7, 11, 11, '#8a9098'); L(12, 7, 12, 11, '#8a9098'); },
+  goldingot: ({ P, R, L }) => { for (let i = 0; i < 4; i++) L(3, 11 - i, 11, 7 - i, i === 0 ? '#c8a010' : i === 3 ? '#fff2a0' : '#ffd83a'); R(3, 11, 9, 1, '#a07810'); L(11, 7, 11, 11, '#b08a10'); L(12, 7, 12, 11, '#b08a10'); },
+  diamond: ({ P, R, L }) => { R(5, 4, 6, 2, '#7ff6f6'); R(3, 6, 10, 2, '#3df0f0'); R(4, 8, 8, 2, '#2ac8d0'); R(6, 10, 4, 2, '#1ea0b0'); R(7, 12, 2, 1, '#1a8090'); R(5, 4, 2, 1, '#ffffff'); P(4, 6, '#ffffff'); P(8, 6, '#b8ffff'); },
+  pick1: pickSpr('#b88a4a'), pick2: pickSpr('#8a8a8f'), pick3: pickSpr('#d8dce0'), pick4: pickSpr('#3df0f0'),
+  woodsword: swordSpr('#b88a4a'), ironsword: swordSpr('#d8dce0'), diamondsword: swordSpr('#3df0f0'),
+  medkit: ({ P, R }) => { R(2, 5, 12, 9, '#f4f4f4'); R(2, 12, 12, 2, '#cfcfd8'); R(5, 3, 6, 2, '#888890'); R(7, 6, 2, 7, '#d62a2a'); R(5, 8, 6, 2, '#d62a2a'); },
+  cookie: ({ P, R, D }) => { D(8, 8, 5, '#c8883a'); D(7, 7, 3, '#d89a4a'); P(6, 6, '#4a2a14'); P(10, 7, '#4a2a14'); P(8, 10, '#4a2a14'); P(5, 9, '#4a2a14'); P(11, 10, '#4a2a14'); },
+  burger: ({ P, R, E }) => { E(8, 5, 6, 3, '#d89a4a'); E(8, 4, 5, 2, '#e8aa5a'); P(6, 3, '#fff0c0'); P(9, 4, '#fff0c0'); P(11, 3, '#fff0c0'); R(2, 8, 12, 1, '#4cc43a'); R(3, 9, 10, 2, '#6b3a22'); R(2, 11, 12, 1, '#ffd23a'); R(3, 12, 10, 2, '#d89a4a'); },
+  pistol: ({ P, R, L }) => { R(2, 5, 11, 3, '#5a5e68'); R(2, 5, 11, 1, '#8a8e98'); R(12, 5, 2, 2, '#2a2a2e'); R(3, 8, 4, 5, '#4a3222'); R(4, 8, 2, 5, '#6a4a32'); R(7, 8, 1, 2, '#2a2a2e'); P(3, 4, '#2a2a2e'); P(12, 4, '#2a2a2e'); },
+  smg: ({ P, R }) => { R(1, 6, 12, 3, '#46484f'); R(1, 6, 12, 1, '#7a7c86'); R(12, 7, 3, 1, '#2a2a2e'); R(6, 9, 2, 6, '#2a2a2e'); R(3, 9, 2, 3, '#3a2a22'); R(0, 6, 1, 3, '#2a2a2e'); P(4, 5, '#2a2a2e'); P(11, 5, '#2a2a2e'); },
+  rifle: ({ P, R }) => { R(0, 7, 4, 3, '#7a4a22'); R(0, 7, 4, 1, '#9a6a3a'); R(4, 6, 8, 3, '#3a3e46'); R(4, 6, 8, 1, '#6a6e76'); R(12, 7, 4, 1, '#2a2a2e'); R(6, 9, 2, 5, '#2a2a2e'); R(8, 4, 3, 2, '#2a2a2e'); R(9, 4, 1, 1, '#4af'); R(4, 9, 1, 2, '#2a2a2e'); },
+  shotgun: ({ P, R }) => { R(0, 8, 5, 3, '#8a5a2b'); R(0, 8, 5, 1, '#aa7a4b'); R(5, 7, 10, 2, '#5a5e68'); R(5, 7, 10, 1, '#8a8e98'); R(5, 9, 8, 1, '#3a3c42'); R(7, 10, 4, 2, '#7a4a22'); P(14, 6, '#2a2a2e'); },
+  sniper: ({ P, R }) => { R(0, 8, 3, 3, '#3a4a3a'); R(3, 8, 7, 2, '#3a4a3a'); R(3, 8, 7, 1, '#5a6a5a'); R(10, 8, 6, 1, '#2a2a2e'); R(5, 5, 6, 2, '#222226'); R(5, 5, 6, 1, '#555'); R(4, 5, 1, 2, '#4af'); R(11, 5, 1, 2, '#4af'); R(6, 7, 1, 1, '#2a2a2e'); R(6, 10, 1, 3, '#2a2a2e'); R(11, 9, 1, 3, '#2a2a2e'); R(4, 10, 2, 3, '#2a2a2e'); }
+});
+function drawItemIcon(ctx, k) {
+  ctx.clearRect(0, 0, 64, 64); const fn = SPR[k]; if (!fn) { ctx.font = '40px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText((ITEMS[k] && ITEMS[k].i) || '?', 32, 36); return; }
+  const g = mkSprite(fn), S = 4;
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if (!g[y][x]) {
+    if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => g[y + dy] && g[y + dy][x + dx])) { ctx.fillStyle = '#14101c'; ctx.fillRect(x * S, y * S, S, S); }
+  }
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if (g[y][x]) { ctx.fillStyle = g[y][x]; ctx.fillRect(x * S, y * S, S, S); }
+}
+function iconUrl(k) {
+  k = String(k); if (ICON_CACHE[k]) return ICON_CACHE[k];
+  const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
+  try { if (/^\d+$/.test(k)) drawBlockIcon(x, +k); else drawItemIcon(x, k); } catch (e) { console.warn('icon failed', k, e); }
+  let u = ''; try { u = c.toDataURL(); } catch (e) {} return ICON_CACHE[k] = u;
+}
+const iconHtml = k => `<img class="pix" alt="" src="${iconUrl(k)}">`;
 const isFood = k => typeof k === 'string' && !!ITEMS[k] && ITEMS[k].f > 0;
 
 /* ---------------- Skins (premium, bought with BloxenCoin) ---------------- */
@@ -163,6 +322,7 @@ const SKINS = [
   { id: 'vip', vip: true, name: 'VIP', price: 1300, desc: 'Verified players only: a golden crown, royal cape and shining gold trim.', head: '#e8c9a0', hair: '#2a1a10', torso: '#1a1a24', arms: '#1a1a24', legs: '#12121a', hand: '#e8c9a0', boots: '#d4a017', collar: '#d4a017', accent: '#ffd23a', glow: '#ffe98a', extras: ['crown', 'cape', 'collar', 'stripes'] },
   { id: 'zombie', hidden: true, head: '#4f8a3a', torso: '#2b6a8a', arms: '#4f8a3a', legs: '#2a2a6a', hand: '#4f8a3a', accent: '#fff', glow: '#ff2a2a', extras: ['glowEyes'], zombie: true },
   { id: 'blue', hidden: true, head: '#e0b48c', torso: '#2a62d6', arms: '#2a62d6', legs: '#1c3d94', hand: '#e0b48c', helm: '#1c3d94', accent: '#7fb0ff', glow: '#7fb0ff', extras: ['helmet', 'armor'] },
+  { id: 'red', hidden: true, head: '#e0b48c', torso: '#d62a2a', arms: '#d62a2a', legs: '#7a1414', hand: '#e0b48c', helm: '#7a1414', accent: '#ff7b7b', glow: '#ff7b7b', extras: ['helmet', 'armor'] },
   { id: 'seeker', hidden: true, head: '#d9a679', torso: '#a01818', arms: '#a01818', legs: '#2a2a2a', hand: '#d9a679', helm: '#5a0a0a', accent: '#ff3030', glow: '#ff3030', extras: ['glowEyes', 'horns'] }
 ];
 const getSkin = id => SKINS.find(s => s.id === id) || SKINS[0];
@@ -225,6 +385,11 @@ function sfx(n, a) {
     case 'sheep': tone(340, .5, 'sawtooth', .12, -60); break;
     case 'chicken': tone(700, .05, 'square', .09); tone(900, .05, 'square', .09, 0, .08); break;
     case 'zombie': tone(95, .7, 'sawtooth', .16, -35); break;
+    case 'gun_pistol': noise(.08, .5, 2400); tone(180, .09, 'square', .25, -120); break;
+    case 'gun_smg': noise(.05, .4, 2800); tone(220, .05, 'square', .18, -140); break;
+    case 'gun_rifle': noise(.09, .55, 2000); tone(150, .1, 'sawtooth', .25, -110); break;
+    case 'gun_shotgun': noise(.22, .8, 900); tone(90, .2, 'sawtooth', .35, -60); break;
+    case 'gun_sniper': noise(.35, .85, 700); tone(70, .4, 'sawtooth', .4, -45); break;
   }
 }
 document.addEventListener('click', e => { if (e.target.closest && e.target.closest('button,.btn,li,.mode,.skin-card,.inv-item')) sfx('click'); });
@@ -454,11 +619,11 @@ function buildChunk(ch) {
     const v = .9 + hash(x, y, z) * .1;
     for (const f of FACES) {
       const n2 = nb(lx + f.d[0], y + f.d[1], lz + f.d[2]);
-      if (n2 !== 0 && n2 !== 14 && !isPlant(n2)) continue;
-      const s = (b === 12 || b === 37 || b === 36) ? 1 : f.s * v;
+      if (n2 !== 0 && n2 !== 14 && !isPlant(n2) && !HGT[n2]) continue;
+      const s = (b === 12 || b === 37 || b === 36 || b === 58) ? 1 : f.s * v, hh = HGT[b] || 1;
       if (b >= 24 && b <= 27) { oreFace(o, f, x, y, z, b, s); continue; }
       const c = f.s === 1 ? COL[b] : (COLS[b] || COL[b]);
-      for (const q of f.c) { o.p.push(x + q[0], y + q[1], z + q[2]); o.c.push(c[0] * s, c[1] * s, c[2] * s); }
+      for (const q of f.c) { o.p.push(x + q[0], y + q[1] * hh, z + q[2]); o.c.push(c[0] * s, c[1] * s, c[2] * s); }
       o.i.push(o.n, o.n + 1, o.n + 2, o.n, o.n + 2, o.n + 3); o.n += 4;
     }
   }
@@ -618,6 +783,22 @@ function generateFixed(name) {
       }
     }
     D.spawn = [32.5, 11.01, 32.5];
+  } else if (name === 'war') {
+    makeFixed(4, 4); groundFill(1); D.spawns = { red: [], blue: [] };
+    fill(0, 11, 0, 63, 16, 0, 3); fill(0, 11, 63, 63, 16, 63, 3); fill(0, 11, 0, 0, 16, 63, 3); fill(63, 11, 0, 63, 16, 63, 3);
+    fill(4, 10, 2, 59, 10, 12, 10); fill(4, 10, 51, 59, 10, 61, 11);               // red & blue base floors
+    for (let x = 4; x <= 59; x += 5) { fill(x, 11, 1, x, 14, 1, 8); fill(x, 11, 62, x, 14, 62, 8); rawSet(x, 15, 1, 12); rawSet(x, 15, 62, 12); }
+    const mirror = (fn) => { fn(false); fn(true); };
+    const crate = (x, z, w, d, h) => mirror(m => fill(x, 11, m ? 63 - z - d + 1 : z, x + w - 1, 10 + h, m ? 63 - z : z + d - 1, 7));
+    const wall = (x, z, w, d, h, b) => mirror(m => fill(x, 11, m ? 63 - z - d + 1 : z, x + w - 1, 10 + h, m ? 63 - z : z + d - 1, b));
+    crate(8, 16, 2, 2, 2); crate(18, 18, 3, 2, 2); crate(30, 15, 2, 2, 3); crate(42, 17, 3, 3, 2); crate(52, 15, 2, 2, 2);
+    wall(12, 22, 6, 1, 2, 8); wall(24, 24, 5, 1, 2, 3); wall(36, 22, 6, 1, 2, 8); wall(48, 24, 5, 1, 2, 3);
+    wall(5, 27, 1, 4, 2, 3); wall(58, 27, 1, 4, 2, 3); wall(14, 28, 3, 1, 1, 7); wall(46, 28, 3, 1, 1, 7);
+    fill(27, 14, 27, 36, 14, 36, 7); fill(27, 11, 27, 27, 13, 27, 4); fill(36, 11, 27, 36, 13, 27, 4); fill(27, 11, 36, 27, 13, 36, 4); fill(36, 11, 36, 36, 13, 36, 4); // sniper tower
+    fill(24, 11, 31, 24, 11, 32, 7); fill(25, 12, 31, 25, 12, 32, 7); fill(26, 13, 31, 26, 13, 32, 7); fill(37, 13, 31, 37, 13, 32, 7); fill(38, 12, 31, 38, 12, 32, 7); fill(39, 11, 31, 39, 11, 32, 7);
+    fill(27, 15, 27, 36, 15, 27, 3); fill(27, 15, 36, 36, 15, 36, 3);
+    for (let i = 0; i < 6; i++) { D.spawns.red.push([10 + i * 9 + .5, 11.01, 6.5, Math.PI]); D.spawns.blue.push([10 + i * 9 + .5, 11.01, 57.5, 0]); }
+    D.spawn = [32.5, 11.01, 6.5]; D.yaw = Math.PI;
   } else if (name === 'parkour') {
     const pl = [], cps = []; let px = 30, py = 12, pz = 4, ps = 3;
     pl.push({ x: px, y: py, z: pz, s: 3, b: 36 }); cps.push({ x: px + 1.5, y: py, z: pz + 1.5 });
@@ -713,8 +894,13 @@ function collides(px, py, pz, w, h) {
   for (let y = Math.floor(py); y <= Math.floor(py + h - e); y++)
     for (let z = Math.floor(pz - w / 2); z <= Math.floor(pz + w / 2 - e); z++)
       for (let x = Math.floor(px - w / 2); x <= Math.floor(px + w / 2 - e); x++)
-        if (solid(x, y, z)) return true;
+        if (solid(x, y, z)) { const h = HGT[getB(x, y, z)]; if (h && y === Math.floor(py) && py >= y + h - 1e-4) continue; return true; }
   return false;
+}
+function landY(px, py, pz, w) {
+  const y = Math.floor(py); let top = 0;
+  for (let z = Math.floor(pz - w / 2); z <= Math.floor(pz + w / 2 - 1e-4); z++) for (let x = Math.floor(px - w / 2); x <= Math.floor(px + w / 2 - 1e-4); x++) if (solid(x, y, z)) top = Math.max(top, HGT[getB(x, y, z)] || 1);
+  return y + (top || 1);
 }
 function moveBody(b, dt, grav = true) {
   const w = b.w || 0.6, h = b.h || 1.8;
@@ -728,7 +914,7 @@ function moveBody(b, dt, grav = true) {
   const nz = b.pos.z + b.vel.z * dt; if (collides(b.pos.x, b.pos.y, nz, w, h)) { b.vel.z = 0; b.hitH = true; } else b.pos.z = nz;
   const ny = b.pos.y + b.vel.y * dt;
   if (collides(b.pos.x, ny, b.pos.z, w, h)) {
-    if (b.vel.y < 0) { b.onGround = true; b.landV = b.vel.y; b.pos.y = Math.floor(ny) + 1; }
+    if (b.vel.y < 0) { b.onGround = true; b.landV = b.vel.y; b.pos.y = landY(b.pos.x, ny, b.pos.z, w); }
     b.vel.y = 0;
   } else { b.pos.y = ny; b.onGround = false; }
 }
@@ -816,12 +1002,12 @@ function animateLimbs(L, walk, speed, zombie) {
   L.legL.rotation.x = sw; L.legR.rotation.x = -sw;
   if (zombie) L.armL.rotation.x = L.armR.rotation.x = -1.4 + Math.sin(walk * .5) * .1; else { L.armL.rotation.x = -sw; L.armR.rotation.x = sw; }
 }
-function label(text, ranks) {
+function label(text, ranks, col) {
   const c = document.createElement('canvas'); c.width = 512; c.height = 96;
   const g = c.getContext('2d'); g.textAlign = 'center'; const tag = rankText(ranks);
   g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, 6, 512, 84);
   if (tag) { g.font = 'bold 28px sans-serif'; g.fillStyle = rankColor(ranks); g.fillText(tag, 256, 40); }
-  g.font = 'bold 38px sans-serif'; g.fillStyle = '#fff'; g.fillText(text, 256, tag ? 80 : 62);
+  g.font = 'bold 38px sans-serif'; g.fillStyle = col || '#fff'; g.fillText(text, 256, tag ? 80 : 62);
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false }));
   s.scale.set(2.4, .45, 1); s.position.y = 2.5; return s;
 }
@@ -938,7 +1124,7 @@ hotbar.addEventListener('pointerdown', e => { const s = e.target.closest('.slot'
 function refreshHotbar() {
   hotbar.innerHTML = G.hot.map((k, i) => {
     const cnt = k == null ? '' : (G.finite ? (G.inv[k] || 0) : '∞');
-    const inner = k == null ? '' : typeof k === 'number' ? `<i style="background:${BLOCKS[k]}"></i>` : `<b class="emo">${ITEMS[k].i}</b>`;
+    const inner = k == null ? '' : iconHtml(k);
     return `<div class="slot ${i === G.slot ? 'sel' : ''}" data-i="${i}">${inner}<em>${i + 1}</em><span>${cnt}</span></div>`;
   }).join('');
 }
@@ -956,10 +1142,15 @@ function refreshHud() {
   if (m === 'parkour') txt += ` • Stage ${G.pk.stage}/14 • ⏱ ${fmt(G.pk.t)} • 💀 ${G.pk.deaths}`;
   if (m === 'oneblock') txt += ` • ${OB[Math.min(4, Math.floor(G.ob.n / 40))].n} • Blocks ${G.ob.n}/200`;
   if (m === 'hideseek') { const S = G.hs; txt += ` • You: ${S.role === 'hider' ? '🙈 Hider' : '🔦 Seeker'} • ${S.phase === 'hide' ? 'Hiding' : 'Seeking'} ${Math.max(0, Math.ceil(S.t))}s • Found ${S.found}/${S.total}`; }
-  if (mpIn()) txt += ` • Online: ${MP.others.size + 1}`;
-  $('#info').textContent = txt;
+  if (m === 'war') txt += ` • Kills ${G.kills}`;
+  if (mpIn() && m !== 'war') txt += ` • Online: ${MP.others.size + 1}`;
+  $('#info').textContent = txt; warHud();
   const pl = $('#plist');
-  if (mpIn()) {
+  if (m === 'war' && G.war) {
+    const rows = G.war.players.slice().sort((a, b) => b.kills - a.kills || a.deaths - b.deaths);
+    pl.innerHTML = '<div class="ph">🔫 Scoreboard (kills / deaths)</div>' + rows.map(p => `<div style="color:${teamCol(p.team)}">${esc(p.name)} <small>${p.kills}/${p.deaths}</small></div>`).join('');
+    pl.classList.remove('hidden');
+  } else if (mpIn()) {
     pl.innerHTML = '<div class="ph">👥 Players</div>' + [nameHtml(save.name, myRanks) + ' <small>(you)</small>', ...[...MP.others.values()].slice(0, 11).map(o => nameHtml(o.name, o.ranks))].map(x => `<div>${x}</div>`).join('');
     pl.classList.remove('hidden');
   } else pl.classList.add('hidden');
@@ -994,18 +1185,18 @@ function renderInv() {
   $('#craftList').innerHTML = creative ? '' : RECIPES.map((r, i) => {
     const need = Object.entries(r.need).map(([k, v]) => `${v}× ${itemName(normKey(k))}`).join(', ');
     const ok = Object.entries(r.need).every(([k, v]) => (G.inv[k] || 0) >= v);
-    return `<div class="craft"><div class="ico" style="font-size:26px">${iconHtml(r.out)}</div><div class="info"><b>${r.n}× ${itemName(r.out)}</b><br><small>${need}</small></div><button class="btn" data-r="${i}" ${ok ? '' : 'disabled'}>Craft</button></div>`;
+    return `<div class="craft"><div class="ico">${iconHtml(r.out)}</div><div class="info"><b>${r.n}× ${itemName(r.out)}</b><br><small>${need}</small></div><button class="btn" data-r="${i}" ${ok ? '' : 'disabled'}>Craft</button></div>`;
   }).join('');
   $$('.craft .btn').forEach(b => b.onclick = () => {
     const r = RECIPES[+b.dataset.r]; if (!Object.entries(r.need).every(([k, v]) => (G.inv[k] || 0) >= v)) return;
     Object.entries(r.need).forEach(([k, v]) => takeItem(normKey(k), v)); giveItem(r.out, r.n); sfx('pop'); renderInv();
   });
 }
-function closeAllPanels() { G.invOpen = false; G.furnOpen = false; G.chatOpen = false; hide('#inv'); hide('#furn'); hide('#chatbox'); cook = null; }
+function closeAllPanels() { G.invOpen = false; G.furnOpen = false; G.chestOpen = false; G.chatOpen = false; hide('#inv'); hide('#furn'); hide('#chest'); hide('#chatbox'); cook = null; }
 function toggleInv(on) {
   if (G.state !== 'playing') return;
   const open = on === undefined ? !G.invOpen : on; if (open === G.invOpen) return;
-  if (G.furnOpen) closeAllPanels();
+  if (G.furnOpen || G.chestOpen) closeAllPanels();
   G.invOpen = open;
   if (open) { G.paused = true; mouse.left = mouse.right = false; if (!IS_TOUCH) document.exitPointerLock(); renderInv(); show('#inv'); }
   else { hide('#inv'); G.paused = false; if (!IS_TOUCH) canvas.requestPointerLock(); }
@@ -1023,7 +1214,7 @@ function renderFurn() {
   $('#fuelInfo').textContent = cr ? 'Creative mode already gives you every item — cooking is for Survival, Peaceful and One Block.' : `Fuel left: ${G.fuel} cooks  •  Coal = 8, Log = 2, Planks = 1 (used automatically)`;
   $('#cookList').innerHTML = cr ? '' : COOK.map((r, i) => {
     const n = G.inv[r.in] || 0;
-    return `<div class="craft"><div class="ico" style="font-size:26px">${ITEMS[r.in].i}</div><div class="info"><b>${ITEMS[r.in].n} → ${ITEMS[r.out].n}</b><br><small>You have ${n} • ${r.t}s each</small></div><button class="btn" data-c="${i}" ${n && !cook ? '' : 'disabled'}>Cook</button><button class="btn" data-a="${i}" ${n > 1 && !cook ? '' : 'disabled'}>All</button></div>`;
+    return `<div class="craft"><div class="ico">${iconHtml(r.in)}</div><div class="info"><b>${ITEMS[r.in].n} → ${ITEMS[r.out].n}</b><br><small>You have ${n} • ${r.t}s each</small></div><button class="btn" data-c="${i}" ${n && !cook ? '' : 'disabled'}>Cook</button><button class="btn" data-a="${i}" ${n > 1 && !cook ? '' : 'disabled'}>All</button></div>`;
   }).join('');
   $$('#cookList [data-c]').forEach(b => b.onclick = () => startCook(+b.dataset.c, false));
   $$('#cookList [data-a]').forEach(b => b.onclick = () => startCook(+b.dataset.a, true));
@@ -1044,6 +1235,109 @@ function updateCook(dt) {
   if (cook.t >= r.t) {
     takeItem(r.in); giveItem(r.out, 1); G.fuel--; cook.left--; cook.t = 0; sfx('cook'); toast(`${ITEMS[r.out].i} ${ITEMS[r.out].n} ready!`, 900);
     if (cook.left <= 0 || !(G.inv[r.in] > 0)) cook = null; renderFurn();
+  }
+}
+
+/* ---------------- Chests (storage) ---------------- */
+let G_chestAll = false;
+function openChest(h) {
+  if (G.state !== 'playing' || G.chestOpen) return;
+  if (!G.finite) { toast('📦 Chests store items in Survival, Peaceful and One Block (Creative already has everything).', 2800); return; }
+  G.chestOpen = true; G.chestKey = h.x + ',' + h.y + ',' + h.z; G.chestB = getB(h.x, h.y, h.z); G.chests[G.chestKey] ||= {};
+  G.paused = true; mouse.left = mouse.right = false; if (!IS_TOUCH) document.exitPointerLock(); renderChest(); show('#chest'); sfx('place');
+}
+function closeChest() { if (!G.chestOpen) return; G.chestOpen = false; hide('#chest'); G.paused = false; if (!IS_TOUCH) canvas.requestPointerLock(); }
+function renderChest() {
+  const st = G.chests[G.chestKey] || (G.chests[G.chestKey] = {}), cap = CHEST_CAP[G.chestB] || 9;
+  $('#chestTitle').textContent = `${BNAMES[G.chestB] || 'Chest'} (${Object.keys(st).length}/${cap})`;
+  $('#chestAll').textContent = G_chestAll ? 'Move: whole stack' : 'Move: 1 item';
+  const cell = (k, n, side) => `<div class="inv-item" data-s="${side}" data-k="${k}"><div class="ico">${iconHtml(normKey(k))}</div><b>${itemName(normKey(k))}</b><small>${n}</small></div>`;
+  $('#chestGrid').innerHTML = Object.entries(st).filter(([k, n]) => n > 0).map(([k, n]) => cell(k, n, 'c')).join('') || '<p class="hint">Empty. Click items below to store them.</p>';
+  $('#chestInv').innerHTML = Object.entries(G.inv).filter(([k, n]) => n > 0).map(([k, n]) => cell(k, n, 'i')).join('') || '<p class="hint">Your inventory is empty.</p>';
+  $$('#chest .inv-item').forEach(el => el.onclick = () => {
+    const k = normKey(el.dataset.k), s = G.chests[G.chestKey];
+    if (el.dataset.s === 'i') {
+      const have = G.inv[k] || 0; if (!have) return; if (!(k in s) && Object.keys(s).length >= cap) { toast('📦 Chest is full', 1200); return; }
+      const n = G_chestAll ? have : 1; takeItem(k, n); s[k] = (s[k] || 0) + n;
+    } else { const have = s[k] || 0; if (!have) return; const n = G_chestAll ? have : 1; s[k] = have - n; if (s[k] <= 0) delete s[k]; giveItem(k, n); }
+    sfx('pop'); renderChest();
+  });
+}
+$('#chestClose').onclick = closeChest;
+$('#chestAll').onclick = () => { G_chestAll = !G_chestAll; renderChest(); };
+
+/* ---------------- Guns & Bloxen War ---------------- */
+const tracers = [];
+const warSpot = () => { const a = G.D.spawns[G.team === 'blue' ? 'blue' : 'red']; return a[Math.floor(Math.random() * a.length)]; };
+function rayBox(o, d, mn, mx) {
+  let t0 = 0, t1 = 1e9;
+  for (const a of ['x', 'y', 'z']) { const inv = 1 / (d[a] || 1e-9); let ta = (mn[a] - o[a]) * inv, tb = (mx[a] - o[a]) * inv; if (ta > tb) { const q = ta; ta = tb; tb = q; } t0 = Math.max(t0, ta); t1 = Math.min(t1, tb); if (t0 > t1) return null; }
+  return t0;
+}
+const hitm = $('#hitm');
+function hitMarker(head) { hitm.className = 'on' + (head ? ' head' : ''); clearTimeout(hitMarker.t); hitMarker.t = setTimeout(() => hitm.className = '', 140); }
+function addTracer(from, to) {
+  const len = from.distanceTo(to); if (len < .5) return;
+  const m = new THREE.Mesh(new THREE.BoxGeometry(.03, .03, 1), new THREE.MeshBasicMaterial({ color: 0xfff0b0 }));
+  m.position.set((from.x + to.x) / 2, (from.y + to.y) / 2, (from.z + to.z) / 2); m.lookAt(to); m.scale.z = len; scene.add(m); tracers.push({ m, t: .07 });
+}
+function updateTracers(dt) { for (let i = tracers.length - 1; i >= 0; i--) { tracers[i].t -= dt; if (tracers[i].t <= 0) { scene.remove(tracers[i].m); tracers.splice(i, 1); } } }
+function fireGun(k, gun, eye, dir) {
+  const war = G.mode === 'war', W = G.war;
+  if (war && (!W || W.phase !== 'play' || P.dead)) { G.gunCd = .25; if (W && W.phase !== 'play' && !G.noShotMsg) { G.noShotMsg = true; toast('🔫 Guns unlock when the match starts', 1500); setTimeout(() => G.noShotMsg = false, 2500); } return; }
+  G.gunCd = gun.rate; P.swing = 1; G.shotSeq = (G.shotSeq || 0) + 1; sfx('gun_' + k);
+  const side = new V3(Math.cos(P.yaw), 0, -Math.sin(P.yaw)), start = new V3(eye.x + dir.x * .7 + side.x * .22, eye.y - .18 + dir.y * .7, eye.z + dir.z * .7 + side.z * .22);
+  burst(start.x, start.y, start.z, '#ffd23a', 4, 2, .08);
+  P.pitch = clamp(P.pitch + (gun.rate > .5 ? .04 : .012), -1.55, 1.55);
+  const hits = new Map();
+  for (let p = 0; p < gun.pel; p++) {
+    const d = new V3(dir.x + (Math.random() - .5) * 2 * gun.spread, dir.y + (Math.random() - .5) * 2 * gun.spread, dir.z + (Math.random() - .5) * 2 * gun.spread).normalize();
+    const wh = raycast(eye, d, gun.range); let tmax = wh ? wh.t : gun.range, kind = wh ? 'block' : null, who = null, head = false;
+    if (war) MP.others.forEach((o, id) => {
+      if (!o.group.visible || o.dead || (o.team && o.team === G.team)) return;
+      const pp = o.group.position, t = rayBox(eye, d, { x: pp.x - .32, y: pp.y, z: pp.z - .32 }, { x: pp.x + .32, y: pp.y + 1.95, z: pp.z + .32 });
+      if (t !== null && t < tmax) { tmax = t; who = id; kind = 'player'; head = eye.y + d.y * t > pp.y + 1.5; }
+    });
+    else ents.forEach(e => {
+      if (e.dead) return; const w = (e.w || .6) / 2 + .1, h = e.h || 1.9;
+      const t = rayBox(eye, d, { x: e.pos.x - w, y: e.pos.y, z: e.pos.z - w }, { x: e.pos.x + w, y: e.pos.y + h, z: e.pos.z + w });
+      if (t !== null && t < tmax) { tmax = t; who = e; kind = 'ent'; }
+    });
+    const end = new V3(eye.x + d.x * tmax, eye.y + d.y * tmax, eye.z + d.z * tmax); addTracer(start, end);
+    if (kind === 'player') { const h = hits.get(who) || { n: 0, head: false, d: tmax }; h.n++; h.head = h.head || head; hits.set(who, h); burst(end.x, end.y, end.z, '#c0392b', 3, 2, .08); }
+    else if (kind === 'ent') hurtEnt(who, Math.max(2, gun.dmg / 3));
+    else if (kind === 'block') burst(end.x - d.x * .1, end.y - d.y * .1, end.z - d.z * .1, BLOCKS[wh.b ?? getB(wh.x, wh.y, wh.z)] || '#aaa', 3, 2, .07);
+  }
+  if (war) hits.forEach((h, id) => { mpSend({ t: 'shoot', gun: k, s: G.shotSeq, target: id, n: h.n, head: h.head, d: Math.round(h.d) }); hitMarker(h.head); sfx('hit'); });
+}
+function warHud() {
+  const el = $('#warhud'); if (G.mode !== 'war' || !G.war || G.state !== 'playing') { el.classList.add('hidden'); return; }
+  const W = G.war; el.classList.remove('hidden');
+  const mid = W.phase === 'wait' ? `Waiting for real players… need someone on both teams (🔴 ${W.nr} • 🔵 ${W.nb})` : W.phase === 'count' ? `Match starts in ${W.left}s` : W.phase === 'play' ? '⏱ ' + fmt(W.left) : 'Match over';
+  el.innerHTML = `<div class="wscore"><b class="r">🔴 ${W.red}</b><span>${mid}</span><b class="b">${W.blue} 🔵</b></div><div class="wteam ${G.team}">You are on the ${G.team === 'blue' ? 'BLUE' : 'RED'} team</div>`;
+}
+const teamCol = t => t === 'red' ? '#ff6a6a' : '#6aa8ff';
+function mpSetTeam(o, team) { o.team = team; o.group.remove(o.lbl); o.lbl = label(o.name, o.ranks, teamCol(team)); o.group.add(o.lbl); }
+function warMsg(m) {
+  if (m.t === 'war') {
+    if (G.mode !== 'war') return; G.war = m;
+    m.players.forEach(p => { if (p.id === MP.id) G.team = p.team; else { const o = MP.others.get(p.id); if (o && o.team !== p.team) mpSetTeam(o, p.team); } });
+    warHud();
+  } else if (m.t === 'war_you') { G.team = m.team; save.team = m.team; persist(); if (G.mode === 'war') { P.hp = 20; respawnPlayer(); } }
+  else if (m.t === 'war_start') { if (G.mode !== 'war') return; P.hp = 20; respawnPlayer(); setBig('FIGHT!'); setTimeout(() => setBig(''), 1200); sfx('go'); G.kills = 0; }
+  else if (m.t === 'war_hp') { if (G.mode !== 'war') return; if (m.hp < P.hp * 5) { const h = $('#hurt'); h.classList.add('on'); setTimeout(() => { if (!P.dead) h.classList.remove('on'); }, 120); sfx('hurt'); } P.hp = m.hp / 5; }
+  else if (m.t === 'war_dead') { if (G.mode !== 'war') return; P.hp = 0; P.dead = true; G.respawnT = 999; P.roll = 0; sfx('death'); toast(`☠️ Killed by ${m.by}. Respawning…`, 2600); $('#hurt').classList.add('on'); }
+  else if (m.t === 'war_respawn') { if (G.mode !== 'war') return; P.hp = 20; respawnPlayer(); }
+  else if (m.t === 'pdead') { const o = MP.others.get(m.id); if (o) { o.dead = m.dead; o.group.visible = !m.dead; } }
+  else if (m.t === 'war_kill') {
+    if (G.mode !== 'war') return;
+    chatAdd(`<span style="color:${teamCol(m.kt)}">${esc(m.killer)}</span> 🔫 <span style="color:${teamCol(m.vt)}">${esc(m.victim)}</span>`);
+    if (m.killer === save.name) { G.kills++; G.earned += 3; sfx('coin'); toast('🎯 Kill! +3 🪙', 1000); }
+  }
+  else if (m.t === 'war_end') {
+    if (G.mode !== 'war' || G.state !== 'playing') return;
+    const win = m.winner === G.team, draw = m.winner === 'draw';
+    endGame(win, `${draw ? 'Draw!' : (m.winner === 'red' ? 'Red' : 'Blue') + ' team wins!'}  🔴 ${m.red} – ${m.blue} 🔵${m.forfeit ? ' (the other team left)' : ''}  •  You: ${G.kills} kills`);
   }
 }
 
@@ -1210,7 +1504,7 @@ function hurtPlayer(n, from) {
 function respawnPlayer() {
   if (!G.fixed) loadAround(G.spawn.x, G.spawn.z, 2, 1);
   const s = G.mode === 'parkour' ? G.D.cps[G.pk.cp] : null;
-  if (s) P.pos.set(s.x, s.y + 1.01, s.z); else P.pos.copy(G.spawn);
+  if (G.mode === 'war') { const w = warSpot(); P.pos.set(w[0], w[1], w[2]); P.yaw = w[3]; P.pitch = 0; } else if (s) P.pos.set(s.x, s.y + 1.01, s.z); else P.pos.copy(G.spawn);
   P.vel.set(0, 0, 0); P.hp = 20; P.food = 20; P.dead = false; P.hurtCd = 1; P.roll = 0; $('#hurt').classList.remove('on');
 }
 function playerDie() {
@@ -1296,23 +1590,29 @@ function entInCrosshair(eye, dir, range) {
   return best;
 }
 function interact(dt) {
-  G.atkCd -= dt; G.placeCd -= dt; P.swing = Math.max(0, P.swing - dt * 4);
+  G.atkCd -= dt; G.placeCd -= dt; G.gunCd -= dt; P.swing = Math.max(0, P.swing - dt * 4);
+  const kk = G.hot[G.slot], held = typeof kk === 'string' ? ITEMS[kk] : null, gun = held && held.rate ? held : null;
+  G.zoom = !!(gun && gun.zoom && mouse.right && !P.dead);
   if (P.dead || G.freeze) { selBox.visible = false; crack.visible = false; G.mine = null; return; }
   const eye = new V3(P.pos.x, P.pos.y + 1.62, P.pos.z), dir = lookDir();
   const hit = raycast(eye, dir, 5.5);
   selBox.visible = !!hit && G.build; if (hit) selBox.position.set(hit.x + .5, hit.y + .5, hit.z + .5);
   let mining = false;
-  if (mouse.left) {
+  if (gun) {
+    if (!mouse.left) G.trig = false;
+    else if (G.gunCd <= 0 && (gun.auto || !G.trig)) { G.trig = true; fireGun(kk, gun, eye, dir); }
+  } else if (mouse.left) {
     const e = entInCrosshair(eye, dir, 3.6);
-    if (e) { if (G.atkCd <= 0) { hurtEnt(e, G.mode === 'creative' ? 20 : 4); G.atkCd = .4; P.swing = 1; sfx('hit'); } }
+    if (e) { if (G.atkCd <= 0) { hurtEnt(e, G.mode === 'creative' ? 20 : (held && held.sword) || 4); G.atkCd = .4; P.swing = 1; sfx('hit'); } }
     else if (hit && G.build) { mining = true; mineBlock(hit, dt); }
     else if (G.atkCd <= 0) { P.swing = 1; G.atkCd = .4; sfx('swing'); }
   }
   if (!mining) { G.mine = null; crack.visible = false; }
-  if (mouse.right && G.placeCd <= 0) {
+  if (mouse.right && G.placeCd <= 0 && !gun) {
     const k = G.hot[G.slot];
     if (hit && getB(hit.x, hit.y, hit.z) === 28) { mouse.right = false; openFurnace(); return; }
-    if (isFood(k)) eat(k); else if (typeof k === 'number' && hit && G.build) placeBlock(hit, k);
+    if (hit && isChest(getB(hit.x, hit.y, hit.z)) && !(keys.ShiftLeft || keys.ShiftRight)) { mouse.right = false; openChest(hit); return; }
+    if (held && held.heal) useMedkit(k); else if (isFood(k)) eat(k); else if (typeof k === 'number' && hit && G.build) placeBlock(hit, k);
   }
 }
 function mineBlock(h, dt) {
@@ -1334,6 +1634,7 @@ function breakBlock(h, noDrop) {
   const b = getB(h.x, h.y, h.z); sfx('break', b);
   burst(h.x + .5, h.y + .5, h.z + .5, BLOCKS[b] || '#58b030', 12, 3.5, .14);
   if (G.mode === 'bedwars' && b === 21) { G.blueBed = false; G.respawn.length = 0; G.earned += 10; toast('🛏️ Enemy bed destroyed! +10 🪙', 3000); sfx('win'); }
+  if (isChest(b)) { const ck = h.x + ',' + h.y + ',' + h.z, st = G.chests[ck]; if (st) { for (const q in st) giveItem(normKey(q), st[q]); delete G.chests[ck]; toast('📦 Chest contents returned', 1400); } }
   setBlock(h.x, h.y, h.z, 0);
   if (G.mode === 'oneblock' && h.x === 32 && h.y === 11 && h.z === 32) obBroken();
   if (noDrop) return;
@@ -1344,6 +1645,12 @@ function breakBlock(h, noDrop) {
   else if (isPlant(b)) { if (b === 32) { if (r < .2) pickup('wheat', 1); else if (r < .27) pickup('carrot', 1); } }
   else if (PLACEABLE.includes(b)) drop = b;
   if (drop != null) giveItem(drop, 1);
+}
+function useMedkit(k) {
+  const f = ITEMS[k]; G.placeCd = .9;
+  if (!G.finite) { toast('🩹 Medkit', 900); sfx('eat'); return; }
+  if (P.hp >= 20) { toast('You are at full health', 900); G.placeCd = .5; return; }
+  P.hp = Math.min(20, P.hp + f.heal); takeItem(k); sfx('coin'); toast('🩹 +' + f.heal / 2 + ' hearts', 900);
 }
 function eat(k) {
   const f = ITEMS[k]; G.placeCd = .9;
@@ -1445,7 +1752,8 @@ function mpAdd(m) {
 }
 function mpSetRanks(o, ranks) { o.ranks = ranks || []; o.group.remove(o.lbl); o.lbl = label(o.name, o.ranks); o.group.add(o.lbl); }
 function mpClear() { MP.others.forEach(o => scene.remove(o.group)); MP.others.clear(); }
-function mpPlay(mode) { MP.pending = mode; if (MP.joined) { mpSend({ t: 'play', mode, skin: save.skin }); MP.pending = null; } }
+const sendPlay = p => mpSend({ t: 'play', mode: p.mode, team: p.team, skin: save.skin });
+function mpPlay(mode, team) { MP.pending = { mode, team }; if (MP.joined) { sendPlay(MP.pending); MP.pending = null; } }
 function mpLeave() { MP.pending = null; mpClear(); if (MP.room) { MP.room = null; mpSend({ t: 'menu' }); } }
 const nameKey = n => normName(n);
 function netNote() {
@@ -1477,18 +1785,19 @@ function netMsg(m, ws, nm, key) {
     if (m.token) save.tokens[nameKey(m.name)] = m.token; persist(); nameIn.value = save.name; previewName();
     MP.providers = m.providers || {}; MP.links = m.links || {}; setFriends(m.friends); MP.max = m.max || 100; netNote();
     if (G.state === 'playing' && save.skin === 'vip' && !canVip()) save.skin = 'rookie';
-    if (MP.pending) { mpSend({ t: 'play', mode: MP.pending, skin: save.skin }); MP.pending = null; }
+    if (MP.pending) { sendPlay(MP.pending); MP.pending = null; }
     if (myRanks.length && G.state === 'playing') chatSys('You joined as ' + rankText(myRanks) + '.');
   }
   else if (m.t === 'denied') { MP.denied = m.reason; MP.joined = false; MP.pending = null; myRanks = ranksForName(save.name); chatSys('⛔ ' + m.reason); toast('⛔ ' + m.reason, 6000); netNote(); refreshAccount(); }
   else if (m.t === 'room') { MP.room = m.mode; if (G.state === 'playing') chatSys(`🌐 Online: ${m.count} player${m.count === 1 ? '' : 's'} in this game.`); }
-  else if (m.t === 'join') { mpAdd(m); chatSys(`${m.name} joined.`); }
+  else if (m.t === 'join') { mpAdd(m); if (m.team) mpSetTeam(MP.others.get(m.id), m.team); chatSys(`${m.name} joined.`); }
   else if (m.t === 'p') { const o = MP.others.get(m.id); if (o) { if (!o.group.position.lengthSq()) o.group.position.set(m.x, m.y, m.z); o.target.set(m.x, m.y, m.z); o.yaw = m.yaw; } }
   else if (m.t === 'b') setBlock(m.x, m.y, m.z, m.id, true);
   else if (m.t === 'rank') { if (m.id === MP.id) { myRanks = m.ranks || []; if (save.skin === 'vip' && !canVip()) save.skin = 'rookie'; persist(); } else { const o = MP.others.get(m.id); if (o) mpSetRanks(o, m.ranks); } }
   else if (m.t === 'chat') chatAdd(`${nameHtml(m.name, m.ranks)}: ${esc(m.text)}`);
   else if (m.t === 'sys') chatSys(m.text);
   else if (m.t === 'leave') { const o = MP.others.get(m.id); if (o) { chatSys(`${o.name} left.`); scene.remove(o.group); MP.others.delete(m.id); } }
+  else if (m.t.startsWith('war') || m.t === 'pdead') warMsg(m);
   /* friends */
   else if (m.t === 'friends') { setFriends(m); }
   else if (m.t === 'presence') { const f = MP.friends.find(x => nameKey(x.name) === nameKey(m.name)); if (f) { f.online = m.online; f.mode = m.mode; f.ranks = m.ranks || f.ranks; renderFriends(); } }
@@ -1520,7 +1829,7 @@ function chatAdd(html) {
 }
 const chatSys = t => chatAdd(`<i class="sys">${esc(t)}</i>`);
 function openChat() {
-  if (G.state !== 'playing' || G.chatOpen || G.invOpen || G.furnOpen) return;
+  if (G.state !== 'playing' || G.chatOpen || G.invOpen || G.furnOpen || G.chestOpen) return;
   G.chatOpen = true; G.paused = true; mouse.left = mouse.right = false; if (!IS_TOUCH) document.exitPointerLock();
   show('#chatbox'); chatLog.classList.add('open'); $('#chatInput').focus();
 }
@@ -1551,13 +1860,14 @@ function startGameNow(m, multi) {
   if (save.skin === 'vip' && !canVip()) { save.skin = 'rookie'; persist(); }
   clearEnts(); resetWorld(); closeAllPanels(); $('#chatlog').innerHTML = '';
   G.mode = m; G.multi = !!multi; G.fixed = !['survival', 'peaceful', 'creative'].includes(m);
-  G.build = !['parkour', 'lobby', 'hideseek'].includes(m); G.tools = ['survival', 'peaceful', 'oneblock'].includes(m);
-  Object.assign(G, { state: 'playing', paused: false, invOpen: false, furnOpen: false, time: 0, slot: 0, third: false, earned: 0, kills: 0, blueBed: true, redBed: true, respawn: [], spawnCd: 0, spawnT: 0, timer: 120, infTick: 6, won: false, label: '', under: false, unT: 2, skyA: 1.2, mine: null, fuel: 0, freeze: false, dayFixed: 1, hs: null, ob: null, pk: null, lobby: null, D: null, mapName: '', amb: 3 });
+  G.build = !['parkour', 'lobby', 'hideseek', 'war'].includes(m); G.tools = ['survival', 'peaceful', 'oneblock'].includes(m);
+  Object.assign(G, { state: 'playing', paused: false, invOpen: false, furnOpen: false, chestOpen: false, chests: {}, gunCd: 0, trig: false, zoom: false, time: 0, slot: 0, third: false, earned: 0, kills: 0, blueBed: true, redBed: true, respawn: [], spawnCd: 0, spawnT: 0, timer: 120, infTick: 6, won: false, label: '', under: false, unT: 2, skyA: 1.2, mine: null, fuel: 0, freeze: false, dayFixed: 1, hs: null, ob: null, pk: null, lobby: null, D: null, mapName: '', amb: 3 });
   $('#underwater').classList.remove('on'); $('#blind').classList.remove('on'); setBig('');
   P.vel.set(0, 0, 0); P.yaw = 0; P.pitch = 0; P.hp = 20; P.food = 20; P.dead = false; P.flying = false; P.hurtCd = 0; P.roll = 0; P.swing = 0; $('#hurt').classList.remove('on');
   G.hot = Array(9).fill(null); G.inv = {};
   if (m === 'creative') { G.finite = false; G.hot = [7, 3, 2, 1, 4, 5, 28, 8, 12]; }
   else if (m === 'survival' || m === 'peaceful' || m === 'oneblock') { G.finite = true; G.inv = { 7: 24, bread: 2, pick1: 1 }; G.hot[0] = 'pick1'; G.hot[1] = 7; G.hot[2] = 'bread'; }
+  else if (m === 'war') { G.finite = false; G.hot = ['pistol', 'smg', 'rifle', 'shotgun', 'sniper', null, null, null, null]; }
   else if (m === 'skywars' || m === 'bedwars' || m === 'infection') { G.finite = true;[7, 3, 2, 8, 6, 10, 11, 12, 4].forEach((b, i) => { G.inv[b] = 64; G.hot[i] = b; }); }
   else G.finite = true;
   if (G.fixed) {
@@ -1565,6 +1875,7 @@ function startGameNow(m, multi) {
     if (m === 'infection') G.mapName = INF_MAPS[name];
     const D = G.D = generateFixed(name); processDirty(0, 0, 9999);
     G.spawn.set(D.spawn[0], D.spawn[1], D.spawn[2]); P.yaw = D.yaw || 0;
+    if (m === 'war') { G.war = null; const s = warSpot(); G.spawn.set(s[0], s[1], s[2]); P.yaw = s[3]; }
     setDaylight(m === 'infection' ? (name === 'yard' ? .3 : .5) : 1); G.skyA = m === 'infection' ? .25 : 1.2;
     if (m === 'skywars') {
       [[52.5, 19, 12.5], [12.5, 19, 52.5], [52.5, 19, 52.5], [32.5, 21, 32.5]].forEach(p => { const pool = BOT_SKINS; spawnEnt('bot', p[0], p[1] + .02, p[2], pool[Math.floor(Math.random() * pool.length)], { hp: 10, speed: 3.3, sight: 60, dmg: 3 }); });
@@ -1592,7 +1903,7 @@ function startGameNow(m, multi) {
   hide('#menu'); hide('#pause'); hide('#end'); show('#hud'); refreshHotbar(); refreshHud(); flashItem();
   if (IS_TOUCH) { show('#touch'); show('#lookpad'); G.locked = true; try { const de = document.documentElement; if (de.requestFullscreen) de.requestFullscreen().then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape')).catch(() => {}); } catch (e) {} }
   else canvas.requestPointerLock();
-  if (G.multi && m !== 'lobby') mpPlay(m);
+  if (G.multi && m !== 'lobby') mpPlay(m, m === 'war' ? G.team : undefined);
   const mi = modeInfo(m); toast(m === 'lobby' ? '🏠 Starting area — the match begins when the timer ends' : m === 'infection' ? `${mi.icon} ${mi.name} — ${G.mapName}` : `${mi.icon} ${mi.name}`, 2600);
 }
 
@@ -1607,6 +1918,7 @@ const LOAD_TIPS = {
   hideseek: ['Hiders get 20 seconds to find a spot.', 'Seekers: check inside the houses.', 'Hedges and crates make great cover.'],
   parkour: ['14 stages — each one is harder than the last.', 'Hold Shift to sprint-jump long gaps.', 'You respawn at your last checkpoint.'],
   oneblock: ['Break the block — it regenerates forever.', 'Phases change every 40 blocks.', 'Reach 200 blocks to win.'],
+  war: ['Red vs Blue: the team with the most kills when the clock ends wins.', 'Bloxen War only starts when real players are on both teams.', 'Press 1-5 to switch guns. Hold right-click to zoom with the sniper.', 'Headshots do 50% more damage.'],
   lobby: ['Waiting for other players to join…', 'Press Enter or T to chat.', 'The match starts when the timer reaches zero.']
 };
 let loadingRaf = 0, loadingOn = false;
@@ -1648,8 +1960,9 @@ addEventListener('keydown', e => {
   if (G.chatOpen) { if (e.code === 'Enter') { e.preventDefault(); closeChat(true); } else if (e.code === 'Escape') closeChat(false); return; }
   keys[e.code] = true;
   if (G.state !== 'playing') return;
-  if (e.code === 'KeyE' && !e.repeat) { if (G.furnOpen) closeFurnace(); else toggleInv(); return; }
+  if (e.code === 'KeyE' && !e.repeat) { if (G.furnOpen) closeFurnace(); else if (G.chestOpen) closeChest(); else toggleInv(); return; }
   if (e.code === 'Escape' && G.furnOpen) { closeFurnace(); return; }
+  if (e.code === 'Escape' && G.chestOpen) { closeChest(); return; }
   if (e.code === 'Escape' && G.invOpen) { toggleInv(false); return; }
   if (G.paused) return;
   if (e.code === 'Enter' || e.code === 'KeyT') { e.preventDefault(); openChat(); return; }
@@ -1662,7 +1975,7 @@ addEventListener('keyup', e => keys[e.code] = false);
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; mouse.left = mouse.right = false; });
 addEventListener('mousemove', e => {
   if (G.state !== 'playing' || G.paused || !G.locked || IS_TOUCH) return;
-  P.yaw -= e.movementX * 0.0022; P.pitch = clamp(P.pitch - e.movementY * 0.0022, -1.55, 1.55);
+  const zs = G.zoom ? .35 : 1; P.yaw -= e.movementX * 0.0022 * zs; P.pitch = clamp(P.pitch - e.movementY * 0.0022 * zs, -1.55, 1.55);
 });
 canvas.addEventListener('mousedown', e => {
   if (IS_TOUCH || G.state !== 'playing' || G.paused) return;
@@ -1674,7 +1987,7 @@ addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('wheel', e => { if (G.state !== 'playing' || G.paused) return; G.slot = (G.slot + (e.deltaY > 0 ? 1 : 8)) % 9; refreshHotbar(); flashItem(); }, { passive: true });
 document.addEventListener('pointerlockchange', () => {
   G.locked = document.pointerLockElement === canvas;
-  if (!G.locked && G.state === 'playing' && !G.invOpen && !G.furnOpen && !G.chatOpen && !loadingOn && !IS_TOUCH) { G.paused = true; mouse.left = mouse.right = false; show('#pause'); }
+  if (!G.locked && G.state === 'playing' && !G.invOpen && !G.furnOpen && !G.chestOpen && !G.chatOpen && !loadingOn && !IS_TOUCH) { G.paused = true; mouse.left = mouse.right = false; show('#pause'); }
 });
 $('#resumeBtn').onclick = () => { hide('#pause'); G.paused = false; if (!IS_TOUCH) canvas.requestPointerLock(); };
 $('#quitBtn').onclick = quitToMenu;
@@ -1734,10 +2047,17 @@ function commitName() {
   return true;
 }
 function playMode(mode) {
-  if (!commitName()) return false; audio(); if (!IS_TOUCH) canvas.requestPointerLock();
-  const online = !!MULTIPLAYER_URL; if (online) mpPlay(mode); // join the shared room for this mode (others who tap Play join the same game)
+  if (!commitName()) return false; audio();
+  if (mode === 'war') {
+    if (!MULTIPLAYER_URL || !MP.joined) { toast('🔫 Bloxen War needs real players. Connect to the online server first (MULTIPLAYER_URL).', 4500); netNote(); return false; }
+    show('#teams'); return true;
+  }
+  if (!IS_TOUCH) canvas.requestPointerLock();
+  const online = !!MULTIPLAYER_URL; // startGameNow joins the shared room for this mode (others who tap Play join the same game)
   startGame(mode, online); return true;
 }
+function startWar(team) { hide('#teams'); save.team = team; persist(); G.team = team; if (!IS_TOUCH) canvas.requestPointerLock(); startGame('war', true); }
+$('#teamRed').onclick = () => startWar('red'); $('#teamBlue').onclick = () => startWar('blue'); $('#teamClose').onclick = () => hide('#teams');
 $('#playBtn').onclick = () => playMode(G.selMode);
 $('#friendsBtn').onclick = () => openModal('friends');
 $('#pFriends').onclick = () => openModal('friends');
@@ -1757,6 +2077,7 @@ function openModal(key) {
   else if (key === 'account') { buildAccount(body); }
   else if (key === 'news') {
     body.innerHTML = `
+      <div class="news-item"><b>🔫 Bloxen War, 31 new items &amp; more languages</b><br><small>Dec 5, 2026</small><p>New mode: Bloxen War, Red vs Blue with guns. The team with the most kills wins, and it needs real players. 31 new blocks and items: carpets, beds, chests, guns, swords and more. Inventory icons are now drawn like the real thing. 13 new languages including Japanese.</p></div>
       <div class="news-item"><b>👥 Friends, Play button, VIP &amp; account linking</b><br><small>Dec 4, 2026</small><p>Add friends by username (they accept or decline, max 100) and see who is Online or what they are playing. One Play button joins a game, and anyone else who taps Play on that mode plays with you. Verified players unlock the VIP skin. Link Google, Apple, Gmail, Email or Discord in Settings → Account.</p></div>
       <div class="news-item"><b>👤 Usernames, ranks &amp; chat</b><br><small>Dec 3, 2026</small><p>Pick a username, see other players in your game mode, and chat with Enter or T. Ranks: Owner, Developer, Admin, YouTuber and Verified.</p></div>
       <div class="news-item"><b>🎮 3 new game modes!</b><br><small>Dec 2, 2026</small><p>Hide &amp; Seek, Parkour (14 stages, each harder) and One Block are live. Infection now has 3 maps: Train Station, Ghost Town and Cargo Yard.</p></div>
@@ -1784,9 +2105,9 @@ function openModal(key) {
       <a class="btn" href="#" target="_blank" rel="noopener">🐦 X / Twitter</a><a class="btn" href="#" target="_blank" rel="noopener">🎵 TikTok</a>
       <a class="btn" href="#" target="_blank" rel="noopener">📸 Instagram</a><a class="btn" href="#" target="_blank" rel="noopener">💻 GitHub</a></div>`;
   } else if (key === 'about') {
-    body.innerHTML = `<h4>Bloxen.io</h4><p>A 3D block-building multiplayer game with nine game modes: Survival, Peaceful, Creative, Infection, Skywars, Bedwars, Hide &amp; Seek, Parkour and One Block, set in endless worlds full of biomes, ores, animals and food.</p>
+    body.innerHTML = `<h4>Bloxen.io</h4><p>A 3D block-building multiplayer game with ten game modes: Survival, Peaceful, Creative, Infection, Skywars, Bedwars, Hide &amp; Seek, Parkour, One Block and Bloxen War, set in endless worlds full of biomes, ores, animals and food.</p>
       <h4>Montaria Games</h4><p>Bloxen.io is developed and published by <b>Montaria Games</b>, an independent studio that makes fast, fun browser games.</p>
-      <h4>Version</h4><p>v0.5 — © 2026 Montaria Games. All rights reserved.</p>`;
+      <h4>Version</h4><p>v0.6 — © 2026 Montaria Games. All rights reserved.</p>`;
   }
   show('#modal');
 }
@@ -1824,6 +2145,7 @@ function renderFriends() {
 function joinFriend(mode) {
   if (!MODES.some(m => m.id === mode)) return;
   G.selMode = mode; selectMode(mode); hide('#pause'); hide('#modal');
+  if (mode === 'war') { if (G.state === 'playing') quitToMenu(); playMode('war'); return; }
   if (G.state === 'playing') { if (!IS_TOUCH) canvas.requestPointerLock(); mpLeave(); mpPlay(mode); startGame(mode, true); }
   else playMode(mode);
 }
@@ -1912,7 +2234,8 @@ function frame(now) {
     camera.position.set(menuC.x + Math.cos(a) * 34, menuC.y + 24, menuC.z + Math.sin(a) * 34); camera.lookAt(menuC.x, menuC.y + 2, menuC.z);
     streamChunks(menuC.x, menuC.z, 2); processDirty(menuC.x, menuC.z, 2);
   }
-  updateParts(dt); updateCorpses(dt);
+  updateParts(dt); updateCorpses(dt); updateTracers(dt);
+  { const tf = G.zoom ? 26 : 75; if (Math.abs(camera.fov - tf) > .2) { camera.fov += (tf - camera.fov) * Math.min(1, dt * 14); camera.updateProjectionMatrix(); } $('#scope').classList.toggle('on', !!G.zoom && camera.fov < 40); }
   updateSky(now);
   renderer.render(scene, camera);
   if (!$('#shop').classList.contains('hidden') && pRenderer && pModel) {
