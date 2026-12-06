@@ -16,6 +16,7 @@
 <body>
   <canvas id="game"></canvas>
   <div id="underwater"></div>
+  <div id="scope"></div>
   <div id="loading" class="screen hidden">
     <div class="ld-card">
       <div id="loadArt"></div>
@@ -129,6 +130,26 @@
     </div>
   </div>
 
+  <!-- ============ BLOXEN WAR TEAM PICKER ============ -->
+  <div id="teams" class="screen hidden">
+    <div class="panel">
+      <header><h2>🔫 Bloxen War</h2><button class="close" id="teamClose">✕</button></header>
+      <p class="help">Red vs Blue with guns. The team with the most kills when the clock ends wins. The match only starts when <b>real players</b> are on both teams. Choose your team:</p>
+      <div class="row"><button id="teamRed" class="btn big team-red">🔴 Red</button><button id="teamBlue" class="btn big team-blue">🔵 Blue</button></div>
+      <p class="mpnote">Teams are auto-balanced if one side gets too full.</p>
+    </div>
+  </div>
+
+  <!-- ============ CHEST ============ -->
+  <div id="chest" class="screen hidden">
+    <div class="panel wide">
+      <header><h2 id="chestTitle">📦 Chest</h2><button id="chestAll" class="btn sm">Move: 1 item</button><button class="close" id="chestClose">✕</button></header>
+      <p class="hint">Click an item to move it between the chest and your inventory. Hold Shift while placing to build next to a chest.</p>
+      <h3 class="sub">📦 Chest</h3><div id="chestGrid" class="inv-grid"></div>
+      <h3 class="sub">🎒 Inventory</h3><div id="chestInv" class="inv-grid"></div>
+    </div>
+  </div>
+
   <!-- ============ INVENTORY ============ -->
   <div id="inv" class="screen hidden">
     <div class="panel wide">
@@ -159,6 +180,8 @@
   <!-- ============ HUD ============ -->
   <div id="hud" class="hidden">
     <div id="crosshair"></div>
+    <div id="hitm"></div>
+    <div id="warhud" class="hidden"></div>
     <div id="info"></div>
     <div id="plist" class="hidden"></div>
     <div id="chatlog"></div>
