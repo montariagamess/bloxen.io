@@ -229,3 +229,28 @@ body.touch #chatlog { top: 46px; font-size: 13px; }
 .acc-row small { opacity:.7; display:block; }
 .acc-msg { min-height:20px; font-size:14px; margin:8px 0; color:#ffd23a; }
 .skin-card .vipTag { color:#ffd23a; }
+
+/* ===== v0.6 ===== */
+.pix { width: 100%; height: 100%; object-fit: contain; display: block; }
+.slot .pix { width: 38px; height: 38px; }
+body.touch .slot .pix { width: 28px; height: 28px; }
+.inv-item .ico { height: 46px; }
+.inv-item .ico .pix { width: 42px; height: 42px; }
+.craft .ico { width: 40px; height: 40px; flex: none; }
+.craft .ico .pix { width: 40px; height: 40px; }
+#chest .inv-grid { max-height: 26vh; overflow: auto; }
+#warhud { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); text-align: center; z-index: 6; max-width: 90vw; }
+.wscore { display: flex; gap: 14px; align-items: center; justify-content: center; background: rgba(0,0,0,.55); padding: 8px 18px; border-radius: 12px; font-weight: 700; }
+.wscore b { font-size: 22px; }
+.wscore .r { color: #ff6a6a; } .wscore .b { color: #6aa8ff; }
+.wscore span { font-size: 15px; max-width: 46vw; }
+.wteam { margin-top: 4px; font-size: 13px; padding: 2px 10px; border-radius: 8px; display: inline-block; }
+.wteam.red { background: #a01818; } .wteam.blue { background: #1c3d94; }
+body.touch #warhud { top: 50px; }
+#hitm { position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; transform: translate(-50%, -50%) rotate(45deg); border: 3px solid #fff; opacity: 0; pointer-events: none; }
+#hitm.on { opacity: .95; } #hitm.head { border-color: #ff3b3b; }
+#scope { position: fixed; inset: 0; z-index: 4; pointer-events: none; opacity: 0; background: radial-gradient(circle at center, transparent 0 24%, rgba(0,0,0,.93) 25%); }
+#scope.on { opacity: 1; }
+.btn.big.team-red { background: linear-gradient(#ff6a6a, #c82d2d); box-shadow: 0 5px 0 #7c1b1b, 0 8px 14px rgba(0,0,0,.4); }
+.btn.big.team-blue { background: linear-gradient(#4aa6ff, #2468c8); box-shadow: 0 5px 0 #153f80, 0 8px 14px rgba(0,0,0,.4); }
+#teams { z-index: 35; }
