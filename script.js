@@ -2,9 +2,9 @@ import * as THREE from 'three';
 /* =========================================================
    BLOXEN.IO v0.6 — by Montaria Games
    Online play, friends & account linking need server.js (v0.5):
-   put its WebSocket URL here,  'wss://your-server.example.com'.
+   put its WebSocket URL here, e.g. 'wss://your-server.example.com'.
    ========================================================= */
-const MULTIPLAYER_URL = '';  'wss://montariagamess.github.io/bloxen.io'
+const MULTIPLAYER_URL = ''; // e.g. 'wss://your-server.example.com'
 const DISCORD_URL = 'https://discord.gg/c4DssxKtH';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -1142,7 +1142,7 @@ function refreshHud() {
   if (m === 'parkour') txt += ` • Stage ${G.pk.stage}/14 • ⏱ ${fmt(G.pk.t)} • 💀 ${G.pk.deaths}`;
   if (m === 'oneblock') txt += ` • ${OB[Math.min(4, Math.floor(G.ob.n / 40))].n} • Blocks ${G.ob.n}/200`;
   if (m === 'hideseek') { const S = G.hs; txt += ` • You: ${S.role === 'hider' ? '🙈 Hider' : '🔦 Seeker'} • ${S.phase === 'hide' ? 'Hiding' : 'Seeking'} ${Math.max(0, Math.ceil(S.t))}s • Found ${S.found}/${S.total}`; }
-  if (m === 'war') txt += ` • Kills ${G.kills}`;
+  if (m === 'war' && !G.practice) txt += ` • Kills ${G.kills}`;
   if (mpIn() && m !== 'war') txt += ` • Online: ${MP.others.size + 1}`;
   $('#info').textContent = txt; warHud();
   const pl = $('#plist');
@@ -1283,7 +1283,7 @@ function addTracer(from, to) {
 }
 function updateTracers(dt) { for (let i = tracers.length - 1; i >= 0; i--) { tracers[i].t -= dt; if (tracers[i].t <= 0) { scene.remove(tracers[i].m); tracers.splice(i, 1); } } }
 function fireGun(k, gun, eye, dir) {
-  const war = G.mode === 'war', W = G.war;
+  const war = G.mode === 'war' && !G.practice, W = G.war;
   if (war && (!W || W.phase !== 'play' || P.dead)) { G.gunCd = .25; if (W && W.phase !== 'play' && !G.noShotMsg) { G.noShotMsg = true; toast('🔫 Guns unlock when the match starts', 1500); setTimeout(() => G.noShotMsg = false, 2500); } return; }
   G.gunCd = gun.rate; P.swing = 1; G.shotSeq = (G.shotSeq || 0) + 1; sfx('gun_' + k);
   const side = new V3(Math.cos(P.yaw), 0, -Math.sin(P.yaw)), start = new V3(eye.x + dir.x * .7 + side.x * .22, eye.y - .18 + dir.y * .7, eye.z + dir.z * .7 + side.z * .22);
@@ -1311,7 +1311,8 @@ function fireGun(k, gun, eye, dir) {
   if (war) hits.forEach((h, id) => { mpSend({ t: 'shoot', gun: k, s: G.shotSeq, target: id, n: h.n, head: h.head, d: Math.round(h.d) }); hitMarker(h.head); sfx('hit'); });
 }
 function warHud() {
-  const el = $('#warhud'); if (G.mode !== 'war' || !G.war || G.state !== 'playing') { el.classList.add('hidden'); return; }
+  const el = $('#warhud'); if (G.mode === 'war' && G.practice && G.state === 'playing') { el.classList.remove('hidden'); el.innerHTML = '<div class="wscore"><span>🎯 Practice mode: shoot the bots. Real Red vs Blue matches need the online server.</span></div>'; return; }
+  if (G.mode !== 'war' || !G.war || G.state !== 'playing') { el.classList.add('hidden'); return; }
   const W = G.war; el.classList.remove('hidden');
   const mid = W.phase === 'wait' ? `Waiting for real players… need someone on both teams (🔴 ${W.nr} • 🔵 ${W.nb})` : W.phase === 'count' ? `Match starts in ${W.left}s` : W.phase === 'play' ? '⏱ ' + fmt(W.left) : 'Match over';
   el.innerHTML = `<div class="wscore"><b class="r">🔴 ${W.red}</b><span>${mid}</span><b class="b">${W.blue} 🔵</b></div><div class="wteam ${G.team}">You are on the ${G.team === 'blue' ? 'BLUE' : 'RED'} team</div>`;
@@ -1687,6 +1688,7 @@ function obPlace() {
 /* ---------------- Mode logic ---------------- */
 function modeLogic(dt) {
   const m = G.mode, alive = ents.filter(e => !e.dead && (e.kind === 'zombie' || e.kind === 'bot'));
+  if (m === 'war' && G.practice) { G.wbT -= dt; if (G.wbT <= 0 && alive.length < 4) { G.wbT = 3; spawnEnt('bot', 10.5 + Math.random() * 44, 11.05, 52.5, BOT_SKINS[Math.floor(Math.random() * BOT_SKINS.length)], { hp: 10, speed: 2.6, sight: 60, dmg: 2 }); } }
   if (m === 'survival' || m === 'peaceful' || m === 'creative') {
     G.spawnT -= dt;
     if (G.spawnT <= 0) {
@@ -1756,12 +1758,20 @@ const sendPlay = p => mpSend({ t: 'play', mode: p.mode, team: p.team, skin: save
 function mpPlay(mode, team) { MP.pending = { mode, team }; if (MP.joined) { sendPlay(MP.pending); MP.pending = null; } }
 function mpLeave() { MP.pending = null; mpClear(); if (MP.room) { MP.room = null; mpSend({ t: 'menu' }); } }
 const nameKey = n => normName(n);
+function netStatus() {
+  if (!MULTIPLAYER_URL) return { ok: false, text: 'No game server is set up. Open script.js and put your server address in MULTIPLAYER_URL (for example wss://your-server.onrender.com), then run server.js there.' };
+  if (MP.denied) return { ok: false, text: 'The server refused your username: ' + MP.denied };
+  if (MP.joined) return { ok: true, text: `Connected as ${MP.joinedName}.` };
+  if (MP.failed) return { ok: false, text: `Cannot reach the server at ${MULTIPLAYER_URL}. Check that server.js is running and the address is correct. Retrying automatically…` };
+  return { ok: false, text: 'Connecting to the server…' };
+}
 function netNote() {
   const el = $('#netNote'); if (!el) return; el.classList.remove('ok');
-  if (!MULTIPLAYER_URL) el.textContent = 'Offline mode: no server set, so you play solo (set MULTIPLAYER_URL to play with others).';
+  if (!MULTIPLAYER_URL) el.textContent = 'Offline mode: no server set, so you play solo and Bloxen War is practice-only. Set MULTIPLAYER_URL to play with others.';
   else if (MP.denied) el.textContent = '⛔ ' + MP.denied;
   else if (MP.joined) { el.classList.add('ok'); el.textContent = `🟢 Online as ${MP.joinedName}: tap Play to join a game with other players.`; }
-  else el.textContent = '🟡 Connecting…';
+  else el.textContent = MP.failed ? '🔴 Cannot reach the server (retrying…)' : '🟡 Connecting…';
+  refreshStatusUi();
   const n = MP.reqIn.length, bd = $('#friendBadge'); if (bd) { bd.textContent = n; bd.classList.toggle('hidden', !n); }
 }
 function netConnect(force) {
@@ -1771,10 +1781,11 @@ function netConnect(force) {
   MP.joined = false; MP.room = null; MP.denied = ''; MP.id = null; netNote();
   let ws; try { ws = MP.ws = new WebSocket(MULTIPLAYER_URL); } catch (e) { console.warn('Online unavailable', e); return; }
   const nm = save.name, key = save.key || '';
-  ws.onopen = () => { MP.retry = 0; ws.send(JSON.stringify({ t: 'join', name: nm, skin: save.skin, key, token: save.tokens[nameKey(nm)] || '' })); };
+  ws.onerror = () => { MP.failed = true; netNote(); };
+  ws.onopen = () => { MP.retry = 0; MP.failed = false; ws.send(JSON.stringify({ t: 'join', name: nm, skin: save.skin, key, token: save.tokens[nameKey(nm)] || '' })); };
   ws.onmessage = ev => { let m; try { m = JSON.parse(ev.data); } catch (e) { return; } netMsg(m, ws, nm, key); };
   ws.onclose = () => {
-    mpClear(); if (MP.ws !== ws) return; MP.ws = null; MP.joined = false; MP.room = null; netNote();
+    mpClear(); if (MP.ws !== ws) return; if (!MP.joined && !MP.denied) MP.failed = true; MP.ws = null; MP.joined = false; MP.room = null; netNote();
     if (!MP.denied) setTimeout(() => { if (!MP.ws) netConnect(); }, Math.min(15000, 2000 * ++MP.retry));
   };
 }
@@ -1861,7 +1872,7 @@ function startGameNow(m, multi) {
   clearEnts(); resetWorld(); closeAllPanels(); $('#chatlog').innerHTML = '';
   G.mode = m; G.multi = !!multi; G.fixed = !['survival', 'peaceful', 'creative'].includes(m);
   G.build = !['parkour', 'lobby', 'hideseek', 'war'].includes(m); G.tools = ['survival', 'peaceful', 'oneblock'].includes(m);
-  Object.assign(G, { state: 'playing', paused: false, invOpen: false, furnOpen: false, chestOpen: false, chests: {}, gunCd: 0, trig: false, zoom: false, time: 0, slot: 0, third: false, earned: 0, kills: 0, blueBed: true, redBed: true, respawn: [], spawnCd: 0, spawnT: 0, timer: 120, infTick: 6, won: false, label: '', under: false, unT: 2, skyA: 1.2, mine: null, fuel: 0, freeze: false, dayFixed: 1, hs: null, ob: null, pk: null, lobby: null, D: null, mapName: '', amb: 3 });
+  Object.assign(G, { state: 'playing', paused: false, invOpen: false, furnOpen: false, chestOpen: false, practice: false, kills: 0, chests: {}, gunCd: 0, trig: false, zoom: false, time: 0, slot: 0, third: false, earned: 0, kills: 0, blueBed: true, redBed: true, respawn: [], spawnCd: 0, spawnT: 0, timer: 120, infTick: 6, won: false, label: '', under: false, unT: 2, skyA: 1.2, mine: null, fuel: 0, freeze: false, dayFixed: 1, hs: null, ob: null, pk: null, lobby: null, D: null, mapName: '', amb: 3 });
   $('#underwater').classList.remove('on'); $('#blind').classList.remove('on'); setBig('');
   P.vel.set(0, 0, 0); P.yaw = 0; P.pitch = 0; P.hp = 20; P.food = 20; P.dead = false; P.flying = false; P.hurtCd = 0; P.roll = 0; P.swing = 0; $('#hurt').classList.remove('on');
   G.hot = Array(9).fill(null); G.inv = {};
@@ -1875,7 +1886,10 @@ function startGameNow(m, multi) {
     if (m === 'infection') G.mapName = INF_MAPS[name];
     const D = G.D = generateFixed(name); processDirty(0, 0, 9999);
     G.spawn.set(D.spawn[0], D.spawn[1], D.spawn[2]); P.yaw = D.yaw || 0;
-    if (m === 'war') { G.war = null; const s = warSpot(); G.spawn.set(s[0], s[1], s[2]); P.yaw = s[3]; }
+    if (m === 'war') {
+      G.war = null; G.practice = !G.multi; if (G.practice) G.team = 'red'; const s = warSpot(); G.spawn.set(s[0], s[1], s[2]); P.yaw = s[3];
+      if (G.practice) { G.wbT = 0; for (let i = 0; i < 4; i++) spawnEnt('bot', 10.5 + i * 14, 11.05, 52.5, BOT_SKINS[Math.floor(Math.random() * BOT_SKINS.length)], { hp: 10, speed: 2.6, sight: 60, dmg: 2 }); }
+    }
     setDaylight(m === 'infection' ? (name === 'yard' ? .3 : .5) : 1); G.skyA = m === 'infection' ? .25 : 1.2;
     if (m === 'skywars') {
       [[52.5, 19, 12.5], [12.5, 19, 52.5], [52.5, 19, 52.5], [32.5, 21, 32.5]].forEach(p => { const pool = BOT_SKINS; spawnEnt('bot', p[0], p[1] + .02, p[2], pool[Math.floor(Math.random() * pool.length)], { hp: 10, speed: 3.3, sight: 60, dmg: 3 }); });
@@ -2049,14 +2063,15 @@ function commitName() {
 function playMode(mode) {
   if (!commitName()) return false; audio();
   if (mode === 'war') {
-    if (!MULTIPLAYER_URL || !MP.joined) { toast('🔫 Bloxen War needs real players. Connect to the online server first (MULTIPLAYER_URL).', 4500); netNote(); return false; }
-    show('#teams'); return true;
+    show('#teams'); refreshStatusUi(); if (MULTIPLAYER_URL && !MP.joined && !MP.denied) netConnect(); return true;
   }
   if (!IS_TOUCH) canvas.requestPointerLock();
   const online = !!MULTIPLAYER_URL; // startGameNow joins the shared room for this mode (others who tap Play join the same game)
   startGame(mode, online); return true;
 }
-function startWar(team) { hide('#teams'); save.team = team; persist(); G.team = team; if (!IS_TOUCH) canvas.requestPointerLock(); startGame('war', true); }
+function startPractice() { hide('#teams'); G.team = 'red'; if (!IS_TOUCH) canvas.requestPointerLock(); startGame('war', false); }
+$('#warPractice').onclick = startPractice;
+function startWar(team) { if (!MP.joined) { refreshStatusUi(); return; } hide('#teams'); save.team = team; persist(); G.team = team; if (!IS_TOUCH) canvas.requestPointerLock(); startGame('war', true); }
 $('#teamRed').onclick = () => startWar('red'); $('#teamBlue').onclick = () => startWar('blue'); $('#teamClose').onclick = () => hide('#teams');
 $('#playBtn').onclick = () => playMode(G.selMode);
 $('#friendsBtn').onclick = () => openModal('friends');
@@ -2117,12 +2132,18 @@ function setFriends(m) { if (!m) return; MP.friends = m.friends || []; MP.reqIn 
 function frMsg(t) { const e = $('#frMsg'); if (e) e.textContent = t; }
 const modeName = id => { try { const i = modeInfo(id); return `${i.icon} ${i.name}`; } catch (e) { return id; } };
 function buildFriends(body) {
-  if (!MULTIPLAYER_URL) { body.innerHTML = '<p>Friends need the online server. Set <b>MULTIPLAYER_URL</b> in script.js and run server.js.</p>'; return; }
-  body.innerHTML = `<div class="fr-add"><input id="frInput" maxlength="16" autocomplete="off" placeholder="Type a username to add"><button id="frAdd" class="btn sm ok">Add</button></div>
+  if (!MULTIPLAYER_URL) { body.innerHTML = '<p>👥 Friends need the game server.</p><p class="fr-msg">' + esc(netStatus().text) + '</p>'; return; }
+  body.innerHTML = `<p id="frStatus" class="fr-status"></p><div class="fr-add"><input id="frInput" maxlength="16" autocomplete="off" placeholder="Type a username to add"><button id="frAdd" class="btn sm ok">Add</button></div>
     <p id="frMsg" class="fr-msg"></p><div id="frList" class="fr-list"></div><small id="frCount"></small>`;
-  const go = () => { const v = $('#frInput').value.trim(); if (!v) return; if (!MP.joined) return frMsg('You are not connected yet.'); mpSend({ t: 'friend_add', name: v }); $('#frInput').value = ''; };
+  const go = () => { const v = $('#frInput').value.trim(); if (!v) return; if (!MP.joined) { frMsg('⚠️ ' + netStatus().text); netConnect(); return; } mpSend({ t: 'friend_add', name: v }); $('#frInput').value = ''; };
   $('#frAdd').onclick = go; $('#frInput').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
-  renderFriends();
+  refreshStatusUi(); renderFriends();
+}
+function refreshStatusUi() {
+  const st = netStatus(), f = $('#frStatus');
+  if (f) { f.className = 'fr-status ' + (st.ok ? 'ok' : 'bad'); f.innerHTML = (st.ok ? '🟢 ' : '🔴 ') + esc(st.text) + (st.ok ? '' : ' <button id="frRetry" class="btn sm">Retry</button>'); const r = $('#frRetry'); if (r) r.onclick = () => { MP.denied = ''; MP.failed = false; netConnect(true); }; }
+  const t = $('#teamStatus'); if (t) { t.className = 'fr-status ' + (st.ok ? 'ok' : 'bad'); t.textContent = (st.ok ? '🟢 ' : '🔴 ') + (st.ok ? 'Online. Pick your team:' : st.text); }
+  [$('#teamRed'), $('#teamBlue')].forEach(b => { if (b) b.disabled = !st.ok; });
 }
 function renderFriends() {
   const el = $('#frList'); if (!el || MP.modal !== 'friends') return;
