@@ -254,3 +254,9 @@ body.touch #warhud { top: 50px; }
 .btn.big.team-red { background: linear-gradient(#ff6a6a, #c82d2d); box-shadow: 0 5px 0 #7c1b1b, 0 8px 14px rgba(0,0,0,.4); }
 .btn.big.team-blue { background: linear-gradient(#4aa6ff, #2468c8); box-shadow: 0 5px 0 #153f80, 0 8px 14px rgba(0,0,0,.4); }
 #teams { z-index: 35; }
+
+.fr-status { margin: 6px 0 10px; padding: 8px 12px; border-radius: 10px; font-size: 14px; line-height: 1.35; text-align: left; }
+.fr-status.ok { background: rgba(60,200,100,.18); color: #8dffb0; }
+.fr-status.bad { background: rgba(255,80,80,.18); color: #ffb0b0; }
+#teams .fr-status { margin: 10px 0; }
+#teamRed:disabled, #teamBlue:disabled { opacity: .45; filter: grayscale(.6); }
