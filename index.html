@@ -94,6 +94,7 @@
       <p id="netNote" class="mpnote"></p>
       <div class="row" style="margin-top:6px">
         <button id="skinsBtn" class="btn">🧍 <span data-i18n="skins">Skins</span></button>
+        <button id="cgBtn" class="btn">🎮 <span data-i18n="custom">Custom Games</span></button>
         <button id="friendsBtn" class="btn">👥 <span data-i18n="friends">Friends</span><b id="friendBadge" class="badge hidden">0</b></button>
         <a id="discordBtn" class="btn discord" href="https://discord.gg/c4DssxKtH" target="_blank" rel="noopener">💬 <span data-i18n="discord">Join our Discord</span></a>
       </div>
@@ -139,6 +140,37 @@
       <p id="teamStatus" class="fr-status"></p>
       <p class="mpnote">Teams are auto-balanced if one side gets too full.</p>
       <button id="warPractice" class="btn">🎯 Practice vs bots (works offline, no real players)</button>
+    </div>
+  </div>
+
+  <!-- ============ CUSTOM GAMES ============ -->
+  <div id="cg" class="screen hidden">
+    <div class="panel wide cg-panel">
+      <header><h2>🎮 Custom Games</h2><button class="close" id="cgClose">✕</button></header>
+      <div id="cgTabs" class="cg-tabs"><button class="btn sm on" data-tab="browse">🌍 Community</button><button class="btn sm" data-tab="mine">📁 My Games</button><button class="btn sm" data-tab="make">➕ Create</button></div>
+      <p id="cgMsg" class="fr-status hidden"></p>
+      <div id="cgBrowse">
+        <div class="cg-tools"><input id="cgSearch" maxlength="30" placeholder="Search games or creators"><button id="cgSort" class="btn sm">Sort: Popular</button><button id="cgRefresh" class="btn sm">⟳</button></div>
+        <div id="cgList" class="cg-grid"></div>
+      </div>
+      <div id="cgMine" class="hidden"><div id="cgMineList" class="cg-grid"></div></div>
+      <div id="cgMake" class="hidden">
+        <div class="cg-form">
+          <div class="cg-f">
+            <label>Name<input id="cgName" maxlength="28" placeholder="My awesome game" autocomplete="off"></label>
+            <label>Description<input id="cgDesc" maxlength="100" placeholder="What is this game about?" autocomplete="off"></label>
+            <label>Goal / rules (shown when the game starts)<input id="cgGoal" maxlength="80" placeholder="e.g. Survive the night!" autocomplete="off"></label>
+            <div id="cgSels" class="cg-sels"></div>
+          </div>
+          <div class="cg-t">
+            <canvas id="cgThumb" width="320" height="180"></canvas>
+            <div class="row"><button id="cgAuto" class="btn sm">🎨 New style</button><button id="cgUp" class="btn sm">📷 Upload image</button><input id="cgFile" type="file" accept="image/*" class="hidden"></div>
+            <small>Your thumbnail is shown to everyone when you publish. Keep it friendly — games can be reported.</small>
+          </div>
+        </div>
+        <div class="row"><button id="cgSave" class="btn ok">💾 Save to My Games</button><button id="cgPub" class="btn blue">🌍 Save &amp; Publish</button><button id="cgTest" class="btn">▶ Test play</button></div>
+        <small class="cg-note">Custom games don't earn BloxenCoin. Playing a published game online puts you in the same world as other players of that game.</small>
+      </div>
     </div>
   </div>
 
