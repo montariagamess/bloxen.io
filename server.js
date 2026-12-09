@@ -252,9 +252,70 @@ function finishAuth(st, ident) {
   if (r.err) { send(c, { t: 'link_err', reason: r.err }); return page(false, r.err); }
   send(c, { t: 'login_ok', name: r.name, token: r.token }); return page(true, `Logged in as ${r.name}.`);
 }
+/* ---------- Custom Games (player-made games with thumbnails) ---------- */
+const CG_FILE = E.CG_FILE || './customgames.json', CG_MAX_PER = 8, CG_MAX_ALL = 500;
+const cgdb = readJson(CG_FILE, { games: {} }), cgames = cgdb.games;
+let cgSaveT = 0; const saveCg = () => { clearTimeout(cgSaveT); cgSaveT = setTimeout(() => { try { fs.writeFileSync(CG_FILE, JSON.stringify(cgdb)); } catch (e) { console.warn('customgames save failed', e.message); } }, 3000); };
+const CG_ENUM = { base: ['creative', 'survival', 'peaceful', 'skywars', 'oneblock'], kit: ['none', 'builder', 'warrior', 'gunner', 'explorer', 'demo'], time: ['cycle', 'day', 'sunset', 'night'], grav: ['moon', 'normal', 'heavy'], speed: ['slow', 'normal', 'fast'], limit: [0, 180, 300, 600], target: [0, 5, 10, 25] };
+const cgText = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+function cgCleanDef(d) {
+  if (!d || typeof d !== 'object') return null;
+  const o = { name: cgText(d.name, 28), desc: cgText(d.desc, 100), goal: cgText(d.goal, 80) }; if (o.name.length < 3) return null;
+  for (const k in CG_ENUM) { if (!CG_ENUM[k].includes(d[k])) return null; o[k] = d[k]; } return o;
+}
+function cgThumbBuf(v) {
+  const m = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(String(v || '')); if (!m || m[1].length > 60000) return null;
+  const b = Buffer.from(m[1], 'base64'); if (b.length < 200 || b.length > 45000 || b[0] !== 0xff || b[1] !== 0xd8 || b[2] !== 0xff || b[b.length - 2] !== 0xff || b[b.length - 1] !== 0xd9) return null; return b;
+}
+const cgView = (g, me) => ({ id: g.id, name: g.name, desc: g.desc, goal: g.goal, base: g.base, kit: g.kit, time: g.time, grav: g.grav, speed: g.speed, limit: g.limit, target: g.target, author: g.authorName, plays: g.plays || 0, created: g.created, ver: g.ver || 0, mine: !!(me && me.k && g.author === me.k) });
+const CG_ID = /^[a-f0-9]{8}$/;
+function cgHandle(me, m, now) {
+  const err = reason => send(me, { t: 'cg_err', reason });
+  if (m.t === 'cg_list') {
+    const q = cgText(m.q, 30).toLowerCase(), by = m.sort === 'new' ? (a, b) => b.created - a.created : (a, b) => ((b.plays || 0) - (a.plays || 0)) || (b.created - a.created);
+    const list = Object.values(cgames).filter(g => !g.hidden && (!q || (g.name + ' ' + g.desc + ' ' + g.authorName).toLowerCase().includes(q))).sort(by).slice(0, 60).map(g => cgView(g, me));
+    return send(me, { t: 'cg_list', games: list });
+  }
+  if (m.t === 'cg_get') { const g = CG_ID.test(String(m.id)) && cgames[m.id]; return g && !g.hidden ? send(me, { t: 'cg_game', game: cgView(g, me) }) : err('That game no longer exists.'); }
+  if (m.t === 'cg_publish') {
+    if (!me.acct) return err('Log in with a username first.');
+    if (now - (me.lastCg || 0) < 8000) return err('Slow down: wait a few seconds between publishes.'); me.lastCg = now;
+    const def = cgCleanDef(m.def); if (!def) return err('That game has invalid settings or a name shorter than 3 letters.');
+    const buf = cgThumbBuf(m.thumb); if (!buf) return err('The thumbnail is invalid or too large.');
+    let g = CG_ID.test(String(m.id)) ? cgames[m.id] : null;
+    if (g && g.author !== me.k && !me.ranks.includes('owner')) return err('You can only update your own games.');
+    if (!g) {
+      if (Object.values(cgames).filter(x => x.author === me.k).length >= CG_MAX_PER) return err(`You can publish up to ${CG_MAX_PER} games. Unpublish one first.`);
+      if (Object.keys(cgames).length >= CG_MAX_ALL) return err('The community list is full right now.');
+      let id; do id = crypto.randomBytes(4).toString('hex'); while (cgames[id]);
+      g = cgames[id] = { id, author: me.k, authorName: me.name, created: now, plays: 0, reports: [], hidden: false, ver: 0 };
+    }
+    Object.assign(g, def, { thumb: buf.toString('base64'), ver: (g.ver || 0) + 1 }); saveCg();
+    return send(me, { t: 'cg_published', local: String(m.local || '').slice(0, 12), game: cgView(g, me) });
+  }
+  if (m.t === 'cg_delete') {
+    const g = CG_ID.test(String(m.id)) && cgames[m.id]; if (!g) return err('That game no longer exists.');
+    if (g.author !== me.k && !me.ranks.includes('owner')) return err('You can only delete your own games.');
+    delete cgames[g.id]; const r = rooms['custom:' + g.id]; if (r && !r.clients.size) delete rooms['custom:' + g.id]; saveCg();
+    return send(me, { t: 'cg_deleted', id: g.id });
+  }
+  if (m.t === 'cg_report') {
+    const g = CG_ID.test(String(m.id)) && cgames[m.id]; if (!g) return err('That game no longer exists.');
+    if (g.author === me.k) return err('You cannot report your own game.');
+    g.reports = g.reports || []; if (g.reports.includes(me.k)) return send(me, { t: 'cg_info', text: 'You already reported this game.' });
+    g.reports.push(me.k); if (g.reports.length >= 3) g.hidden = true; saveCg();
+    return send(me, { t: 'cg_info', text: 'Thanks, the game was reported.' });
+  }
+}
+
 const server = http.createServer(async (req, res) => {
   try {
     const u = new URL(req.url, 'http://x'), m = u.pathname.match(/^\/auth\/(discord|google|apple)\/callback$/);
+    const cm = u.pathname.match(/^\/cg\/([a-f0-9]{8})\.jpg$/);
+    if (cm) {
+      const g = cgames[cm[1]]; if (!g || g.hidden) { res.writeHead(404); return res.end('Not found'); }
+      res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=300', 'Access-Control-Allow-Origin': '*', 'X-Content-Type-Options': 'nosniff' }); return res.end(Buffer.from(g.thumb, 'base64'));
+    }
     if (!m) { res.writeHead(200, { 'Content-Type': 'text/plain' }); return res.end('Bloxen.io server OK'); }
     const params = Object.fromEntries(u.searchParams);
     if (req.method === 'POST') { let body = ''; for await (const ch of req) { body += ch; if (body.length > 20000) break; } for (const [k, v] of new URLSearchParams(body)) params[k] = v; }
@@ -264,7 +325,7 @@ const server = http.createServer(async (req, res) => {
 setInterval(() => { const n = Date.now(); for (const [k, v] of states) if (v.exp < n) states.delete(k); }, 60000).unref();
 
 /* ---------- websocket ---------- */
-const wss = new WebSocketServer({ server, maxPayload: 2048 });
+const wss = new WebSocketServer({ server, maxPayload: 70000 });
 wss.on('connection', (ws, req) => {
   const ip = String((req.headers && req.headers['x-forwarded-for']) || (req.socket && req.socket.remoteAddress) || '?').split(',')[0].trim();
   const me = { id: nextId++, ws, name: '', k: '', acct: null, skin: 'rookie', ranks: [], joined: false, mode: null, room: null, tok: 200, lastTok: Date.now(), lastChat: 0, lastEmail: 0, email: null, denied: false };
@@ -275,9 +336,11 @@ wss.on('connection', (ws, req) => {
   ws.on('message', async raw => {
     try {
       const now = Date.now();
+      if (raw.length > 2048 && String(raw.slice(0, 40)).indexOf('"t":"cg_publish"') < 0) return;
       me.tok = Math.min(200, me.tok + (now - me.lastTok) * 0.12); me.lastTok = now; if (--me.tok < 0) return;
       let m; try { m = JSON.parse(raw); } catch (e) { return; }
       if (!m || typeof m.t !== 'string') return;
+      if (raw.length > 2048 && m.t !== 'cg_publish') return;
 
       /* ---- join ---- */
       if (m.t === 'join') {
@@ -343,13 +406,16 @@ wss.on('connection', (ws, req) => {
       if (m.t === 'friend_cancel') return friendDrop(me, m.name, 'cancel');
       if (m.t === 'friend_remove') return friendDrop(me, m.name, 'remove');
 
+      if (m.t.startsWith('cg_')) return cgHandle(me, m, now);
+
       /* ---- rooms ---- */
       if (m.t === 'play') {
-        const mode = String(m.mode); if (!MODES.includes(mode)) return;
+        const mode = String(m.mode), cgm = /^custom:([a-f0-9]{8})$/.exec(mode), cgg = cgm && cgames[cgm[1]]; if (!MODES.includes(mode) && !(cgg && !cgg.hidden)) return;
         if (m.skin) { let sk = String(m.skin).replace(/[^a-z0-9_]/gi, '').slice(0, 20) || 'rookie'; if (VERIFIED_SKINS.includes(sk) && !me.ranks.includes('verified')) sk = 'rookie'; me.skin = sk; }
         leaveRoom(me); const room = rooms[mode] ??= { clients: new Map(), edits: new Map() };
         if (room.clients.size >= MAX_ROOM) { me.mode = null; return send(me, { t: 'sys', text: 'That game is full right now. You are playing solo.' }); }
-        me.mode = mode; me.room = room; send(me, { t: 'room', mode, count: room.clients.size + 1 });
+        me.mode = mode; me.room = room;
+        if (cgg) { me.cgSeen ??= new Set(); if (!me.cgSeen.has(cgg.id)) { me.cgSeen.add(cgg.id); cgg.plays = (cgg.plays || 0) + 1; saveCg(); } } send(me, { t: 'room', mode, count: room.clients.size + 1 });
         if (mode === 'war') warJoin(me, room, m.team); else me.war = null;
         room.clients.forEach(c => { send(me, { t: 'join', id: c.id, name: c.name, skin: skinOf(c), ranks: c.ranks, team: c.war ? c.war.team : undefined }); if (c.war && c.war.dead) send(me, { t: 'pdead', id: c.id, dead: true }); });
         room.edits.forEach((id, k) => { const [x, y, z] = k.split(',').map(Number); send(me, { t: 'b', x, y, z, id }); });
