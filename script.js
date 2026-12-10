@@ -4,7 +4,7 @@ import * as THREE from 'three';
    Online play, friends & account linking need server.js (v0.5):
    put its WebSocket URL here, e.g. 'wss://your-server.example.com'.
    ========================================================= */
-const MULTIPLAYER_URL = ''; // e.g. 'wss://your-server.example.com'
+const MULTIPLAYER_URL = 'wss://bloxen-server.onrender.com';
 const DISCORD_URL = 'https://discord.gg/c4DssxKtH';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
