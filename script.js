@@ -149,7 +149,7 @@ const ITEMS = {
   pick1: { n: 'Wooden Pickaxe', i: '⛏️', tier: 1, spd: 2 }, pick2: { n: 'Stone Pickaxe', i: '⛏️', tier: 2, spd: 3.5 }, pick3: { n: 'Iron Pickaxe', i: '⛏️', tier: 3, spd: 5.5 }, pick4: { n: 'Diamond Pickaxe', i: '⛏️', tier: 4, spd: 9 },
   boat: { n: 'Wooden Boat', i: '🛶', boat: 1.7 }, speedboat: { n: 'Speed Boat', i: '🚤', boat: 3 }, lighter: { n: 'Lighter', i: '🔥', lighter: 1 },
   energy: { n: 'Energy Drink', i: '🥤', energy: 20 }, compass: { n: 'Compass', i: '🧭', compass: 1 }, bandage: { n: 'Bandage', i: '🩹', heal: 6 },
-  stick: { n: 'Stick', i: '🥢' }, gunpowder: { n: 'Gunpowder', i: '💥' }, feather: { n: 'Feather', i: '🪶' }, paper: { n: 'Paper', i: '📄' }
+  warporb: { n: 'Warping Orb', i: '🔮', orb: 1 }, stick: { n: 'Stick', i: '🥢' }, gunpowder: { n: 'Gunpowder', i: '💥' }, feather: { n: 'Feather', i: '🪶' }, paper: { n: 'Paper', i: '📄' }
 };
 const PICKS = ['pick1', 'pick2', 'pick3', 'pick4'];
 const RECIPES = [
@@ -169,7 +169,7 @@ const RECIPES = [
   { out: 'gunpowder', n: 2, need: { coal: 1, 6: 1 } }, { out: 65, n: 1, need: { gunpowder: 4, 6: 2 } }, { out: 'lighter', n: 1, need: { ironingot: 1, coal: 1 } },
   { out: 'boat', n: 1, need: { 7: 5, stick: 2 } }, { out: 'speedboat', n: 1, need: { ironingot: 5, 7: 3, coal: 1 } },
   { out: 'energy', n: 1, need: { apple: 2, wheat: 1 } }, { out: 'compass', n: 1, need: { ironingot: 4, rawgold: 1 } }, { out: 'bandage', n: 2, need: { 45: 2 } },
-  { out: 'stick', n: 4, need: { 7: 1 } }, { out: 'feather', n: 2, need: { egg: 1 } }, { out: 'paper', n: 3, need: { wheat: 3 } }
+  { out: 'warporb', n: 1, need: { diamond: 1, goldingot: 1, ironingot: 1 } }, { out: 'stick', n: 4, need: { 7: 1 } }, { out: 'feather', n: 2, need: { egg: 1 } }, { out: 'paper', n: 3, need: { wheat: 3 } }
 ];
 const COOK = [
   { in: 'rawbeef', out: 'steak', t: 4 }, { in: 'rawchicken', out: 'chicken', t: 4 }, { in: 'rawpork', out: 'pork', t: 4 }, { in: 'rawmutton', out: 'mutton', t: 4 },
@@ -259,6 +259,13 @@ function mkSprite(fn) {
   const L = (x1, y1, x2, y2, c) => { const n = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1)) || 1; for (let i = 0; i <= n; i++) P(x1 + (x2 - x1) * i / n, y1 + (y2 - y1) * i / n, c); };
   fn({ P, R, D, E, L }); return g;
 }
+const HEART_CELLS = [[3,3,4,2],[9,3,4,2],[2,5,12,3],[3,8,10,1],[4,9,8,1],[5,10,6,1],[6,11,4,1],[7,12,2,1]];
+const heartSpr = mode => ({ P }) => HEART_CELLS.forEach(([x, y, w, h]) => { for (let a = 0; a < w; a++) for (let b = 0; b < h; b++) { const X = x + a, Y = y + b, on = mode === 'full' || (mode === 'half' && X < 8); P(X, Y, on ? (Y >= 10 ? '#b01c30' : (X <= 5 && Y <= 5 ? '#ff8a98' : '#e8243c')) : '#3b2c3a'); } });
+const foodSpr = mode => ({ P }) => {
+  const bone = [[7, 9], [6, 10], [5, 10], [5, 11], [4, 11], [4, 12], [3, 12], [2, 12], [2, 13], [3, 13], [1, 13], [2, 14], [3, 14], [6, 9]];
+  bone.forEach(([x, y]) => P(x, y, mode === 'empty' ? '#4a4538' : (x + y) % 3 === 0 ? '#cfc5a8' : '#f4ecd8'));
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if ((x - 9.5) ** 2 + (y - 5.5) ** 2 <= 17) { const on = mode === 'full' || (mode === 'half' && x <= 9); P(x, y, on ? (y <= 3 && x <= 10 ? '#f0a85a' : y >= 7 ? '#a85a1a' : '#d07a2a') : '#3b3326'); }
+};
 const SPR = {};
 const fishSpr = (body, belly, fin) => ({ P, R, E, L }) => { E(7, 8, 5, 3, body); E(7, 10, 4, 1, belly); for (let i = 0; i < 4; i++) L(12 + i * .5, 8 - i, 12 + i * .5, 8 + i, fin); P(4, 7, '#111'); L(6, 5, 9, 4, fin); };
 const meatSpr = (a, b, bone) => ({ P, R, D, L }) => { D(7, 7, 4, a); D(6, 6, 2, b); L(10, 10, 13, 13, bone); R(12, 12, 3, 3, bone); P(14, 11, bone); P(11, 14, bone); };
@@ -306,7 +313,14 @@ Object.assign(SPR, {
   stick: ({ P, R, L }) => { L(3, 13, 12, 4, '#8a5a2b'); L(4, 13, 13, 4, '#a47038'); L(3, 12, 11, 4, '#6b4a2b'); P(12, 3, '#6b4a2b'); },
   gunpowder: ({ P, R, E }) => { E(8, 10, 6, 3, '#3a3a42'); E(8, 8, 4, 3, '#4a4a54'); E(8, 6, 2, 2, '#5a5a66'); P(6, 8, '#8a8a96'); P(10, 9, '#8a8a96'); P(8, 5, '#9a9aa6'); P(5, 11, '#6a6a76'); },
   feather: ({ P, R, L }) => { L(3, 13, 12, 3, '#d0d6e4'); L(4, 13, 13, 3, '#f4f6fc'); L(5, 11, 9, 6, '#ffffff'); L(6, 12, 11, 7, '#e8ecf6'); L(7, 10, 11, 5, '#ffffff'); L(8, 9, 12, 4, '#e8ecf6'); L(9, 8, 12, 3, '#ffffff'); L(10, 7, 13, 3, '#d0d6e4'); },
-  paper: ({ P, R }) => { R(3, 2, 10, 12, '#f4f0e0'); R(3, 2, 10, 1, '#ffffff'); R(3, 2, 1, 12, '#fffaf0'); R(12, 2, 1, 12, '#d8d2c0'); R(5, 5, 6, 1, '#b8b0a0'); R(5, 8, 6, 1, '#b8b0a0'); R(5, 11, 4, 1, '#b8b0a0'); R(10, 12, 3, 2, '#d8d2c0'); }
+  paper: ({ P, R }) => { R(3, 2, 10, 12, '#f4f0e0'); R(3, 2, 10, 1, '#ffffff'); R(3, 2, 1, 12, '#fffaf0'); R(12, 2, 1, 12, '#d8d2c0'); R(5, 5, 6, 1, '#b8b0a0'); R(5, 8, 6, 1, '#b8b0a0'); R(5, 11, 4, 1, '#b8b0a0'); R(10, 12, 3, 2, '#d8d2c0'); },
+  warporb: ({ P, R, D, E }) => { D(8, 8, 6, '#6a2ab8'); D(8, 8, 5, '#9a4ae8'); D(7, 7, 3, '#c07aff'); P(6, 5, '#f0d8ff'); P(7, 5, '#f0d8ff'); P(5, 6, '#f0d8ff'); R(5, 10, 6, 1, '#7a34c8'); P(11, 4, '#fff'); P(12, 5, '#d8b0ff'); P(3, 11, '#d8b0ff'); },
+  ui_heart: heartSpr('full'), ui_heart_h: heartSpr('half'), ui_heart_0: heartSpr('empty'),
+  ui_food: foodSpr('full'), ui_food_h: foodSpr('half'), ui_food_0: foodSpr('empty'),
+  ui_jump: ({ P, R }) => { for (let i = 0; i < 6; i++) R(7 - i, 2 + i, 2 + i * 2, 1, i < 3 ? '#9aff9a' : '#6bff6b'); R(5, 8, 6, 5, '#6bff6b'); R(5, 8, 2, 5, '#9aff9a'); R(9, 8, 2, 5, '#3ab83a'); R(4, 14, 8, 1, '#3ab83a'); },
+  ui_crouch: ({ P, R }) => { R(5, 2, 6, 5, '#ffb04a'); R(5, 2, 2, 5, '#ffd08a'); for (let i = 0; i < 4; i++) R(4 + i, 7 + i, 8 - i * 2, 1, '#ffb04a'); R(7, 11, 2, 1, '#ffb04a'); R(2, 14, 12, 1, '#c8ccd4'); R(2, 13, 2, 1, '#8a8e98'); R(12, 13, 2, 1, '#8a8e98'); },
+  ui_mine: ({ P, R, L }) => { L(2, 14, 9, 7, '#8a5a2b'); L(3, 14, 10, 7, '#a47038'); L(4, 3, 8, 2, '#d8dce8'); L(8, 2, 13, 6, '#d8dce8'); L(4, 4, 8, 3, '#8a8e98'); L(8, 3, 13, 7, '#8a8e98'); L(14, 14, 7, 7, '#e8ecf4'); L(13, 14, 7, 8, '#b8bcc8'); R(11, 13, 4, 1, '#c89a48'); L(13, 11, 15, 13, '#6b4a2b'); },
+  ui_build: ({ P, R }) => { R(2, 6, 12, 8, '#b88a4a'); R(2, 6, 12, 2, '#d8aa66'); R(2, 11, 12, 1, '#8a6228'); R(7, 6, 1, 8, '#8a6228'); R(2, 2, 6, 1, '#6bff6b'); R(4, 0, 2, 5, '#6bff6b'); R(10, 2, 4, 1, '#6bff6b'); R(11, 1, 2, 3, '#6bff6b'); }
 });
 function drawItemIcon(ctx, k) {
   ctx.clearRect(0, 0, 64, 64); const fn = SPR[k]; if (!fn) { ctx.font = '40px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText((ITEMS[k] && ITEMS[k].i) || '?', 32, 36); return; }
@@ -412,6 +426,7 @@ function sfx(n, a) {
     case 'zombie': tone(95, .7, 'sawtooth', .16, -35); break;
     case 'explode': noise(.9, .9, 280); tone(55, .8, 'sawtooth', .4, -35); break;
     case 'fuse': noise(.5, .22, 3200); break;
+    case 'warp': tone(220, .4, 'sine', .22, 700); noise(.25, .14, 2600); break;
     case 'gun_pistol': noise(.08, .5, 2400); tone(180, .09, 'square', .25, -120); break;
     case 'gun_smg': noise(.05, .4, 2800); tone(220, .05, 'square', .18, -140); break;
     case 'gun_rifle': noise(.09, .55, 2000); tone(150, .1, 'sawtooth', .25, -110); break;
@@ -1231,6 +1246,7 @@ const setBig = s => { $('#big').textContent = s; };
 /* ---------------- Toast / HUD ---------------- */
 let toastTimer = 0, itT = 0;
 function toast(msg, ms = 2200) { const el = $('#toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), ms); }
+function uiBar(v, base) { let h = ''; for (let i = 0; i < 10; i++) { const r = v - i * 2; h += `<img class="hi" alt="" src="${iconUrl(r >= 2 ? base : r === 1 ? base + '_h' : base + '_0')}">`; } return h; }
 function flashItem() { const k = G.hot[G.slot], el = $('#itemName'); el.textContent = k == null ? '' : itemName(k); el.classList.add('show'); clearTimeout(itT); itT = setTimeout(() => el.classList.remove('show'), 1200); }
 const hotbar = $('#hotbar');
 hotbar.addEventListener('pointerdown', e => { const s = e.target.closest('.slot'); if (s && G.state === 'playing' && !G.paused) { e.preventDefault(); G.slot = +s.dataset.i; refreshHotbar(); flashItem(); } });
@@ -1268,11 +1284,10 @@ function refreshHud() {
     pl.innerHTML = '<div class="ph">👥 Players</div>' + [nameHtml(save.name, myRanks) + ' <small>(you)</small>', ...[...MP.others.values()].slice(0, 11).map(o => nameHtml(o.name, o.ranks))].map(x => `<div>${x}</div>`).join('');
     pl.classList.remove('hidden');
   } else pl.classList.add('hidden');
-  $('#hearts').textContent = noDmg() ? '' : Array.from({ length: 10 }, (_, i) => i < Math.ceil(P.hp / 2) ? '❤️' : '🖤').join('');
-  $('#food').textContent = m === 'survival' ? Array.from({ length: 10 }, (_, i) => i < Math.ceil(P.food / 2) ? '🍗' : '🦴').join('') : '';
+  const hh = noDmg() ? '' : uiBar(Math.ceil(P.hp), 'ui_heart'), ff = m === 'survival' ? uiBar(Math.ceil(P.food), 'ui_food') : '';
+  if (hh !== G._hh) { G._hh = hh; $('#hearts').innerHTML = hh; } if (ff !== G._ff) { G._ff = ff; $('#food').innerHTML = ff; }
   $('#hudCoins').textContent = save.coins + G.earned;
   $('#bFly').classList.toggle('hidden', m !== 'creative');
-  $('#bDown').classList.toggle('hidden', !(m === 'creative' && P.flying));
 }
 
 /* ---------------- Inventory, crafting, furnace ---------------- */
@@ -1647,11 +1662,11 @@ function endGame(win, msg) {
 }
 
 /* ---------------- Player update ---------------- */
-let lastSpace = 0, wasWater = false;
+let lastSpace = 0, lastW = 0, wasWater = false;
 function toggleFly() { if (G.mode === 'creative') { P.flying = !P.flying; P.vel.y = 0; } }
 function updatePlayer(dt) {
-  P.hurtCd -= dt;
-  let eye = new V3(P.pos.x, P.pos.y + 1.62, P.pos.z), roll = 0;
+  P.hurtCd -= dt; P.crouchT = (P.crouchT || 0) + ((P.crouch ? 1 : 0) - (P.crouchT || 0)) * Math.min(1, dt * 12);
+  let eye = new V3(P.pos.x, P.pos.y + 1.62 - .3 * P.crouchT, P.pos.z), roll = 0;
   if (P.dead) {
     G.respawnT -= dt; P.roll = Math.min(1.45, (P.roll || 0) + dt * 3); roll = P.roll; eye.y -= .9 * (P.roll / 1.45);
     if (G.respawnT <= 0) respawnPlayer();
@@ -1660,12 +1675,17 @@ function updatePlayer(dt) {
     const fwd = clamp((keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0) - joy.y, -1, 1) * fz, str = clamp((keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0) + joy.x, -1, 1) * fz;
     const sy = Math.sin(P.yaw), cy = Math.cos(P.yaw);
     let wx = -sy * fwd + cy * str, wz = -cy * fwd - sy * str; const len = Math.hypot(wx, wz); if (len > 1) { wx /= len; wz /= len; }
-    const sprint = keys.ShiftLeft || keys.ShiftRight || joy.sprint;
-    let sp = P.flying ? (sprint ? 16 : 10) : (sprint ? 6.4 : 4.4); if (P.inWater && !P.flying) sp *= .6; if (G.boat && P.inWater && !P.flying) sp = G.boat * 3 * (sprint ? 1.2 : 1); if (G.boost > 0 && !P.flying) sp *= 1.45; sp *= G.spMul || 1;
+    const crouch = !!(keys.ShiftLeft || keys.ShiftRight || joy.crouch) && !P.flying && !P.inWater; P.crouch = crouch;
+    const sprint = !crouch && !!(keys.ControlLeft || keys.ControlRight || joy.sprint || G.wSprint); P.sprint = sprint;
+    let sp = P.flying ? (sprint ? 16 : 10) : (sprint ? 6.4 : 4.4); if (P.inWater && !P.flying) sp *= .6; if (G.boat && P.inWater && !P.flying) sp = G.boat * 3 * (sprint ? 1.2 : 1); if (G.boost > 0 && !P.flying) sp *= 1.45; sp *= G.spMul || 1; if (crouch) sp *= .34;
     const f = Math.min(1, (P.onGround || P.flying || P.inWater ? 18 : 6) * dt);
     P.vel.x += (wx * sp - P.vel.x) * f; P.vel.z += (wz * sp - P.vel.z) * f;
+    if (crouch && P.onGround) { // sneaking: you cannot walk off an edge
+      const gy = Math.floor(P.pos.y - .1), ground = (x, z) => { const b = getB(Math.floor(x), gy, Math.floor(z)); return isSolid(b) || (b >= 42 && b <= 45); };
+      if (!ground(P.pos.x + P.vel.x * dt, P.pos.z)) P.vel.x = 0; if (!ground(P.pos.x, P.pos.z + P.vel.z * dt)) P.vel.z = 0;
+    }
     const sp1 = keys.Space && !G.freeze;
-    if (P.flying) P.vel.y += (((sp1 ? 1 : 0) - (keys.KeyC ? 1 : 0)) * 9 - P.vel.y) * f;
+    if (P.flying) P.vel.y += (((sp1 ? 1 : 0) - (keys.ShiftLeft || keys.ShiftRight || joy.crouch ? 1 : 0)) * 9 - P.vel.y) * f;
     else if (P.inWater) { if (sp1) { P.vel.y += (4 - P.vel.y) * Math.min(1, 6 * dt); if (P.hitH) P.vel.y = Math.max(P.vel.y, 6.5); } else if (G.boat) P.vel.y += (1.1 - P.vel.y) * Math.min(1, 6 * dt); }
     else if (sp1 && P.onGround) { P.vel.y = 8.6 * Math.max(1, Math.sqrt(P.gmul || 1)); sfx('jump'); }
     const was = P.onGround; P.landV = 0;
@@ -1685,8 +1705,8 @@ function updatePlayer(dt) {
   }
   camera.rotation.set(P.pitch, P.yaw, roll);
   if (G.third) { const back = new V3(0, 0, 1).applyEuler(camera.rotation); camera.position.copy(eye).addScaledVector(back, 4); } else camera.position.copy(eye);
-  if (playerModel) { playerModel.visible = G.third; playerModel.position.copy(P.pos); playerModel.rotation.y = P.yaw; playerModel.rotation.z = P.dead ? Math.min(1.5, (P.roll || 0)) : 0; }
-  hand.visible = !G.third && !P.dead; updateHand(dt, Math.hypot(P.vel.x, P.vel.z), !!(keys.ShiftLeft || keys.ShiftRight || joy.sprint));
+  if (playerModel) { playerModel.visible = G.third; playerModel.position.copy(P.pos); playerModel.rotation.y = P.yaw; playerModel.rotation.z = P.dead ? Math.min(1.5, (P.roll || 0)) : 0; playerModel.scale.y = 1 - .12 * (P.crouchT || 0); }
+  hand.visible = !G.third && !P.dead && !G.hideUI; updateHand(dt, Math.hypot(P.vel.x, P.vel.z), !!P.sprint);
   const under = waterAt(camera.position.x, camera.position.y, camera.position.z);
   if (under !== G.under) { G.under = under; $('#underwater').classList.toggle('on', under); applyFog(); }
 }
@@ -1708,7 +1728,7 @@ function interact(dt) {
   const kk = G.hot[G.slot], held = typeof kk === 'string' ? ITEMS[kk] : null, gun = held && held.rate ? held : null;
   G.zoom = !!(gun && gun.zoom && mouse.right && !P.dead);
   if (P.dead || G.freeze) { selBox.visible = false; crack.visible = false; G.mine = null; return; }
-  const eye = new V3(P.pos.x, P.pos.y + 1.62, P.pos.z), dir = lookDir();
+  const eye = new V3(P.pos.x, P.pos.y + 1.62 - .3 * (P.crouchT || 0), P.pos.z), dir = lookDir();
   const hit = raycast(eye, dir, 5.5);
   selBox.visible = !!hit && G.build; if (hit) selBox.position.set(hit.x + .5, hit.y + .5, hit.z + .5);
   let mining = false;
@@ -1728,7 +1748,7 @@ function interact(dt) {
     if (hit && isChest(getB(hit.x, hit.y, hit.z)) && !(keys.ShiftLeft || keys.ShiftRight)) { mouse.right = false; openChest(hit); return; }
     if (G.boat && held && held.boat) { toggleBoat(k); mouse.right = false; return; }
     if (held && held.lighter) { if (hit && getB(hit.x, hit.y, hit.z) === 65 && G.build) { igniteDynamite(hit.x, hit.y, hit.z, 3); G.placeCd = .5; } else { G.placeCd = .4; sfx('swing'); } }
-    else if (held && held.boat) toggleBoat(k); else if (held && held.energy) drinkEnergy(k); else if (held && held.compass) useCompass();
+    else if (held && held.boat) toggleBoat(k); else if (held && held.energy) drinkEnergy(k); else if (held && held.compass) useCompass(); else if (held && held.orb) throwOrb(k);
     else if (held && held.heal) useMedkit(k); else if (isFood(k)) eat(k); else if (typeof k === 'number' && hit && G.build) placeBlock(hit, k);
   }
 }
@@ -1792,6 +1812,32 @@ function explode(x, y, z) {
   if (dp < reach && !P.dead) { P.hurtCd = 0; hurtPlayer(Math.max(1, Math.round(16 * (1 - dp / reach))), { x: cx, z: cz }); }
   ents.forEach(e => { if (e.dead) return; const d = Math.hypot(e.pos.x - cx, e.pos.y - cy, e.pos.z - cz); if (d < reach) hurtEnt(e, Math.max(2, Math.round(20 * (1 - d / reach)))); });
 }
+function throwOrb(k) {
+  G.placeCd = .6; if (G.orbCd > 0) return; const d = lookDir(), px = P.pos.x + d.x * .6, py = P.pos.y + 1.5 + d.y * .6, pz = P.pos.z + d.z * .6;
+  const m = new THREE.Mesh(new THREE.SphereGeometry(.16, 10, 8), new THREE.MeshBasicMaterial({ color: 0xb050ff })); m.position.set(px, py, pz); scene.add(m);
+  G.orbs.push({ x: px, y: py, z: pz, vx: d.x * 24, vy: d.y * 24 + 2, vz: d.z * 24, m, t: 0 }); takeItem(k); P.swing = 1; G.orbCd = 1; sfx('swing');
+}
+function warpTo(x, y, z) {
+  let bx = Math.floor(x), by = Math.floor(y), bz = Math.floor(z);
+  for (let i = 0; i < 4; i++) if (!isSolid(getB(bx, by + i, bz)) && !isSolid(getB(bx, by + i + 1, bz))) { by += i; break; }
+  for (let i = 0; i < 6 && !isSolid(getB(bx, by - 1, bz)) && getB(bx, by - 1, bz) !== 14; i++) by--;
+  burst(P.pos.x, P.pos.y + 1, P.pos.z, '#b050ff', 22, 4, .12); P.pos.set(bx + .5, by + .02, bz + .5); P.vel.set(0, 0, 0); P.landV = 0;
+  burst(P.pos.x, P.pos.y + 1, P.pos.z, '#d890ff', 22, 4, .12); sfx('warp');
+}
+function updateOrbs(dt) {
+  if (G.orbCd > 0) G.orbCd -= dt; if (G.state !== 'playing' || G.paused) return;
+  for (let i = G.orbs.length - 1; i >= 0; i--) {
+    const o = G.orbs[i]; o.t += dt; let hit = false; const n = Math.max(1, Math.ceil(Math.hypot(o.vx, o.vy, o.vz) * dt / .25)), st = dt / n;
+    for (let j = 0; j < n && !hit; j++) {
+      const lx = o.x, ly = o.y, lz = o.z; o.x += o.vx * st; o.y += o.vy * st; o.z += o.vz * st; o.vy -= 20 * st;
+      const b = getB(Math.floor(o.x), Math.floor(o.y), Math.floor(o.z));
+      if (b !== 0 && !(b >= 30 && b <= 35) && !(b >= 42 && b <= 45)) { o.x = lx; o.y = ly; o.z = lz; hit = true; }
+    }
+    o.m.position.set(o.x, o.y, o.z); burst(o.x, o.y, o.z, '#c070ff', 1, .6, .07);
+    if (hit) { scene.remove(o.m); G.orbs.splice(i, 1); if (!P.dead) warpTo(o.x, o.y, o.z); }
+    else if (o.y < -12 || o.t > 6) { scene.remove(o.m); G.orbs.splice(i, 1); burst(o.x, Math.max(o.y, 0), o.z, '#7a34c8', 10, 3, .1); toast('🔮 The orb fizzled out', 1200); }
+  }
+}
 function toggleBoat(k) {
   G.placeCd = .6;
   if (G.boat) { G.boat = null; if (G.boatM) G.boatM.visible = false; toast('🛶 You got out of the boat', 1200); return; }
@@ -1826,8 +1872,8 @@ function useCompass() {
 const SKY_CHESTS = [[28, 21, 32, 51], [36, 21, 32, 51], [32, 21, 36, 52], [10, 19, 12, 49], [50, 19, 12, 49], [10, 19, 52, 50], [50, 19, 52, 50]];
 const LOOT = {
   junk: [['stick', 2, 5], ['feather', 1, 4], ['paper', 1, 3], ['cookie', 1, 3], [6, 8, 16], [2, 8, 16], ['bandage', 1, 1], ['egg', 1, 4], [5, 8, 16]],
-  decent: [[7, 16, 32], [3, 16, 32], [8, 12, 24], ['bread', 2, 4], ['ironsword', 1, 1], ['pistol', 1, 1], ['medkit', 1, 1], ['energy', 1, 2], [65, 1, 2], ['lighter', 1, 1], ['goldapple', 1, 1]],
-  great: [['diamondsword', 1, 1], ['sniper', 1, 1], ['rifle', 1, 1], ['shotgun', 1, 1], ['smg', 1, 1], ['goldapple', 2, 3], [65, 3, 5], ['medkit', 2, 3], ['speedboat', 1, 1]]
+  decent: [[7, 16, 32], [3, 16, 32], [8, 12, 24], ['bread', 2, 4], ['ironsword', 1, 1], ['pistol', 1, 1], ['medkit', 1, 1], ['energy', 1, 2], [65, 1, 2], ['lighter', 1, 1], ['goldapple', 1, 1], ['warporb', 1, 1]],
+  great: [['diamondsword', 1, 1], ['sniper', 1, 1], ['rifle', 1, 1], ['shotgun', 1, 1], ['smg', 1, 1], ['goldapple', 2, 3], [65, 3, 5], ['medkit', 2, 3], ['speedboat', 1, 1], ['warporb', 1, 2]]
 };
 function rollLoot(R, w) {
   const r = R(), tier = r < w[0] ? 'junk' : r < w[0] + w[1] ? 'decent' : 'great', out = {}, plan = tier === 'junk' ? [['junk', 3]] : tier === 'decent' ? [['decent', 2], ['junk', 1]] : [['great', 2], ['decent', 2], ['junk', 1]];
@@ -1835,8 +1881,9 @@ function rollLoot(R, w) {
   return out;
 }
 function skywarsLoot() {
+  const guarantee = o => { if (!Object.keys(o).some(k => /^\d+$/.test(k))) o[3] = 12 + Math.floor(Math.random() * 9); return o; };
   const R = rng(G.multi ? 90210 : Math.floor(Math.random() * 1e9));
-  SKY_CHESTS.forEach(c => { G.chests[c[0] + ',' + c[1] + ',' + c[2]] = rollLoot(R, c[3] >= 51 ? [.2, .4, .4] : [.45, .4, .15]); });
+  SKY_CHESTS.forEach(c => { G.chests[c[0] + ',' + c[1] + ',' + c[2]] = guarantee(rollLoot(R, c[3] >= 51 ? [.2, .4, .4] : [.45, .4, .15])); });
 }
 function useMedkit(k) {
   const f = ITEMS[k]; G.placeCd = .9;
@@ -2063,17 +2110,18 @@ function enterLobby(m) { G.next = m; startGame('lobby', true); }
 function startGameNow(m, multi, cg) {
   if (save.skin === 'vip' && !canVip()) { save.skin = 'rookie'; persist(); }
   clearEnts(); resetWorld(); closeAllPanels(); $('#chatlog').innerHTML = '';
-  if (G.fuses) G.fuses.forEach(f => scene.remove(f.m)); if (G.boatM) G.boatM.visible = false;
+  if (G.fuses) G.fuses.forEach(f => scene.remove(f.m)); if (G.orbs) G.orbs.forEach(o => scene.remove(o.m)); $('#hud').classList.remove('nohud'); if (G.boatM) G.boatM.visible = false;
   G.mode = m; G.multi = !!multi; G.fixed = !['survival', 'peaceful', 'creative'].includes(m);
   G.build = !['parkour', 'lobby', 'hideseek', 'war'].includes(m); G.tools = ['survival', 'peaceful', 'oneblock'].includes(m);
-  Object.assign(G, { state: 'playing', paused: false, invOpen: false, furnOpen: false, chestOpen: false, practice: false, kills: 0, chests: {}, fuses: [], boat: null, boatOut: 0, boost: 0, cg: null, cgT: 0, cgDone: false, spMul: 1, lockA: null, gunCd: 0, trig: false, zoom: false, time: 0, slot: 0, third: false, earned: 0, kills: 0, blueBed: true, redBed: true, respawn: [], spawnCd: 0, spawnT: 0, timer: 120, infTick: 6, won: false, label: '', under: false, unT: 2, skyA: 1.2, mine: null, fuel: 0, freeze: false, dayFixed: 1, hs: null, ob: null, pk: null, lobby: null, D: null, mapName: '', amb: 3 });
+  Object.assign(G, { state: 'playing', paused: false, invOpen: false, furnOpen: false, chestOpen: false, practice: false, kills: 0, chests: {}, fuses: [], orbs: [], orbCd: 0, hideUI: false, wSprint: false, boat: null, boatOut: 0, boost: 0, cg: null, cgT: 0, cgDone: false, spMul: 1, lockA: null, gunCd: 0, trig: false, zoom: false, time: 0, slot: 0, third: false, earned: 0, kills: 0, blueBed: true, redBed: true, respawn: [], spawnCd: 0, spawnT: 0, timer: 120, infTick: 6, won: false, label: '', under: false, unT: 2, skyA: 1.2, mine: null, fuel: 0, freeze: false, dayFixed: 1, hs: null, ob: null, pk: null, lobby: null, D: null, mapName: '', amb: 3 });
   $('#underwater').classList.remove('on'); $('#blind').classList.remove('on'); setBig('');
-  P.vel.set(0, 0, 0); P.gmul = 1; P.yaw = 0; P.pitch = 0; P.hp = 20; P.food = 20; P.dead = false; P.flying = false; P.hurtCd = 0; P.roll = 0; P.swing = 0; $('#hurt').classList.remove('on');
+  P.vel.set(0, 0, 0); P.gmul = 1; P.crouch = false; P.crouchT = 0; P.sprint = false; P.yaw = 0; P.pitch = 0; P.hp = 20; P.food = 20; P.dead = false; P.flying = false; P.hurtCd = 0; P.roll = 0; P.swing = 0; $('#hurt').classList.remove('on');
   G.hot = Array(9).fill(null); G.inv = {};
   if (m === 'creative') { G.finite = false; G.hot = [7, 3, 2, 1, 4, 5, 28, 8, 12]; }
   else if (m === 'survival' || m === 'peaceful' || m === 'oneblock') { G.finite = true; G.inv = { 7: 24, bread: 2, pick1: 1 }; G.hot[0] = 'pick1'; G.hot[1] = 7; G.hot[2] = 'bread'; }
   else if (m === 'war') { G.finite = false; G.hot = ['pistol', 'smg', 'rifle', 'shotgun', 'sniper', null, null, null, null]; }
-  else if (m === 'skywars' || m === 'bedwars' || m === 'infection') { G.finite = true;[7, 3, 2, 8, 6, 10, 11, 12, 4].forEach((b, i) => { G.inv[b] = 64; G.hot[i] = b; }); }
+  else if (m === 'skywars') { G.finite = true; }
+  else if (m === 'bedwars' || m === 'infection') { G.finite = true;[7, 3, 2, 8, 6, 10, 11, 12, 4].forEach((b, i) => { G.inv[b] = 64; G.hot[i] = b; }); }
   else G.finite = true;
   if (G.fixed) {
     const name = m === 'infection' ? (G.infMap = ['train', 'town', 'yard'][G.multi ? Math.floor(Date.now() / 300000) % 3 : Math.floor(Math.random() * 3)]) : m;
@@ -2164,6 +2212,11 @@ function quitToMenu() {
   loadMenuWorld();
   hide('#pause'); hide('#end'); hide('#hud'); hide('#touch'); hide('#lookpad'); show('#menu'); $('#coinCount').textContent = save.coins;
 }
+function toggleSettings() {
+  if (!$('#modal').classList.contains('hidden') && MP.modal === 'controls') { hide('#modal'); return; }
+  if (!G.paused) { try { document.exitPointerLock(); } catch (e) {} pauseGame(); }
+  openModal('controls');
+}
 function pauseGame() { if (G.state !== 'playing' || G.paused) return; G.paused = true; mouse.left = mouse.right = false; show('#pause'); }
 
 /* ---------------- Keyboard / mouse input ---------------- */
@@ -2171,7 +2224,8 @@ addEventListener('keydown', e => {
   if (G.chatOpen) { if (e.code === 'Enter') { e.preventDefault(); closeChat(true); } else if (e.code === 'Escape') closeChat(false); return; }
   keys[e.code] = true;
   if (G.state !== 'playing') return;
-  if (e.code === 'KeyE' && !e.repeat) { if (G.furnOpen) closeFurnace(); else if (G.chestOpen) closeChest(); else toggleInv(); return; }
+  if (e.code === 'KeyO' && !e.repeat) { e.preventDefault(); toggleSettings(); return; }
+  if ((e.code === 'KeyE' || e.code === 'KeyB') && !e.repeat) { if (G.furnOpen) closeFurnace(); else if (G.chestOpen) closeChest(); else toggleInv(); return; }
   if (e.code === 'Escape' && G.furnOpen) { closeFurnace(); return; }
   if (e.code === 'Escape' && G.chestOpen) { closeChest(); return; }
   if (e.code === 'Escape' && G.invOpen) { toggleInv(false); return; }
@@ -2179,14 +2233,19 @@ addEventListener('keydown', e => {
   if (e.code === 'Enter' || e.code === 'KeyT') { e.preventDefault(); openChat(); return; }
   if (e.code === 'Space' || e.code === 'Tab') e.preventDefault();
   if (e.code === 'Space' && !e.repeat) { const n = performance.now(); if (n - lastSpace < 300) toggleFly(); lastSpace = n; }
-  if (e.code === 'KeyV') G.third = !G.third;
+  if ((e.code === 'KeyV' || e.code === 'KeyP') && !e.repeat) G.third = !G.third;
+  if (e.code === 'KeyW' && !e.repeat) { const n = performance.now(); if (n - lastW < 280) G.wSprint = true; lastW = n; }
+  if (e.code === 'KeyR' && !e.repeat) { G.slot = (G.slot + (e.shiftKey ? 8 : 1)) % 9; refreshHotbar(); flashItem(); }
+  if (e.code === 'KeyH' && !e.repeat) { G.hideUI = !G.hideUI; $('#hud').classList.toggle('nohud', G.hideUI); }
+  if (e.code === 'KeyF' && !e.repeat) toggleFly();
+  if (e.code === 'KeyM' && !e.repeat) { save.mute = !save.mute; persist(); showMute(); toast(save.mute ? '🔇 Sound off' : '🔊 Sound on', 900); }
   if (e.code.startsWith('Digit')) { const n = +e.code.slice(5); if (n >= 1 && n <= 9) { G.slot = n - 1; refreshHotbar(); flashItem(); } }
 });
-addEventListener('keyup', e => keys[e.code] = false);
-addEventListener('blur', () => { for (const k in keys) keys[k] = false; mouse.left = mouse.right = false; });
+addEventListener('keyup', e => { keys[e.code] = false; if (e.code === 'KeyW') G.wSprint = false; });
+addEventListener('blur', () => { G.wSprint = false; for (const k in keys) keys[k] = false; mouse.left = mouse.right = false; });
 addEventListener('mousemove', e => {
   if (G.state !== 'playing' || G.paused || !G.locked || IS_TOUCH) return;
-  const zs = G.zoom ? .35 : 1; P.yaw -= e.movementX * 0.0022 * zs; P.pitch = clamp(P.pitch - e.movementY * 0.0022 * zs, -1.55, 1.55);
+  const zs = (G.zoom || keys.KeyC ? .35 : 1) * (save.sens || 1); P.yaw -= e.movementX * 0.0022 * zs; P.pitch = clamp(P.pitch - e.movementY * 0.0022 * zs, -1.55, 1.55);
 });
 canvas.addEventListener('mousedown', e => {
   if (IS_TOUCH || G.state !== 'playing' || G.paused) return;
@@ -2213,7 +2272,8 @@ function bindHold(id, on, off) {
 bindHold('#bBreak', () => mouse.left = true, () => mouse.left = false);
 bindHold('#bPlace', () => mouse.right = true, () => mouse.right = false);
 bindHold('#bJump', () => keys.Space = true, () => keys.Space = false);
-bindHold('#bDown', () => keys.KeyC = true, () => keys.KeyC = false);
+bindHold('#bDown', () => joy.crouch = true, () => joy.crouch = false);
+$('#bJump').innerHTML = iconHtml('ui_jump'); $('#bDown').innerHTML = iconHtml('ui_crouch'); $('#bBreak').innerHTML = iconHtml('ui_mine'); $('#bPlace').innerHTML = iconHtml('ui_build');
 bindHold('#bFly', toggleFly);
 bindHold('#bInv', () => toggleInv());
 bindHold('#bView', () => G.third = !G.third);
@@ -2283,12 +2343,13 @@ $('#modalClose').onclick = () => hide('#modal');
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') hide('#modal'); });
 
 function openModal(key) {
-  $('#modalTitle').textContent = t(key);
+  $('#modalTitle').textContent = key === 'controls' ? '⚙️ Settings & Controls' : t(key);
   const body = $('#modalBody'); MP.modal = key;
   if (key === 'friends') { buildFriends(body); }
   else if (key === 'account') { buildAccount(body); }
   else if (key === 'news') {
     body.innerHTML = `
+      <div class="news-item"><b>⌨️ Keybinds, crouch, Warping Orb &amp; new icons</b><br><small>Dec 10, 2026</small><p>PC keys: Shift crouch (you won't fall off edges), double-tap W or Ctrl sprint, B or E inventory, P view, T chat, O settings (with sensitivity and FOV), R next hotbar slot, C zoom, H hide the interface, F fly, M sound. New Warping Orb: throw it and you teleport where it lands. Skywars now starts with an empty hotbar, so loot the chests. Pixel-art hearts, hunger and touch-button icons.</p></div>
       <div class="news-item"><b>✋ Real hands, pixel-art blocks &amp; animations</b><br><small>Dec 10, 2026</small><p>Whatever you hold now shows in your hand: blocks as little cubes, guns, swords and food as their pixel art. Placed blocks use the same pixel art as their icons. New hand animations for eating, drinking, healing, walking and running (a second hand joins in), plus gun recoil.</p></div>
       <div class="news-item"><b>🎮 Custom Games, Skywars loot &amp; 15 new items</b><br><small>Dec 9, 2026</small><p>Make your own game with a thumbnail and publish it for everyone to play (Community, My Games and Create tabs on the main menu). Skywars now has loot chests, from junk to great. 15 new items: 4 slabs, Dynamite (light it with a Lighter), 2 boats, Energy Drink, Compass, Bandage and more.</p></div>
       <div class="news-item"><b>🔫 Bloxen War, 31 new items &amp; more languages</b><br><small>Dec 5, 2026</small><p>New mode: Bloxen War, Red vs Blue with guns. The team with the most kills wins, and it needs real players. 31 new blocks and items: carpets, beds, chests, guns, swords and more. Inventory icons are now drawn like the real thing. 13 new languages including Japanese.</p></div>
@@ -2299,6 +2360,16 @@ function openModal(key) {
       <div class="news-item"><b>🔥 Furnace, ores &amp; jungles</b><br><small>Dec 2, 2026</small><p>Mine coal, iron, gold and diamonds, smelt them and cook your meat in a furnace, craft pickaxes, and explore the new Jungle biome.</p></div>
       <div class="news-item"><b>🔊 Sound &amp; animations</b><br><small>Dec 2, 2026</small><p>Sound effects, block-breaking cracks and a kill animation. 9 new skins in the shop.</p></div>
       <div class="news-item"><b>🌍 Infinite worlds, animals &amp; food</b><br><small>Dec 1, 2026</small><p>Endless terrain, biomes, mobs, food and mobile support.</p></div>`;
+  } else if (key === 'controls') {
+    const rows = [['W A S D', 'Move'], ['Space', 'Jump / swim up (double-tap = fly in Creative)'], ['Shift', 'Crouch (sneak, you will not fall off edges; fly down)'], ['Double-tap W or Ctrl', 'Sprint'], ['Left click', 'Mine / attack'], ['Right click', 'Place / use / eat / throw'], ['1-9 or wheel', 'Choose hotbar slot'], ['R', 'Next hotbar slot (Shift+R = previous)'], ['E or B', 'Inventory & crafting'], ['T or Enter', 'Chat'], ['P or V', 'Change point of view'], ['C (hold)', 'Zoom'], ['H', 'Hide / show the interface'], ['F', 'Toggle flying (Creative)'], ['M', 'Sound on / off'], ['O', 'Settings (this window)'], ['Esc', 'Pause']];
+    body.innerHTML = `<div class="set-row"><span>Sound</span><button class="btn sm" id="setSnd"></button></div>
+      <div class="set-row"><span>Mouse sensitivity <b id="sensV"></b></span><input type="range" id="setSens" min="3" max="20" step="1"></div>
+      <div class="set-row"><span>Field of view <b id="fovV"></b></span><input type="range" id="setFov" min="60" max="110" step="5"></div>
+      <h4>Keyboard controls</h4><table class="keys">${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>`;
+    const snd = $('#setSnd'), sens = $('#setSens'), fov = $('#setFov'), upd = () => { snd.textContent = save.mute ? '🔇 Off' : '🔊 On'; $('#sensV').textContent = (save.sens || 1).toFixed(1) + 'x'; $('#fovV').textContent = (save.fov || 75) + '°'; };
+    sens.value = Math.round((save.sens || 1) * 10); fov.value = save.fov || 75; upd();
+    snd.onclick = () => { save.mute = !save.mute; persist(); showMute(); upd(); if (!save.mute) { audio(); sfx('coin'); } };
+    sens.oninput = () => { save.sens = +sens.value / 10; persist(); upd(); }; fov.oninput = () => { save.fov = +fov.value; persist(); upd(); };
   } else if (key === 'languages') {
     body.innerHTML = `<div class="lang-grid">${Object.entries(LANGS).map(([k, v]) => `<button class="btn" data-l="${k}">${k === save.lang ? '✅ ' : ''}${v}</button>`).join('')}</div>`;
     body.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { save.lang = b.dataset.l; persist(); applyLang(); openModal('languages'); });
@@ -2385,7 +2456,7 @@ const CG_TITLE = { base: 'Game type', kit: 'Starting kit', time: 'Time of day', 
 const CG_DEF = { base: 'creative', kit: 'none', time: 'cycle', grav: 'normal', speed: 'normal', limit: 0, target: 0 };
 const CG_KITS = {
   builder: [['pick2', 1], [7, 64], [3, 64], [2, 64], [8, 64], [6, 64], [10, 64], [11, 64], [12, 64]], warrior: [['ironsword', 1], ['medkit', 3], ['goldapple', 3], ['bread', 8], [7, 32]],
-  gunner: [['pistol', 1], ['smg', 1], ['rifle', 1], ['shotgun', 1], ['sniper', 1], ['medkit', 2], [7, 24]], explorer: [['pick3', 1], ['compass', 1], ['boat', 1], ['energy', 3], ['bread', 8], [7, 32]],
+  gunner: [['pistol', 1], ['smg', 1], ['rifle', 1], ['shotgun', 1], ['sniper', 1], ['medkit', 2], [7, 24]], explorer: [['pick3', 1], ['compass', 1], ['boat', 1], ['energy', 3], ['warporb', 2], ['bread', 8], [7, 32]],
   demo: [[65, 10], ['lighter', 1], ['pistol', 1], [7, 32], ['medkit', 1]]
 };
 const CG_SPEED = { slow: .75, normal: 1, fast: 1.5 }, CG_GRAV = { moon: .4, normal: 1, heavy: 1.2 }, CG_TIME = { day: Math.PI / 2, sunset: .12, night: Math.PI * 1.5 };
@@ -2635,8 +2706,8 @@ function frame(now) {
     camera.position.set(menuC.x + Math.cos(a) * 34, menuC.y + 24, menuC.z + Math.sin(a) * 34); camera.lookAt(menuC.x, menuC.y + 2, menuC.z);
     streamChunks(menuC.x, menuC.z, 2); processDirty(menuC.x, menuC.z, 2);
   }
-  updateParts(dt); updateCorpses(dt); updateTracers(dt); updateFuses(dt); updateBoat(dt);
-  { const tf = G.zoom ? 26 : 75; if (Math.abs(camera.fov - tf) > .2) { camera.fov += (tf - camera.fov) * Math.min(1, dt * 14); camera.updateProjectionMatrix(); } $('#scope').classList.toggle('on', !!G.zoom && camera.fov < 40); }
+  updateParts(dt); updateCorpses(dt); updateTracers(dt); updateFuses(dt); updateBoat(dt); updateOrbs(dt);
+  { const tf = G.zoom ? 26 : (keys.KeyC && !G.paused ? 30 : (save.fov || 75)); if (Math.abs(camera.fov - tf) > .2) { camera.fov += (tf - camera.fov) * Math.min(1, dt * 14); camera.updateProjectionMatrix(); } $('#scope').classList.toggle('on', !!G.zoom && camera.fov < 40); }
   updateSky(now);
   renderer.render(scene, camera);
   if (!$('#shop').classList.contains('hidden') && pRenderer && pModel) {
