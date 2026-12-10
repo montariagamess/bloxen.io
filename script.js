@@ -433,7 +433,26 @@ camera.rotation.order = 'YXZ';
 scene.add(camera);
 const ambient = new THREE.AmbientLight(0xffffff, 1); scene.add(ambient);
 const sunLight = new THREE.DirectionalLight(0xffffff, 0.7); sunLight.position.set(0.5, 1, 0.3); scene.add(sunLight);
-const worldMat = new THREE.MeshBasicMaterial({ vertexColors: true });
+/* ---- block texture atlas: every placed block uses the same pixel art as its inventory icon ---- */
+const ATL = 128, TILE_WHITE = 66 * 3;
+const atlasCanvas = document.createElement('canvas'); atlasCanvas.width = atlasCanvas.height = ATL;
+(function () {
+  const x = atlasCanvas.getContext('2d');
+  for (let id = 1; id <= 65; id++) for (let f = 0; f < 3; f++) {
+    const slot = id * 3 + f, ox = (slot % 16) * 8, oy = Math.floor(slot / 16) * 8;
+    const tid = f === 2 && (id === 1 || id === 17 || id === 23) ? 2 : id, tface = f === 1 ? 'side' : 'top';
+    for (let tv = 0; tv < 8; tv++) for (let tu = 0; tu < 8; tu++) { let c = '#ff00ff'; try { c = blockTexel(tid, tface, tu, tv); } catch (e) {} x.fillStyle = c; x.fillRect(ox + tu, oy + tv, 1, 1); }
+  }
+  x.fillStyle = '#ffffff'; x.fillRect((TILE_WHITE % 16) * 8, Math.floor(TILE_WHITE / 16) * 8, 8, 8);
+})();
+const atlasTex = new THREE.CanvasTexture(atlasCanvas); atlasTex.magFilter = atlasTex.minFilter = THREE.NearestFilter; atlasTex.generateMipmaps = false;
+const WHITE_UV = [((TILE_WHITE % 16) * 8 + 4) / ATL, 1 - (Math.floor(TILE_WHITE / 16) * 8 + 4) / ATL];
+function faceUV(d, q, hh, slot) {
+  let uu, t;
+  if (d[1] !== 0) { uu = q[0]; t = q[2]; } else { uu = d[0] === 1 ? 1 - q[2] : d[0] === -1 ? q[2] : d[2] === 1 ? q[0] : 1 - q[0]; t = (1 - q[1]) * hh; }
+  return [((slot % 16) * 8 + .04 + uu * 7.92) / ATL, 1 - (Math.floor(slot / 16) * 8 + .04 + t * 7.92) / ATL];
+}
+const worldMat = new THREE.MeshBasicMaterial({ vertexColors: true, map: atlasTex });
 const waterMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.62, depthWrite: false });
 const sun = new THREE.Mesh(new THREE.BoxGeometry(18, 18, 2), new THREE.MeshBasicMaterial({ color: 0xfff2a0, fog: false }));
 const moon = new THREE.Mesh(new THREE.BoxGeometry(12, 12, 2), new THREE.MeshBasicMaterial({ color: 0xdfe6f5, fog: false }));
@@ -601,7 +620,7 @@ const FACES = [
 ];
 function pq(m, x1, z1, x2, z2, y1, y2, col, s) {
   m.p.push(x1, y1, z1, x2, y1, z2, x2, y2, z2, x1, y2, z1, x2, y1, z2, x1, y1, z1, x1, y2, z1, x2, y2, z2);
-  for (let k = 0; k < 8; k++) m.c.push(col[0] * s, col[1] * s, col[2] * s);
+  for (let k = 0; k < 8; k++) { m.c.push(col[0] * s, col[1] * s, col[2] * s); m.u.push(WHITE_UV[0], WHITE_UV[1]); }
   const n = m.n; m.i.push(n, n + 1, n + 2, n, n + 2, n + 3, n + 4, n + 5, n + 6, n + 4, n + 6, n + 7); m.n += 8;
 }
 function addPlant(m, b, x, y, z) {
@@ -627,7 +646,7 @@ function oreFace(o, f, x, y, z, b, s) { // stone face with ore speckles (2x2 sub
 }
 function buildChunk(ch) {
   dirty.delete(ch);
-  const o = { p: [], c: [], i: [], n: 0 }, w = { p: [], c: [], i: [], n: 0 };
+  const o = { p: [], c: [], u: [], i: [], n: 0 }, w = { p: [], c: [], u: [], i: [], n: 0 };
   const x0 = ch.cx * 16, z0 = ch.cz * 16, d = ch.d;
   const nb = (lx, y, lz) => { if (y < 0 || y >= H) return 0; if (lx >= 0 && lx < 16 && lz >= 0 && lz < 16) return d[cidx(lx, y, lz)]; return getB(x0 + lx, y, z0 + lz); };
   for (let y = 0; y <= ch.maxY; y++) for (let lz = 0; lz < 16; lz++) for (let lx = 0; lx < 16; lx++) {
@@ -648,9 +667,8 @@ function buildChunk(ch) {
       const n2 = nb(lx + f.d[0], y + f.d[1], lz + f.d[2]);
       if (n2 !== 0 && n2 !== 14 && !isPlant(n2) && !HGT[n2]) continue;
       const s = (b === 12 || b === 37 || b === 36 || b === 58) ? 1 : f.s * v, hh = HGT[b] || 1;
-      if (b >= 24 && b <= 27) { oreFace(o, f, x, y, z, b, s); continue; }
-      const c = f.s === 1 ? COL[b] : (COLS[b] || COL[b]);
-      for (const q of f.c) { o.p.push(x + q[0], y + q[1] * hh, z + q[2]); o.c.push(c[0] * s, c[1] * s, c[2] * s); }
+      const slot = b * 3 + (f.d[1] === 1 ? 0 : f.d[1] === -1 ? 2 : 1);
+      for (const q of f.c) { o.p.push(x + q[0], y + q[1] * hh, z + q[2]); o.c.push(s, s, s); const uv = faceUV(f.d, q, hh, slot); o.u.push(uv[0], uv[1]); }
       o.i.push(o.n, o.n + 1, o.n + 2, o.n, o.n + 2, o.n + 3); o.n += 4;
     }
   }
@@ -663,7 +681,7 @@ function buildChunk(ch) {
 }
 function setGeo(mesh, m) {
   mesh.geometry.dispose(); const g = new THREE.BufferGeometry();
-  if (m.n) { g.setAttribute('position', new THREE.Float32BufferAttribute(m.p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(m.c, 3)); g.setIndex(m.i); }
+  if (m.n) { g.setAttribute('position', new THREE.Float32BufferAttribute(m.p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(m.c, 3)); if (m.u.length) g.setAttribute('uv', new THREE.Float32BufferAttribute(m.u, 2)); g.setIndex(m.i); }
   mesh.geometry = g; mesh.visible = m.n > 0; mesh.frustumCulled = false;
 }
 function dropMesh(ch) { if (ch.mesh) { scene.remove(ch.mesh, ch.wmesh); ch.mesh.geometry.dispose(); ch.wmesh.geometry.dispose(); ch.mesh = ch.wmesh = null; } }
@@ -1114,8 +1132,75 @@ const crackTex = [];
 })();
 const crack = new THREE.Mesh(new THREE.BoxGeometry(1.012, 1.012, 1.012), new THREE.MeshBasicMaterial({ map: crackTex[0], transparent: true, depthWrite: false }));
 crack.visible = false; scene.add(crack);
-const hand = new THREE.Mesh(new THREE.BoxGeometry(.16, .16, .55), new THREE.MeshLambertMaterial({ color: 0xc68b59 }));
-hand.position.set(.34, -.3, -.45); hand.rotation.x = .3; camera.add(hand);
+/* ---- first-person hands: an arm that really holds the block / item (pixel-art textured) ---- */
+const handSkinMat = new THREE.MeshLambertMaterial({ color: 0xc68b59 }), handSleeveMat = new THREE.MeshLambertMaterial({ color: 0x2e9bd6 });
+function makeArm() {
+  const g = new THREE.Group(), arm = new THREE.Mesh(new THREE.BoxGeometry(.13, .13, .42), handSleeveMat), fist = new THREE.Mesh(new THREE.BoxGeometry(.14, .14, .14), handSkinMat);
+  arm.position.set(0, 0, .12); fist.position.set(0, 0, -.12); g.add(arm, fist); return g;
+}
+const hand = makeArm(), hand2 = makeArm(), itemHold = new THREE.Group();
+itemHold.position.set(0, .03, -.2); hand.add(itemHold); hand.position.set(.34, -.3, -.45); hand.rotation.x = .3;
+hand2.position.set(-.34, -.7, -.45); hand2.visible = false; camera.add(hand, hand2);
+function setHandSkin() { const sk = getSkin(save.skin); handSkinMat.color.set(sk.hand); handSleeveMat.color.set(sk.arms || sk.torso || sk.hand); }
+const heldTex = {};
+function pxTex(cv) { const t = new THREE.CanvasTexture(cv); t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; return t; }
+function blockFaceTex(id, face) {
+  const key = id + face; if (heldTex[key]) return heldTex[key];
+  const c = document.createElement('canvas'); c.width = c.height = 8; const x = c.getContext('2d');
+  for (let tv = 0; tv < 8; tv++) for (let tu = 0; tu < 8; tu++) { x.fillStyle = blockTexel(id, face, tu, tv); x.fillRect(tu, tv, 1, 1); }
+  return heldTex[key] = pxTex(c);
+}
+const itemTexOf = k => heldTex['i' + k] || (heldTex['i' + k] = pxTex(iconCv(k)));
+const grey = m => { const v = Math.round(clamp(m, 0, 1) * 255); return (v << 16) | (v << 8) | v; };
+let heldShown;
+function setHeld(k) {
+  if (k === heldShown) return; heldShown = k;
+  while (itemHold.children.length) itemHold.remove(itemHold.children[0]);
+  itemHold.rotation.set(0, 0, 0); itemHold.position.set(0, .03, -.2); itemHold.scale.set(1, 1, 1);
+  if (k == null) return;
+  if (typeof k === 'number' && !(k >= 30 && k <= 35)) {
+    const hh = HGT[k] || 1, mat = (face, m) => new THREE.MeshBasicMaterial({ map: blockFaceTex(face === 'bottom' ? (k === 1 || k === 17 || k === 23 ? 2 : k) : k, face === 'side' ? 'side' : 'top'), color: grey(m) });
+    const cube = new THREE.Mesh(new THREE.BoxGeometry(.3, .3 * hh, .3), [mat('side', .78), mat('side', .6), mat('top', 1), mat('bottom', .5), mat('side', .9), mat('side', .7)]);
+    cube.position.set(0, .12 - (1 - hh) * .1, -.02); cube.rotation.set(.12, .75, 0); itemHold.add(cube); return;
+  }
+  const it = typeof k === 'string' ? ITEMS[k] : null, plane = new THREE.Mesh(new THREE.PlaneGeometry(.5, .5), new THREE.MeshBasicMaterial({ map: itemTexOf(k), transparent: true, alphaTest: .35, side: THREE.DoubleSide }));
+  if (it && it.rate) { plane.rotation.y = Math.PI / 2; plane.position.set(0, .13, -.08); itemHold.scale.set(1.1, 1.1, 1.1); }
+  else if (it && (it.sword || it.spd)) { plane.rotation.set(-.35, -.45, -.1); plane.position.set(.02, .2, -.04); itemHold.scale.set(1.15, 1.15, 1.15); }
+  else if (it && (it.boat)) { plane.rotation.set(-.2, -.5, 0); plane.position.set(0, .16, -.05); }
+  else { plane.rotation.set(-.15, -.4, 0); plane.position.set(0, .15, -.05); }
+  itemHold.add(plane);
+}
+const handAnim = { eat: 0, eatMax: 1, l: 0, crumb: 0 };
+function startUseAnim(dur) { handAnim.eat = handAnim.eatMax = dur || .9; handAnim.crumb = 0; }
+function updateHand(dt, hs, sprint) {
+  const k = G.hot[G.slot]; setHeld(k == null ? null : k);
+  const it = typeof k === 'string' ? ITEMS[k] : null, gun = it && it.rate;
+  let x = .34, y = -.3, z = -.45, rx = .3, ry = 0, rz = 0;
+  const moving = P.onGround && hs > 1.2 && !P.inWater && !P.flying, run = moving && sprint && hs > 4.6, ph = P.walk, amp = moving ? Math.min(1, hs / 4.4) : 0;
+  y += Math.sin(G.time * 1.7) * .004;
+  if (moving) {
+    x += Math.sin(ph * .5) * .018 * amp; y += (Math.abs(Math.cos(ph * .5)) - .5) * .045 * amp;
+    if (run) { rx += Math.sin(ph) * .3; z += Math.cos(ph) * .07; y -= .02; rz += Math.sin(ph * .5) * .1; x -= .03; }
+  }
+  const sw = Math.max(0, P.swing);
+  if (gun) { z += sw * .12; rx += sw * .3; y += sw * .02; } else { x -= sw * .12; y += Math.sin(sw * 3.14) * .08; z -= sw * .18; rx -= sw * 1.1; }
+  let env = 0;
+  if (handAnim.eat > 0) {
+    handAnim.eat = Math.max(0, handAnim.eat - dt); const pr = 1 - handAnim.eat / handAnim.eatMax; env = Math.min(1, Math.sin(pr * Math.PI) * 2);
+    x += (.1 - x) * env; y += (-.1 - y) * env; z += (-.34 - z) * env; rx += (1.15 - rx) * env; rz += (-.2 - rz) * env;
+    y += env * Math.sin(pr * 40) * .02; rx += env * Math.sin(pr * 40) * .08;
+    handAnim.crumb -= dt;
+    if (handAnim.crumb <= 0 && env > .6) { handAnim.crumb = .13; const d = lookDir(); burst(camera.position.x + d.x * .55, camera.position.y + d.y * .55 - .2, camera.position.z + d.z * .55, '#d9a24f', 2, 1.4, .05); }
+  }
+  hand.position.set(x, y, z); hand.rotation.set(rx, ry, rz);
+  const want = run || env > 0 ? 1 : 0; handAnim.l += (want - handAnim.l) * Math.min(1, dt * 9);
+  hand2.visible = hand.visible && handAnim.l > .03;
+  if (hand2.visible) {
+    const l = handAnim.l;
+    if (env > 0) hand2.position.set(-.1 * env - .34 * (1 - env), -.7 + (.42 + 0 * env) * l - .02 * env, -.45 + .1 * env), hand2.rotation.set(.3 + .85 * env, 0, .2 * env);
+    else hand2.position.set(-.34 + .0, -.7 + .4 * l + Math.cos(ph) * .03, -.45 - Math.sin(ph + Math.PI) * .07), hand2.rotation.set(.3 + Math.sin(ph + Math.PI) * .3, 0, -Math.sin(ph * .5) * .1);
+  }
+}
 const corpses = [];
 function updateCorpses(dt) {
   for (let i = corpses.length - 1; i >= 0; i--) {
@@ -1601,8 +1686,7 @@ function updatePlayer(dt) {
   camera.rotation.set(P.pitch, P.yaw, roll);
   if (G.third) { const back = new V3(0, 0, 1).applyEuler(camera.rotation); camera.position.copy(eye).addScaledVector(back, 4); } else camera.position.copy(eye);
   if (playerModel) { playerModel.visible = G.third; playerModel.position.copy(P.pos); playerModel.rotation.y = P.yaw; playerModel.rotation.z = P.dead ? Math.min(1.5, (P.roll || 0)) : 0; }
-  hand.visible = !G.third && !P.dead;
-  const sw = Math.max(0, P.swing); hand.position.set(.34 - sw * .12, -.3 + Math.sin(sw * 3.14) * .08, -.45 - sw * .18); hand.rotation.x = .3 - sw * 1.1;
+  hand.visible = !G.third && !P.dead; updateHand(dt, Math.hypot(P.vel.x, P.vel.z), !!(keys.ShiftLeft || keys.ShiftRight || joy.sprint));
   const under = waterAt(camera.position.x, camera.position.y, camera.position.z);
   if (under !== G.under) { G.under = under; $('#underwater').classList.toggle('on', under); applyFog(); }
 }
@@ -1731,7 +1815,7 @@ function updateBoat(dt) {
 }
 function drinkEnergy(k) {
   G.placeCd = .8; if (G.boost > 5) { toast('⚡ Already energised', 900); return; }
-  G.boost = ITEMS[k].energy; takeItem(k); sfx('eat'); toast('⚡ Speed boost for ' + ITEMS[k].energy + 's', 1400);
+  startUseAnim(.9); G.boost = ITEMS[k].energy; takeItem(k); sfx('eat'); toast('⚡ Speed boost for ' + ITEMS[k].energy + 's', 1400);
 }
 function useCompass() {
   G.placeCd = .6; const dx = G.spawn.x - P.pos.x, dz = G.spawn.z - P.pos.z, sy = Math.sin(P.yaw), cy = Math.cos(P.yaw);
@@ -1756,15 +1840,15 @@ function skywarsLoot() {
 }
 function useMedkit(k) {
   const f = ITEMS[k]; G.placeCd = .9;
-  if (!G.finite) { toast('🩹 Medkit', 900); sfx('eat'); return; }
+  if (!G.finite) { startUseAnim(.8); toast('🩹 ' + f.n, 900); sfx('eat'); return; }
   if (P.hp >= 20) { toast('You are at full health', 900); G.placeCd = .5; return; }
-  P.hp = Math.min(20, P.hp + f.heal); takeItem(k); sfx('coin'); toast('🩹 +' + f.heal / 2 + ' hearts', 900);
+  startUseAnim(.8); P.hp = Math.min(20, P.hp + f.heal); takeItem(k); sfx('coin'); toast('🩹 +' + f.heal / 2 + ' hearts', 900);
 }
 function eat(k) {
   const f = ITEMS[k]; G.placeCd = .9;
-  if (!G.finite) { toast(`😋 ${f.i} ${f.n}`, 900); sfx('eat'); return; }
+  if (!G.finite) { startUseAnim(.9); toast(`😋 ${f.i} ${f.n}`, 900); sfx('eat'); return; }
   if (P.food >= 20 && P.hp >= 20) { toast('You are not hungry', 900); G.placeCd = .5; return; }
-  P.food = Math.min(20, P.food + f.f); P.hp = Math.min(20, P.hp + f.f * .4); takeItem(k); sfx('eat'); toast(`😋 ${f.i} +${f.f}`, 900);
+  startUseAnim(.9); P.food = Math.min(20, P.food + f.f); P.hp = Math.min(20, P.hp + f.f * .4); takeItem(k); sfx('eat'); toast(`😋 ${f.i} +${f.f}`, 900);
 }
 function placeBlock(h, sel) {
   if (G.finite && !(G.inv[sel] > 0)) return;
@@ -2024,7 +2108,7 @@ function startGameNow(m, multi, cg) {
   applyFog(); P.pos.copy(G.spawn);
   if (playerModel) scene.remove(playerModel);
   playerModel = buildCharacter(getSkin(save.skin)); playerModel.visible = false; scene.add(playerModel);
-  hand.material.color.set(getSkin(save.skin).hand);
+  setHandSkin();
   hide('#menu'); hide('#pause'); hide('#end'); show('#hud'); refreshHotbar(); refreshHud(); flashItem();
   if (IS_TOUCH) { show('#touch'); show('#lookpad'); G.locked = true; try { const de = document.documentElement; if (de.requestFullscreen) de.requestFullscreen().then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape')).catch(() => {}); } catch (e) {} }
   else canvas.requestPointerLock();
@@ -2075,7 +2159,7 @@ function quitToMenu() {
   bankCoins(); G.cg = null; G.lockA = null; G.spMul = 1; P.gmul = 1; G.state = 'menu'; if (!IS_TOUCH) document.exitPointerLock();
   clearEnts(); resetWorld(); closeAllPanels(); if (playerModel) { scene.remove(playerModel); playerModel = null; }
   G.paused = false; G.under = false; G.skyA = 1.2; G.freeze = false; G.mode = 'survival'; $('#underwater').classList.remove('on'); $('#blind').classList.remove('on'); $('#hurt').classList.remove('on'); setBig('');
-  selBox.visible = false; crack.visible = false; hand.visible = false;
+  selBox.visible = false; crack.visible = false; hand.visible = false; hand2.visible = false;
   try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
   loadMenuWorld();
   hide('#pause'); hide('#end'); hide('#hud'); hide('#touch'); hide('#lookpad'); show('#menu'); $('#coinCount').textContent = save.coins;
