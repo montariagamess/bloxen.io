@@ -35,6 +35,7 @@
     <div class="settings">
       <button id="settingsBtn" class="gear" title="Settings">⚙️</button>
       <ul id="settingsMenu" class="dropdown hidden">
+        <li data-modal="controls">⚙️ <span>Settings &amp; Controls</span></li>
         <li data-modal="news">📰 <span data-i18n="news">News</span></li>
         <li data-modal="languages">🌐 <span data-i18n="languages">Languages</span></li>
         <li data-modal="privacy">🔒 <span data-i18n="privacy">Privacy Policy</span></li>
@@ -235,7 +236,7 @@
     <button class="tb" id="bBreak">⛏️</button>
     <button class="tb" id="bJump">⬆️</button>
     <button class="tb hidden" id="bFly">🕊️</button>
-    <button class="tb hidden" id="bDown">⬇️</button>
+    <button class="tb" id="bDown">⬇️</button>
     <div id="ttop">
       <button class="tb sm" id="bChat">💬</button>
       <button class="tb sm" id="bInv">🎒</button>
@@ -249,9 +250,9 @@
     <div class="panel">
       <header><h2>⏸ Paused</h2></header>
       <p class="help desk">
-        <b>WASD</b> move • <b>Space</b> jump / swim up (double-tap = fly in Creative) • <b>Shift</b> sprint<br>
-        <b>C</b> fly down • <b>Hold left click</b> mine / attack • <b>Right click</b> place / eat / use furnace<br>
-        <b>1-9 / wheel</b> hotbar • <b>E</b> inventory &amp; crafting • <b>Enter / T</b> chat • <b>V</b> third person • <b>Esc</b> pause
+        <b>WASD</b> move • <b>Space</b> jump (double-tap = fly in Creative) • <b>Shift</b> crouch • <b>Double-tap W / Ctrl</b> sprint<br>
+        <b>Left click</b> mine / attack • <b>Right click</b> place / use / eat / throw • <b>1-9 / wheel / R</b> hotbar<br>
+        <b>E / B</b> inventory • <b>T</b> chat • <b>P</b> view • <b>C</b> zoom • <b>H</b> hide UI • <b>F</b> fly • <b>M</b> sound • <b>O</b> settings • <b>Esc</b> pause
       </p>
       <p class="help mob">
         Left stick = move (push far = sprint) • Drag the screen = look<br>
