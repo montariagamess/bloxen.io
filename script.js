@@ -4,7 +4,7 @@ import * as THREE from 'three';
    Online play, friends & account linking need server.js (v0.5):
    put its WebSocket URL here, e.g. 'wss://your-server.example.com'.
    ========================================================= */
-const MULTIPLAYER_URL = 'wss://bloxen-server.onrender.com';
+const MULTIPLAYER_URL = 'wss://bloxen-server.onrender.com'; // e.g. 'wss://your-server.example.com'
 const DISCORD_URL = 'https://discord.gg/c4DssxKtH';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -78,7 +78,7 @@ const MODES = [
   { id: 'peaceful', name: 'Peaceful', icon: '🌼', desc: 'Build and explore, no monsters.' },
   { id: 'creative', name: 'Creative', icon: '🎨', desc: 'Unlimited blocks and flying.' },
   { id: 'infection', name: 'Infection', icon: '☣️', desc: 'Survive the horde on 3 maps.' },
-  { id: 'skywars', name: 'Skywars', icon: '🏝️', desc: 'Floating islands. Last one wins.' },
+  { id: 'skywars', name: 'Skywars', icon: '🏝️', desc: 'Real players on floating islands. 5 maps. Last one wins.' },
   { id: 'bedwars', name: 'Bedwars', icon: '🛏️', desc: 'Guard your bed, break theirs.' },
   { id: 'hideseek', name: 'Hide & Seek', icon: '👀', desc: 'Hide or hunt. Find them all.' },
   { id: 'parkour', name: 'Parkour', icon: '🏃', desc: '14 stages, each harder.' },
@@ -776,32 +776,69 @@ function shell(x1, y1, z1, x2, y2, z2, b) { fill(x1, y1, z1, x2, y2, z2, b); fil
 function groundFill(top) { fill(0, 0, 0, FX - 1, 0, FZ - 1, 13); fill(0, 1, 0, FX - 1, 9, FZ - 1, 3); fill(0, 10, 0, FX - 1, 10, FZ - 1, top); }
 const lamp = (x, y, z) => { fill(x, y, z, x, y + 3, z, 4); rawSet(x, y + 4, z, 12); };
 
-function generateFixed(name) {
+/* ---------------- Skywars + Bedwars maps ---------------- */
+const SW_NAMES = ['🏝️ Classic', '❄️ Frostbite', '🏜️ Dunes', '🗼 Pillars', '🌴 Jungle'], BW_NAMES = ['⚔️ Classic', '❄️ Frostbite', '🛤️ Triple Bridges', '🏰 Fortress', '🌅 Dunes'];
+function swGen(i) {
+  makeFixed(4, 4);
+  const M = { name: SW_NAMES[i] || SW_NAMES[0], day: 1, slots: [], chests: [] };
+  const isl = (cx, cy, cz, rad, t = 1, m = 2, b = 3) => { for (let d = 0; d < rad; d++) { const rr = (rad - d) * (rad - d); for (let dx = -rad; dx <= rad; dx++) for (let dz = -rad; dz <= rad; dz++) if (dx * dx + dz * dz <= rr) rawSet(cx + dx, cy - d, cz + dz, d === 0 ? t : d < 3 ? m : b); } };
+  const tree = (x, y, z, h, lf, lg) => { fill(x, y + 1, z, x, y + h - 1, z, lg); for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) { rawSet(x + dx, y + h, z + dz, lf); rawSet(x + dx, y + h + 1, z + dz, lf); } rawSet(x, y + h + 2, z, lf); };
+  const slot = (x, y, z) => M.slots.push([x + .5, y + 1.01, z + .5]), chest = (x, y, z, id) => { rawSet(x, y, z, id); M.chests.push([x, y, z, id]); };
+  const ring = (n, rad, off, f) => { for (let k = 0; k < n; k++) { const a = k * Math.PI * 2 / n + off, c = Math.cos(a), s = Math.sin(a); f(k, Math.round(32 + c * rad), Math.round(32 + s * rad), c, s); } };
+  if (i === 1) { // Frostbite
+    M.day = .8; isl(32, 21, 32, 6, 9, 15, 3); fill(32, 22, 32, 32, 29, 32, 15); rawSet(32, 30, 32, 12);
+    chest(30, 22, 32, 52); chest(34, 22, 32, 52); chest(32, 22, 30, 51); chest(32, 22, 34, 51);
+    ring(8, 23, Math.PI / 8, (k, px, pz, c, s) => { isl(px, 19, pz, 4, 9, 15, 3); slot(px, 19, pz); chest(px - Math.round(c * 2), 20, pz - Math.round(s * 2), k % 2 ? 50 : 49); fill(px + Math.round(-s * 2), 20, pz + Math.round(c * 2), px + Math.round(-s * 2), 21, pz + Math.round(c * 2), 15); });
+  } else if (i === 2) { // Dunes
+    isl(32, 19, 32, 10, 6, 18, 18); for (let k = 0; k < 6; k++) fill(26 + k, 20 + k, 26 + k, 38 - k, 20 + k, 38 - k, 18);
+    chest(26, 21, 32, 51); chest(38, 21, 32, 51); chest(32, 21, 26, 51); chest(32, 21, 38, 51); chest(32, 26, 32, 52);
+    ring(8, 22, 0, (k, px, pz, c, s) => { isl(px, 18, pz, 4, 6, 18, 18); slot(px, 18, pz); chest(px - Math.round(c * 2), 19, pz - Math.round(s * 2), k % 2 ? 50 : 49); fill(px + Math.round(-s * 2), 19, pz + Math.round(c * 2), px + Math.round(-s * 2), 20, pz + Math.round(c * 2), 16); });
+  } else if (i === 3) { // Pillars
+    M.day = .55; isl(32, 23, 32, 5, 57, 3, 3); fill(32, 24, 32, 32, 27, 32, 12);
+    chest(30, 24, 32, 52); chest(34, 24, 32, 52); chest(32, 24, 30, 52); chest(32, 24, 34, 52);
+    ring(8, 21, Math.PI / 8, (k, px, pz, c, s) => { const top = 26 + (k % 2) * 5; fill(px - 1, 12, pz - 1, px + 1, top - 2, pz + 1, 3); fill(px - 2, top - 1, pz - 2, px + 2, top - 1, pz + 2, 2); fill(px - 2, top, pz - 2, px + 2, top, pz + 2, 1); slot(px, top, pz); chest(px - Math.round(c * 2), top + 1, pz - Math.round(s * 2), k % 2 ? 50 : 49); });
+  } else if (i === 4) { // Jungle
+    M.day = .9; isl(32, 20, 32, 7, 23, 2, 3); fill(32, 21, 32, 32, 28, 32, 4);
+    for (let dy = 27; dy <= 30; dy++) { const r = dy < 29 ? 4 : dy === 29 ? 3 : 1; for (let dx = -3; dx <= 3; dx++) for (let dz = -3; dz <= 3; dz++) if (Math.abs(dx) + Math.abs(dz) <= r && !(dx === 0 && dz === 0 && dy < 29)) rawSet(32 + dx, dy, 32 + dz, 22); }
+    chest(28, 21, 32, 51); chest(36, 21, 32, 51); chest(32, 21, 28, 52); chest(32, 21, 36, 52);
+    [[10, 10, 17], [32, 6, 19], [54, 10, 17], [6, 32, 19], [58, 32, 19], [10, 54, 17], [32, 58, 19], [54, 54, 17]].forEach((p, k) => {
+      isl(p[0], p[2], p[1], 4, 23, 2, 3); slot(p[0], p[2], p[1]);
+      if (p[0] !== 32) chest(p[0] + (p[0] < 32 ? 2 : -2), p[2] + 1, p[1], k % 2 ? 50 : 49); else chest(32, p[2] + 1, p[1] + (p[1] < 32 ? 2 : -2), k % 2 ? 50 : 49);
+      tree(p[0] + (k % 2 ? -2 : 2), p[2], p[1] + (p[1] < 32 ? -2 : 2), 4, 22, 4);
+    });
+  } else { // Classic
+    isl(32, 20, 32, 7); fill(32, 21, 32, 32, 23, 32, 12); rawSet(31, 21, 32, 8); rawSet(33, 21, 32, 8);
+    chest(28, 21, 32, 51); chest(36, 21, 32, 51); chest(32, 21, 36, 52); chest(32, 21, 28, 52);
+    [[12, 12], [52, 12], [12, 52], [52, 52], [32, 8], [32, 56], [8, 32], [56, 32]].forEach((p, k) => { isl(p[0], 18, p[1], k < 4 ? 5 : 4); slot(p[0], 18, p[1]); chest(p[0] - 2, 19, p[1], k % 2 ? 50 : 49); tree(p[0] + 2, 18, p[1] + 2, 3, 5, 4); });
+  }
+  return M;
+}
+function bwGen(i, D) {
+  makeFixed(4, 4);
+  const floor = [7, 9, 7, 57, 18][i] || 7, bridge = [6, 15, 8, 6, 18][i] || 6, isle = [3, 15, 3, 3, 18][i] || 3;
+  const base = (cz, wool, bed) => {
+    for (let dx = -5; dx <= 5; dx++) for (let dz = -5; dz <= 5; dz++) { const edge = Math.abs(dx) === 5 || Math.abs(dz) === 5; rawSet(32 + dx, 10, cz + dz, edge ? wool : floor); rawSet(32 + dx, 9, cz + dz, isle); }
+    const bz = cz + (cz < 32 ? -3 : 3);
+    rawSet(32, 11, bz, bed); rawSet(31, 11, bz, wool); rawSet(33, 11, bz, wool); rawSet(32, 11, bz + (cz < 32 ? -1 : 1), wool);
+    if (i === 3) { const gate = cz < 32 ? 5 : -5; for (let dx = -5; dx <= 5; dx++) for (let dz = -5; dz <= 5; dz++) if ((Math.abs(dx) === 5 || Math.abs(dz) === 5) && !(dz === gate && Math.abs(dx) <= 1)) fill(32 + dx, 11, cz + dz, 32 + dx, Math.abs(dx) === 5 && Math.abs(dz) === 5 ? 14 : 12, cz + dz, 8); }
+    if (i === 1) [[-4, -4], [4, -4], [-4, 4], [4, 4]].forEach(o => fill(32 + o[0], 11, cz + o[1], 32 + o[0], 13, cz + o[1], 15));
+    if (i === 4) [[-4, -4], [4, 4]].forEach(o => fill(32 + o[0], 11, cz + o[1], 32 + o[0], 12, cz + o[1], 16));
+  };
+  base(12, 10, 20); base(52, 11, 21);
+  for (let z = 18; z <= 46; z++) for (let dx = -1; dx <= 1; dx++) rawSet(32 + dx, 10, z, bridge);
+  if (i === 2) for (let z = 18; z <= 46; z++) { rawSet(28, 10, z, 8); rawSet(36, 10, z, 8); }
+  for (let dx = -4; dx <= 4; dx++) for (let dz = 28; dz <= 36; dz++) rawSet(32 + dx, 10, dz, isle);
+  if (i === 4) { for (let k = 0; k < 4; k++) fill(29 + k, 11 + k, 29 + k, 35 - k, 11 + k, 35 - k, 18); rawSet(32, 15, 32, 12); }
+  else if (i === 1) { fill(32, 11, 32, 32, 14, 32, 15); rawSet(32, 15, 32, 12); }
+  else rawSet(32, 11, 32, 12);
+  D.spawn = [32.5, 11.01, 13.5]; D.yaw = Math.PI; D.day = [1, .8, 1, 1, .6][i] ?? 1; D.mapName = BW_NAMES[i] || BW_NAMES[0];
+}
+function generateFixed(name, opt) {
   const D = { spawn: [32.5, 11.01, 32.5], yaw: 0 }, r = rng(777);
   if (name === 'skywars') {
-    makeFixed(4, 4);
-    const island = (cx, cy, cz, rad) => {
-      for (let d = 0; d < rad; d++) {
-        const rr = (rad - d) * (rad - d);
-        for (let dx = -rad; dx <= rad; dx++) for (let dz = -rad; dz <= rad; dz++) if (dx * dx + dz * dz <= rr) rawSet(cx + dx, cy - d, cz + dz, d === 0 ? 1 : d < 3 ? 2 : 3);
-      }
-    };
-    island(32, 20, 32, 7); [[12, 12], [52, 12], [12, 52], [52, 52]].forEach(p => island(p[0], 18, p[1], 5));
-    [[32, 32], [12, 12], [52, 52]].forEach(p => { const y = p[0] === 32 ? 20 : 18; for (let i = 1; i <= 4; i++) rawSet(p[0] + 2, y + i, p[1] + 2, 4); for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) rawSet(p[0] + 2 + dx, y + 5, p[1] + 2 + dz, 5); });
-    rawSet(32, 21, 30, 12); rawSet(33, 21, 30, 8); rawSet(31, 21, 30, 12);
-    SKY_CHESTS.forEach(c => rawSet(c[0], c[1], c[2], c[3]));
-    D.spawn = [12.5, 19.01, 12.5];
+    const M = swGen(opt | 0); D.sw = M; D.spawn = M.slots[0].slice(); D.day = M.day; D.mapName = M.name;
   } else if (name === 'bedwars') {
-    makeFixed(4, 4);
-    const base = (cz, wool, bed) => {
-      for (let dx = -5; dx <= 5; dx++) for (let dz = -5; dz <= 5; dz++) { const edge = Math.abs(dx) === 5 || Math.abs(dz) === 5; rawSet(32 + dx, 10, cz + dz, edge ? wool : 7); rawSet(32 + dx, 9, cz + dz, 3); }
-      const bz = cz + (cz < 32 ? -3 : 3);
-      rawSet(32, 11, bz, bed); rawSet(31, 11, bz, wool); rawSet(33, 11, bz, wool); rawSet(32, 11, bz + (cz < 32 ? -1 : 1), wool);
-    };
-    base(12, 10, 20); base(52, 11, 21);
-    for (let z = 18; z <= 46; z++) for (let dx = -1; dx <= 1; dx++) rawSet(32 + dx, 10, z, 6);
-    for (let dx = -4; dx <= 4; dx++) for (let dz = 28; dz <= 36; dz++) rawSet(32 + dx, 10, dz, 3);
-    rawSet(32, 11, 32, 12); D.spawn = [32.5, 11.01, 13.5]; D.yaw = Math.PI;
+    bwGen(opt | 0, D);
   } else if (name === 'lobby') {
     makeFixed(4, 4);
     for (let x = -26; x <= 26; x++) for (let z = -26; z <= 26; z++) {
@@ -817,6 +854,7 @@ function generateFixed(name) {
       lamp(Math.round(32 + Math.cos(a + .39) * 22), 11, Math.round(32 + Math.sin(a + .39) * 22));
     }
     for (let x = 6; x < 58; x++) for (let z = 6; z < 58; z++) if (getB(x, 10, z) === 1 && getB(x, 11, z) === 0 && hash2(x, z, 5) < .07) rawSet(x, 11, z, [30, 31, 34, 35, 32][Math.floor(hash2(x, z, 9) * 5)]);
+    for (let k = 0; k < 4; k++) { const ax = [1, 0, -1, 0][k], az = [0, 1, 0, -1][k]; for (let t = 7; t <= 23; t++) for (let w = -1; w <= 1; w++) { const x = 32 + ax * t + (az ? w : 0), z = 32 + az * t + (ax ? w : 0); rawSet(x, 10, z, w ? 8 : 7); rawSet(x, 11, z, 0); if (t % 6 === 0 && w === 1) lamp(x + (az ? 1 : 0), 11, z + (ax ? 1 : 0)); } }
     D.spawn = [32.5, 11.01, 42.5];
   } else if (name === 'oneblock') {
     makeFixed(4, 4);
@@ -1264,7 +1302,7 @@ function refreshHud() {
   if (!G.fixed) { const Tn = terrain(Math.floor(P.pos.x), Math.floor(P.pos.z)); txt += ' • ' + (Tn.h < SEA - 1 ? '🌊 Ocean' : BIOME_NAMES[Tn.biome]); }
   if (m === 'survival') txt += ` • ${G.label} • Kills ${G.kills}`;
   if (m === 'infection') txt += ` • ${G.mapName} • Survive ${Math.max(0, Math.ceil(G.timer))}s • Infected ${alive.length}`;
-  if (m === 'skywars') txt += ` • Opponents left: ${alive.length}`;
+  if (m === 'skywars') txt += G.sw ? ` • ${G.mapName || 'Online match'} • Kills ${G.kills}` : ' • Practice island';
   if (m === 'bedwars') txt += ` • Your bed ${G.redBed ? '✅' : '❌'} • Enemy bed ${G.blueBed ? '✅' : '❌'}`;
   if (m === 'creative' && !IS_TOUCH) txt += ' • Double-tap Space to fly';
   if (m === 'lobby') txt += ` • 👥 ${G.lobby.players}/12 • ${modeInfo(G.next).icon} ${modeInfo(G.next).name} starts in ${Math.max(0, Math.ceil(G.lobby.t))}s`;
@@ -1412,7 +1450,8 @@ function addTracer(from, to) {
 }
 function updateTracers(dt) { for (let i = tracers.length - 1; i >= 0; i--) { tracers[i].t -= dt; if (tracers[i].t <= 0) { scene.remove(tracers[i].m); tracers.splice(i, 1); } } }
 function fireGun(k, gun, eye, dir) {
-  const war = G.mode === 'war' && !G.practice, W = G.war;
+  const war = G.mode === 'war' && !G.practice, W = G.war, swp = !!(G.sw && G.sw.stage === 'game' && !P.dead);
+  if (G.sw && !swp) { G.gunCd = .25; return; }
   if (war && (!W || W.phase !== 'play' || P.dead)) { G.gunCd = .25; if (W && W.phase !== 'play' && !G.noShotMsg) { G.noShotMsg = true; toast('🔫 Guns unlock when the match starts', 1500); setTimeout(() => G.noShotMsg = false, 2500); } return; }
   G.gunCd = gun.rate; P.swing = 1; G.shotSeq = (G.shotSeq || 0) + 1; sfx('gun_' + k);
   const side = new V3(Math.cos(P.yaw), 0, -Math.sin(P.yaw)), start = new V3(eye.x + dir.x * .7 + side.x * .22, eye.y - .18 + dir.y * .7, eye.z + dir.z * .7 + side.z * .22);
@@ -1422,7 +1461,7 @@ function fireGun(k, gun, eye, dir) {
   for (let p = 0; p < gun.pel; p++) {
     const d = new V3(dir.x + (Math.random() - .5) * 2 * gun.spread, dir.y + (Math.random() - .5) * 2 * gun.spread, dir.z + (Math.random() - .5) * 2 * gun.spread).normalize();
     const wh = raycast(eye, d, gun.range); let tmax = wh ? wh.t : gun.range, kind = wh ? 'block' : null, who = null, head = false;
-    if (war) MP.others.forEach((o, id) => {
+    if (war || swp) MP.others.forEach((o, id) => {
       if (!o.group.visible || o.dead || (o.team && o.team === G.team)) return;
       const pp = o.group.position, t = rayBox(eye, d, { x: pp.x - .32, y: pp.y, z: pp.z - .32 }, { x: pp.x + .32, y: pp.y + 1.95, z: pp.z + .32 });
       if (t !== null && t < tmax) { tmax = t; who = id; kind = 'player'; head = eye.y + d.y * t > pp.y + 1.5; }
@@ -1437,10 +1476,18 @@ function fireGun(k, gun, eye, dir) {
     else if (kind === 'ent') hurtEnt(who, Math.max(2, gun.dmg / 3));
     else if (kind === 'block') burst(end.x - d.x * .1, end.y - d.y * .1, end.z - d.z * .1, BLOCKS[wh.b ?? getB(wh.x, wh.y, wh.z)] || '#aaa', 3, 2, .07);
   }
-  if (war) hits.forEach((h, id) => { mpSend({ t: 'shoot', gun: k, s: G.shotSeq, target: id, n: h.n, head: h.head, d: Math.round(h.d) }); hitMarker(h.head); sfx('hit'); });
+  if (war || swp) hits.forEach((h, id) => { mpSend({ t: 'shoot', gun: k, s: G.shotSeq, target: id, n: h.n, head: h.head, d: Math.round(h.d) }); hitMarker(h.head); sfx('hit'); });
 }
 function warHud() {
-  const el = $('#warhud'); if (G.mode === 'war' && G.practice && G.state === 'playing') { el.classList.remove('hidden'); el.innerHTML = '<div class="wscore"><span>🎯 Practice mode: shoot the bots. Real Red vs Blue matches need the online server.</span></div>'; return; }
+  const el = $('#warhud');
+  if (G.mode === 'skywars' && G.state === 'playing') {
+    el.classList.remove('hidden'); const S = G.sw; let t;
+    if (!S) t = '🏝️ Practice island — real-player matches need the online server';
+    else if (!mpIn()) t = MP.denied ? '⛔ ' + MP.denied : '🌐 Connecting to the game server… (a free server can take up to a minute to wake up)';
+    else if (S.stage === 'lobby') t = S.phase === 'count' ? `Match starts in ${S.left}s • 👥 ${S.n} players` : S.phase === 'play' ? `A match is running (${S.alive} alive) — you join the next one` : S.phase === 'end' ? 'Match over — next round soon…' : `Waiting for real players… 👥 ${S.n} here, need 2`;
+    else t = S.protT > 0 ? `Get ready… ${Math.ceil(S.protT)}` : `🏝️ ${G.mapName} • ${S.alive} of ${S.total} alive`;
+    el.innerHTML = `<div class="wscore"><span>${t}</span></div>`; return;
+  } if (G.mode === 'war' && G.practice && G.state === 'playing') { el.classList.remove('hidden'); el.innerHTML = '<div class="wscore"><span>🎯 Practice mode: shoot the bots. Real Red vs Blue matches need the online server.</span></div>'; return; }
   if (G.mode !== 'war' || !G.war || G.state !== 'playing') { el.classList.add('hidden'); return; }
   const W = G.war; el.classList.remove('hidden');
   const mid = W.phase === 'wait' ? `Waiting for real players… need someone on both teams (🔴 ${W.nr} • 🔵 ${W.nb})` : W.phase === 'count' ? `Match starts in ${W.left}s` : W.phase === 'play' ? '⏱ ' + fmt(W.left) : 'Match over';
@@ -1640,7 +1687,7 @@ function respawnPlayer() {
 function playerDie() {
   if (P.dead) return; const m = G.mode; sfx('death');
   if (m === 'infection') return endGame(false, 'You were infected by the horde!');
-  if (m === 'skywars') return endGame(false, 'You were eliminated!');
+  if (m === 'skywars' && G.sw && G.sw.stage === 'game') { P.dead = true; G.respawnT = 999; P.roll = 0; $('#hurt').classList.add('on'); mpSend({ t: 'swdead' }); const S0 = G.sw; setTimeout(() => { if (G.sw === S0) endGame(false, 'You were eliminated!'); }, 1500); return; }
   if (m === 'bedwars' && !G.redBed) return endGame(false, 'Your bed was gone and you fell. Final defeat!');
   toast('💀 You died — respawning…', 1500); P.dead = true; G.respawnT = 1.8; P.roll = 0; $('#hurt').classList.add('on');
 }
@@ -1736,8 +1783,9 @@ function interact(dt) {
     if (!mouse.left) G.trig = false;
     else if (G.gunCd <= 0 && (gun.auto || !G.trig)) { G.trig = true; fireGun(kk, gun, eye, dir); }
   } else if (mouse.left) {
-    const e = entInCrosshair(eye, dir, 3.6);
-    if (e) { if (G.atkCd <= 0) { hurtEnt(e, G.mode === 'creative' ? 20 : (held && held.sword) || 4); G.atkCd = .4; P.swing = 1; sfx('hit'); } }
+    const e = entInCrosshair(eye, dir, 3.6), sp = G.sw && G.sw.stage === 'game' && !P.dead ? swCrosshair(eye, dir, 3.6, hit) : null;
+    if (sp !== null) { if (G.atkCd <= 0) { mpSend({ t: 'swhit', target: sp, dmg: Math.max(2, Math.round(((held && held.sword) || 2) / 2)) }); hitMarker(false); sfx('hit'); P.swing = 1; G.atkCd = .4; } }
+    else if (e) { if (G.atkCd <= 0) { hurtEnt(e, G.mode === 'creative' ? 20 : (held && held.sword) || 4); G.atkCd = .4; P.swing = 1; sfx('hit'); } }
     else if (hit && G.build) { mining = true; mineBlock(hit, dt); }
     else if (G.atkCd <= 0) { P.swing = 1; G.atkCd = .4; sfx('swing'); }
   }
@@ -1869,7 +1917,6 @@ function useCompass() {
   toast(`🧭 X ${Math.floor(P.pos.x)}  Y ${Math.floor(P.pos.y)}  Z ${Math.floor(P.pos.z)}  •  Spawn ${a} ${Math.round(Math.hypot(dx, dz))}m`, 2600); sfx('pop');
 }
 /* ---- v0.7: Skywars loot chests ---- */
-const SKY_CHESTS = [[28, 21, 32, 51], [36, 21, 32, 51], [32, 21, 36, 52], [10, 19, 12, 49], [50, 19, 12, 49], [10, 19, 52, 50], [50, 19, 52, 50]];
 const LOOT = {
   junk: [['stick', 2, 5], ['feather', 1, 4], ['paper', 1, 3], ['cookie', 1, 3], [6, 8, 16], [2, 8, 16], ['bandage', 1, 1], ['egg', 1, 4], [5, 8, 16]],
   decent: [[7, 16, 32], [3, 16, 32], [8, 12, 24], ['bread', 2, 4], ['ironsword', 1, 1], ['pistol', 1, 1], ['medkit', 1, 1], ['energy', 1, 2], [65, 1, 2], ['lighter', 1, 1], ['goldapple', 1, 1], ['warporb', 1, 1]],
@@ -1880,10 +1927,10 @@ function rollLoot(R, w) {
   plan.forEach(([pool, n]) => { for (let i = 0, tries = 0; i < n && tries < 12; tries++) { const e = LOOT[pool][Math.floor(R() * LOOT[pool].length)]; if (out[e[0]]) continue; out[e[0]] = e[1] + Math.floor(R() * (e[2] - e[1] + 1)); i++; } });
   return out;
 }
-function skywarsLoot() {
+function skywarsLoot(seed) {
   const guarantee = o => { if (!Object.keys(o).some(k => /^\d+$/.test(k))) o[3] = 12 + Math.floor(Math.random() * 9); return o; };
-  const R = rng(G.multi ? 90210 : Math.floor(Math.random() * 1e9));
-  SKY_CHESTS.forEach(c => { G.chests[c[0] + ',' + c[1] + ',' + c[2]] = guarantee(rollLoot(R, c[3] >= 51 ? [.2, .4, .4] : [.45, .4, .15])); });
+  const R = rng(seed != null ? seed : Math.floor(Math.random() * 1e9));
+  ((G.D && G.D.sw && G.D.sw.chests) || []).forEach(c => { G.chests[c[0] + ',' + c[1] + ',' + c[2]] = guarantee(rollLoot(R, c[3] >= 51 ? [.2, .4, .4] : [.45, .4, .15])); });
 }
 function useMedkit(k) {
   const f = ITEMS[k]; G.placeCd = .9;
@@ -1924,6 +1971,33 @@ function obPlace() {
 }
 
 /* ---------------- Mode logic ---------------- */
+function swLogic(dt) {
+  const S = G.sw;
+  if (S.stage === 'game' && S.protT > 0) {
+    S.protT -= dt; const c = Math.ceil(S.protT);
+    if (S.protT > 0) { setBig(String(c)); if (c !== S.lastC) { S.lastC = c; sfx('count'); } }
+    else { G.freeze = false; setBig(''); sfx('go'); toast('⚔️ Fight!', 1500); }
+  } else if (S.stage === 'lobby') {
+    const c = S.phase === 'count' ? S.left : 0;
+    if (c > 0 && c <= 5) { setBig(String(c)); if (c !== S.lastC) { S.lastC = c; sfx('count'); } } else setBig('');
+  }
+  S.hudT -= dt; if (S.hudT <= 0) { S.hudT = .25; warHud(); }
+}
+function swGo(m) {
+  const S = G.sw; if (!S || G.state !== 'playing') return;
+  mpClear(); resetWorld(); G.chests = {}; setBig('');
+  const D = G.D = generateFixed('skywars', m.map); processDirty(0, 0, 9999);
+  const sl = D.sw.slots[m.slot % D.sw.slots.length]; G.spawn.set(sl[0], sl[1], sl[2]); P.pos.copy(G.spawn); P.vel.set(0, 0, 0);
+  P.yaw = Math.atan2(sl[0] - 32, sl[2] - 32); P.pitch = 0; P.hp = 20; P.food = 20; P.dead = false; P.hurtCd = 1; $('#hurt').classList.remove('on');
+  G.build = true; G.finite = true; G.hot = Array(9).fill(null); G.inv = {}; G.slot = 0; G.mapName = D.mapName; setDaylight(D.day); applyFog();
+  skywarsLoot(m.seed); Object.assign(S, { stage: 'game', protT: m.prot || 5, lastC: 0, total: m.n, alive: m.n, lastBy: '' }); G.freeze = true;
+  refreshHotbar(); refreshHud(); sfx('go'); toast(`🏝️ ${D.mapName} — ${m.n} players. Loot the chests, then fight!`, 3800);
+}
+function swCrosshair(eye, dir, reach, wh) {
+  let best = null, tm = wh ? Math.min(reach, wh.t || reach) : reach;
+  MP.others.forEach((o, id) => { const pp = o.group.position, t = rayBox(eye, dir, { x: pp.x - .35, y: pp.y, z: pp.z - .35 }, { x: pp.x + .35, y: pp.y + 1.95, z: pp.z + .35 }); if (t !== null && t < tm) { tm = t; best = id; } });
+  return best;
+}
 function modeLogic(dt) {
   const m = G.mode, alive = ents.filter(e => !e.dead && (e.kind === 'zombie' || e.kind === 'bot'));
   if (m === 'war' && G.practice) { G.wbT -= dt; if (G.wbT <= 0 && alive.length < 4) { G.wbT = 3; spawnEnt('bot', 10.5 + Math.random() * 44, 11.05, 52.5, BOT_SKINS[Math.floor(Math.random() * BOT_SKINS.length)], { hp: 10, speed: 2.6, sight: 60, dmg: 2 }); } }
@@ -1950,7 +2024,7 @@ function modeLogic(dt) {
     if (G.infTick <= 0) { G.infTick = 9; if (alive.length < 16) spawnZombieFixed(12); }
     if (G.timer <= 0) endGame(true, 'You survived the infection!');
   } else if (m === 'skywars') {
-    if (alive.length === 0 && !G.won) { G.won = true; endGame(true, 'Last one standing — Skywars won!'); }
+    if (G.sw) swLogic(dt);
   } else if (m === 'bedwars') {
     if (!G.blueBed) G.respawn.length = 0;
     G.respawn = G.respawn.map(x => x - dt);
@@ -2047,6 +2121,13 @@ function netMsg(m, ws, nm, key) {
   else if (m.t === 'chat') chatAdd(`${nameHtml(m.name, m.ranks)}: ${esc(m.text)}`);
   else if (m.t === 'sys') chatSys(m.text);
   else if (m.t === 'leave') { const o = MP.others.get(m.id); if (o) { chatSys(`${o.name} left.`); scene.remove(o.group); MP.others.delete(m.id); } }
+  else if (m.t === 'sw') { if (G.sw) { Object.assign(G.sw, { phase: m.phase, left: m.left, n: m.n, alive: m.alive, total: m.total }); warHud(); } }
+  else if (m.t === 'swgo') swGo(m);
+  else if (m.t === 'swclear') mpClear();
+  else if (m.t === 'swhurt') { if (G.sw && G.sw.stage === 'game' && G.state === 'playing' && !P.dead) { G.sw.lastBy = m.name; hurtPlayer(m.dmg, { x: m.kx, z: m.kz }); } }
+  else if (m.t === 'swkill') { if (G.sw && G.state === 'playing') { G.earned += 5; G.kills++; toast(`⚔️ You eliminated ${m.name}! +5 BloxenCoin`, 2200); sfx('coin'); } }
+  else if (m.t === 'swout') { if (G.sw && G.state === 'playing') endGame(false, `You were eliminated${m.by ? ' by ' + m.by : ''} — you finished #${m.place}.`); }
+  else if (m.t === 'swend') { if (G.sw && G.state === 'playing') { setBig(''); endGame(!!m.win, (m.win ? 'Last one standing — you won the match! ' : `${m.winner || 'Nobody'} won the match. `) + 'Kills: ' + (m.board || []).map(b => `${b.name} ${b.kills}`).join(', ')); } }
   else if (m.t.startsWith('war') || m.t === 'pdead') warMsg(m);
   else if (m.t.startsWith('cg_')) cgNet(m);
   /* friends */
@@ -2106,7 +2187,7 @@ function loadMenuWorld() {
   menuC = { x: sp.x + .5, y: Math.max(topBlock(sp.x, sp.z), SEA), z: sp.z + .5 };
   setDaylight(1); applyFog();
 }
-function enterLobby(m) { G.next = m; startGame('lobby', true); }
+function enterLobby(m, t) { G.next = m; G.lobbyT = t || 60; startGame('lobby', true); }
 function startGameNow(m, multi, cg) {
   if (save.skin === 'vip' && !canVip()) { save.skin = 'rookie'; persist(); }
   clearEnts(); resetWorld(); closeAllPanels(); $('#chatlog').innerHTML = '';
@@ -2123,23 +2204,23 @@ function startGameNow(m, multi, cg) {
   else if (m === 'skywars') { G.finite = true; }
   else if (m === 'bedwars' || m === 'infection') { G.finite = true;[7, 3, 2, 8, 6, 10, 11, 12, 4].forEach((b, i) => { G.inv[b] = 64; G.hot[i] = b; }); }
   else G.finite = true;
+  const swOn = m === 'skywars' && G.multi && !cg; G.sw = swOn ? { stage: 'lobby', phase: 'wait', left: 0, n: 0, alive: 0, total: 0, protT: 0, lastC: 0, hudT: 0 } : null; if (swOn) G.build = false;
   if (G.fixed) {
-    const name = m === 'infection' ? (G.infMap = ['train', 'town', 'yard'][G.multi ? Math.floor(Date.now() / 300000) % 3 : Math.floor(Math.random() * 3)]) : m;
+    const name = swOn ? 'lobby' : m === 'infection' ? (G.infMap = ['train', 'town', 'yard'][G.multi ? Math.floor(Date.now() / 300000) % 3 : Math.floor(Math.random() * 3)]) : m;
     if (m === 'infection') G.mapName = INF_MAPS[name];
-    const D = G.D = generateFixed(name); processDirty(0, 0, 9999);
+    const opt = m === 'skywars' ? Math.floor(Math.random() * SW_NAMES.length) : m === 'bedwars' ? (G.multi ? Math.floor(Date.now() / 300000) % BW_NAMES.length : Math.floor(Math.random() * BW_NAMES.length)) : 0;
+    const D = G.D = generateFixed(name, opt); processDirty(0, 0, 9999); if (D.mapName) G.mapName = D.mapName; else if (m !== 'infection') G.mapName = '';
     G.spawn.set(D.spawn[0], D.spawn[1], D.spawn[2]); P.yaw = D.yaw || 0;
     if (m === 'war') {
       G.war = null; G.practice = !G.multi; if (G.practice) G.team = 'red'; const s = warSpot(); G.spawn.set(s[0], s[1], s[2]); P.yaw = s[3];
       if (G.practice) { G.wbT = 0; for (let i = 0; i < 4; i++) spawnEnt('bot', 10.5 + i * 14, 11.05, 52.5, BOT_SKINS[Math.floor(Math.random() * BOT_SKINS.length)], { hp: 10, speed: 2.6, sight: 60, dmg: 2 }); }
     }
-    setDaylight(m === 'infection' ? (name === 'yard' ? .3 : .5) : 1); G.skyA = m === 'infection' ? .25 : 1.2;
-    if (m === 'skywars') {
-      skywarsLoot();
-      [[52.5, 19, 12.5], [12.5, 19, 52.5], [52.5, 19, 52.5], [32.5, 21, 32.5]].forEach(p => { const pool = BOT_SKINS; spawnEnt('bot', p[0], p[1] + .02, p[2], pool[Math.floor(Math.random() * pool.length)], { hp: 10, speed: 3.3, sight: 60, dmg: 3 }); });
+    setDaylight(D.day != null ? D.day : m === 'infection' ? (name === 'yard' ? .3 : .5) : 1); G.skyA = m === 'infection' ? .25 : 1.2;
+    if (m === 'skywars') { if (!swOn) skywarsLoot(); // real players only: no bots
     } else if (m === 'bedwars') { G.bedRed = { x: 32, y: 11, z: 9 }; for (let i = 0; i < 3; i++) spawnBlue(); }
     else if (m === 'oneblock') G.ob = { n: 0, t: 0 };
     else if (m === 'parkour') { G.pk = { stage: 1, cp: 0, t: 0, deaths: 0 }; }
-    else if (m === 'lobby') G.lobby = { t: 60, players: 1, note: false, lastC: 0 };
+    else if (m === 'lobby') G.lobby = { t: G.lobbyT || 60, players: 1, note: false, lastC: 0 };
     else if (m === 'hideseek') {
       const role = Math.random() < .6 ? 'hider' : 'seeker'; G.hs = { role, phase: 'hide', t: role === 'hider' ? 20 : 15, found: 0, total: 4, lastC: 0 };
       const spots = D.spots.slice().sort(() => Math.random() - .5), pool = BOT_SKINS;
@@ -2162,7 +2243,7 @@ function startGameNow(m, multi, cg) {
   else canvas.requestPointerLock();
   if (cg) applyCustom(cg);
   if (G.multi && m !== 'lobby') mpPlay(cg && cg.sid ? 'custom:' + cg.sid : m, m === 'war' ? G.team : undefined);
-  const mi = modeInfo(m); if (cg) toast('🎮 ' + cg.name + (cg.goal ? ' — ' + cg.goal : ''), 4500); else toast(m === 'lobby' ? '🏠 Starting area — the match begins when the timer ends' : m === 'infection' ? `${mi.icon} ${mi.name} — ${G.mapName}` : `${mi.icon} ${mi.name}`, 2600);
+  const mi = modeInfo(m); if (cg) toast('🎮 ' + cg.name + (cg.goal ? ' — ' + cg.goal : ''), 4500); else toast(swOn ? '🏠 Starting area — the match begins when enough real players are here' : m === 'lobby' ? '🏠 Starting area — the match begins when the timer ends' : (m === 'infection' || ((m === 'skywars' || m === 'bedwars') && G.mapName && !swOn)) ? `${mi.icon} ${mi.name} — ${G.mapName}` : `${mi.icon} ${mi.name}`, 2600);
 }
 
 /* ---------------- Loading screen (one per game mode) ---------------- */
@@ -2171,8 +2252,8 @@ const LOAD_TIPS = {
   peaceful: ['No monsters here — relax and build.', 'Right-click animals… with your sword, not your hand!', 'Jungles hide lots of apples and mangoes.'],
   creative: ['Double-tap Space to fly.', 'Every block is unlimited here.', 'Build something amazing for your friends.'],
   infection: ['Keep moving — the horde never sleeps.', 'Each match picks a different map.', 'Block doorways with bricks to slow zombies.'],
-  skywars: ['Bridge carefully — the void is endless.', 'Loot the middle island first.', 'Knock opponents off the edge!'],
-  bedwars: ['Protect your bed — you cannot respawn without it.', 'Break the blue bed to win.', 'Wool and bricks make strong defences.'],
+  skywars: ['Matches need at least 2 real players — wait in the starting area.', 'Every match picks one of 5 maps.', 'Open the chests on your island first, then bridge to the middle.', 'Knock opponents off the edge!'],
+  bedwars: ['5 different maps — each match is a surprise.', 'Protect your bed — you cannot respawn without it.', 'Break the blue bed to win.', 'Wool and bricks make strong defences.'],
   hideseek: ['Hiders get 20 seconds to find a spot.', 'Seekers: check inside the houses.', 'Hedges and crates make great cover.'],
   parkour: ['14 stages — each one is harder than the last.', 'Hold Shift to sprint-jump long gaps.', 'You respawn at your last checkpoint.'],
   oneblock: ['Break the block — it regenerates forever.', 'Phases change every 40 blocks.', 'Reach 200 blocks to win.'],
@@ -2322,7 +2403,9 @@ function playMode(mode) {
   if (mode === 'war') {
     show('#teams'); refreshStatusUi(); if (MULTIPLAYER_URL && !MP.joined && !MP.denied) netConnect(); return true;
   }
+  if (mode === 'skywars' && MULTIPLAYER_URL && !MP.joined && !MP.denied) netConnect();
   if (!IS_TOUCH) canvas.requestPointerLock();
+  if (mode === 'bedwars') { enterLobby('bedwars', 10); return true; }
   const online = !!MULTIPLAYER_URL; // startGameNow joins the shared room for this mode (others who tap Play join the same game)
   startGame(mode, online); return true;
 }
@@ -2349,6 +2432,7 @@ function openModal(key) {
   else if (key === 'account') { buildAccount(body); }
   else if (key === 'news') {
     body.innerHTML = `
+      <div class="news-item"><b>🏝️ Real Skywars, starting area &amp; new maps</b><br><small>Dec 11, 2026</small><p>Skywars now uses real players only — the bots are gone. You wait in the new starting area, then up to 8 players spawn on their own islands and fight with swords and guns; last one standing wins. 5 Skywars maps (Classic, Frostbite, Dunes, Pillars, Jungle) and 5 Bedwars maps (Classic, Frostbite, Triple Bridges, Fortress, Dunes). Bedwars has a short starting area before each match too.</p></div>
       <div class="news-item"><b>⌨️ Keybinds, crouch, Warping Orb &amp; new icons</b><br><small>Dec 10, 2026</small><p>PC keys: Shift crouch (you won't fall off edges), double-tap W or Ctrl sprint, B or E inventory, P view, T chat, O settings (with sensitivity and FOV), R next hotbar slot, C zoom, H hide the interface, F fly, M sound. New Warping Orb: throw it and you teleport where it lands. Skywars now starts with an empty hotbar, so loot the chests. Pixel-art hearts, hunger and touch-button icons.</p></div>
       <div class="news-item"><b>✋ Real hands, pixel-art blocks &amp; animations</b><br><small>Dec 10, 2026</small><p>Whatever you hold now shows in your hand: blocks as little cubes, guns, swords and food as their pixel art. Placed blocks use the same pixel art as their icons. New hand animations for eating, drinking, healing, walking and running (a second hand joins in), plus gun recoil.</p></div>
       <div class="news-item"><b>🎮 Custom Games, Skywars loot &amp; 15 new items</b><br><small>Dec 9, 2026</small><p>Make your own game with a thumbnail and publish it for everyone to play (Community, My Games and Create tabs on the main menu). Skywars now has loot chests, from junk to great. 15 new items: 4 slabs, Dynamite (light it with a Lighter), 2 boats, Energy Drink, Compass, Bandage and more.</p></div>
