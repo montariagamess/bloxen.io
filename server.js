@@ -129,11 +129,11 @@ function friendsMsg(k) {
 const pushFriends = k => { const c = byName.get(k); if (c && accounts[k]) send(c, friendsMsg(k)); };
 function presence(me, online) { for (const fk of me.acct.friends) { const c = byName.get(fk); if (c) send(c, { t: 'presence', name: me.name, ranks: me.ranks, online, mode: online ? me.mode : null }); } }
 function youMsg(me, token) { return { t: 'you', name: me.name, ranks: me.ranks, token, skin: me.skin, providers: providerFlags(), links: linksView(me.acct), friends: friendsMsg(me.k), max: MAX_FRIENDS }; }
-const bcastRoom = (me, m) => { if (me.room) me.room.clients.forEach(c => c !== me && send(c, m)); };
+const bcastRoom = (me, m) => { if (me.room) me.room.clients.forEach(c => c !== me && c.stage === me.stage && send(c, m)); }; // stage keeps Skywars lobby / match / eliminated players apart
 function leaveRoom(me) {
-  if (!me.room) return; const r = me.room; r.clients.delete(me.id); bcastRoom(me, { t: 'leave', id: me.id }); me.room = null;
-  const wasWar = !!me.war; me.war = null; if (wasWar && r.war && r.clients.size) warBroadcast(r);
-  if (!r.clients.size) { r.edits.clear(); r.war = null; }
+  if (!me.room) return; const r = me.room; if (r.sw && me.stage === 'game') swEliminate(r, me); r.clients.delete(me.id); bcastRoom(me, { t: 'leave', id: me.id }); me.room = null;
+  me.stage = undefined; me.sw = null; const wasWar = !!me.war; me.war = null; if (wasWar && r.war && r.clients.size) warBroadcast(r);
+  if (!r.clients.size) { r.edits.clear(); r.war = null; r.sw = null; }
 }
 /* ---------- Bloxen War ---------- */
 const skinOf = c => c.war ? c.war.team : c.skin; // team names double as skin ids ('red' / 'blue')
@@ -196,6 +196,68 @@ function warTick() {
   }
 }
 setInterval(warTick, 250).unref();
+
+/* ---------- Skywars (real players only, no bots) ---------- */
+const SW = { MIN: 2, MAX: 8, COUNT: +process.env.SW_COUNT || 15, FULL: 6, PROT: +process.env.SW_PROT || 5, END: +process.env.SW_END || 6, MAXT: 720, MAPS: 5, MELEE: 8 };
+const swIn = (room, st) => [...room.clients.values()].filter(c => c.stage === st);
+function swBroadcast(room) {
+  const S = room.sw, now = Date.now(), m = { t: 'sw', phase: S.phase, left: S.phase === 'wait' ? 0 : Math.max(0, Math.ceil((S.until - now) / 1000)), n: swIn(room, 'lobby').length, alive: S.alive.size, total: S.total };
+  room.clients.forEach(c => { if (c.stage === 'lobby' || c.stage === 'game') send(c, m); });
+}
+function swStart(room) {
+  const S = room.sw, now = Date.now(), ps = swIn(room, 'lobby').slice(0, SW.MAX);
+  Object.assign(S, { phase: 'play', until: now + SW.MAXT * 1000, prot: now + SW.PROT * 1000, map: Math.floor(Math.random() * SW.MAPS), seed: 1 + Math.floor(Math.random() * 1e9), alive: new Set(ps.map(c => c.id)), total: ps.length });
+  room.edits.clear();
+  const slots = [...Array(SW.MAX).keys()].sort(() => Math.random() - .5);
+  swIn(room, 'lobby').forEach(c => { if (!S.alive.has(c.id)) send(c, { t: 'swclear' }); });
+  ps.forEach(c => { c.stage = 'game'; c.sw = { kills: 0, last: null, lastT: 0, nextHit: 0, nextShot: 0, lastSeq: -1, hit: new Set() }; });
+  ps.forEach((c, i) => { send(c, { t: 'swgo', map: S.map, slot: slots[i], seed: S.seed, n: ps.length, prot: SW.PROT }); ps.forEach(o => o !== c && send(c, { t: 'join', id: o.id, name: o.name, skin: skinOf(o), ranks: o.ranks })); });
+}
+function swEliminate(room, c) {
+  const S = room.sw, now = Date.now(); if (!S || !S.alive.has(c.id)) return; S.alive.delete(c.id);
+  const killer = c.sw && c.sw.last && now - c.sw.lastT < 15000 ? room.clients.get(c.sw.last) : null; if (killer && killer.sw && killer !== c) { killer.sw.kills++; send(killer, { t: 'swkill', name: c.name }); }
+  const text = '☠️ ' + (killer && killer !== c ? `${killer.name} eliminated ${c.name}` : `${c.name} fell`) + ` — ${S.alive.size} left`;
+  room.clients.forEach(o => { if (o.stage === 'game') send(o, { t: 'sys', text }); });
+  send(c, { t: 'swout', place: S.alive.size + 1, by: killer && killer !== c ? killer.name : null });
+  bcastRoom(c, { t: 'leave', id: c.id }); c.stage = 'out'; swBroadcast(room);
+}
+function swEnd(room) {
+  const S = room.sw, win = swIn(room, 'game').find(c => S.alive.has(c.id)), board = [...room.clients.values()].filter(c => c.sw).map(c => ({ name: c.name, kills: c.sw.kills })).sort((a, b) => b.kills - a.kills).slice(0, 8);
+  room.clients.forEach(c => { if (c.stage === 'game') { send(c, { t: 'swend', winner: win ? win.name : null, win: c === win, board }); c.stage = 'out'; } });
+  S.phase = 'end'; S.until = Date.now() + SW.END * 1000; S.alive.clear(); S.total = 0;
+}
+function swTarget(me, m, range) {
+  const room = me.room, S = room && room.sw; if (!S || S.phase !== 'play' || me.stage !== 'game' || !me.sw || !S.alive.has(me.id) || Date.now() < S.prot) return null;
+  const tc = [...room.clients.values()].find(c => c.id === m.target);
+  if (!tc || tc === me || tc.stage !== 'game' || !S.alive.has(tc.id) || !me.pos || !tc.pos) return null;
+  if (Math.hypot(me.pos.x - tc.pos.x, me.pos.y - tc.pos.y, me.pos.z - tc.pos.z) > range) return null; return tc;
+}
+function swHurt(me, tc, dmg, now) { tc.sw.last = me.id; tc.sw.lastT = now; send(tc, { t: 'swhurt', dmg, from: me.id, name: me.name, kx: me.pos.x, kz: me.pos.z }); }
+function swMelee(me, m) {
+  const now = Date.now(); if (!me.sw || now < me.sw.nextHit) return; const tc = swTarget(me, m, 7); if (!tc) return;
+  me.sw.nextHit = now + 250; swHurt(me, tc, Math.max(1, Math.min(SW.MELEE, Math.floor(Number(m.dmg)) || 1)), now);
+}
+function swShoot(me, m) {
+  const g = WAR.GUNS[String(m.gun)]; if (!g || !me.sw) return; const now = Date.now(), seq = Number.isInteger(m.s) ? m.s : -1;
+  if (seq !== me.sw.lastSeq) { if (now < me.sw.nextShot) return; me.sw.nextShot = now + g.rate * 750; me.sw.lastSeq = seq; me.sw.hit = new Set(); }
+  const tc = swTarget(me, m, g.range + 5); if (!tc || me.sw.hit.has(tc.id)) return; me.sw.hit.add(tc.id);
+  const n = Math.max(1, Math.min(g.pel, Math.floor(Number(m.n)) || 1)), head = !!m.head && g.pel === 1;
+  swHurt(me, tc, Math.max(1, Math.min(20, Math.round(g.dmg * n * (head ? 1.5 : 1) / 5))), now);
+}
+function swTick() {
+  const now = Date.now();
+  for (const room of Object.values(rooms)) {
+    const S = room.sw; if (!S) continue; let ch = false, lobby = swIn(room, 'lobby').length;
+    if (S.phase === 'end' && now >= S.until) { S.phase = 'wait'; ch = true; }
+    if (S.phase === 'wait' && lobby >= SW.MIN) { S.phase = 'count'; S.until = now + SW.COUNT * 1000; ch = true; }
+    else if (S.phase === 'count') {
+      if (lobby < SW.MIN) { S.phase = 'wait'; ch = true; }
+      else { if (lobby >= SW.MAX && S.until - now > SW.FULL * 1000) { S.until = now + SW.FULL * 1000; ch = true; } if (now >= S.until) { swStart(room); ch = true; } }
+    } else if (S.phase === 'play' && (S.alive.size <= 1 || now >= S.until)) { swEnd(room); ch = true; }
+    if (ch || now - (S.lastBc || 0) >= 1000) { S.lastBc = now; swBroadcast(room); }
+  }
+}
+setInterval(swTick, 500).unref();
 
 /* ---------- friends ---------- */
 function friendAdd(me, raw) {
@@ -414,19 +476,22 @@ wss.on('connection', (ws, req) => {
         if (m.skin) { let sk = String(m.skin).replace(/[^a-z0-9_]/gi, '').slice(0, 20) || 'rookie'; if (VERIFIED_SKINS.includes(sk) && !me.ranks.includes('verified')) sk = 'rookie'; me.skin = sk; }
         leaveRoom(me); const room = rooms[mode] ??= { clients: new Map(), edits: new Map() };
         if (room.clients.size >= MAX_ROOM) { me.mode = null; return send(me, { t: 'sys', text: 'That game is full right now. You are playing solo.' }); }
-        me.mode = mode; me.room = room;
+        me.mode = mode; me.room = room; me.stage = mode === 'skywars' ? 'lobby' : undefined; me.sw = null; if (mode === 'skywars') room.sw ??= { phase: 'wait', until: 0, alive: new Set(), total: 0, map: 0, prot: 0, lastBc: 0 };
         if (cgg) { me.cgSeen ??= new Set(); if (!me.cgSeen.has(cgg.id)) { me.cgSeen.add(cgg.id); cgg.plays = (cgg.plays || 0) + 1; saveCg(); } } send(me, { t: 'room', mode, count: room.clients.size + 1 });
         if (mode === 'war') warJoin(me, room, m.team); else me.war = null;
-        room.clients.forEach(c => { send(me, { t: 'join', id: c.id, name: c.name, skin: skinOf(c), ranks: c.ranks, team: c.war ? c.war.team : undefined }); if (c.war && c.war.dead) send(me, { t: 'pdead', id: c.id, dead: true }); });
-        room.edits.forEach((id, k) => { const [x, y, z] = k.split(',').map(Number); send(me, { t: 'b', x, y, z, id }); });
+        room.clients.forEach(c => { if (c.stage !== me.stage) return; send(me, { t: 'join', id: c.id, name: c.name, skin: skinOf(c), ranks: c.ranks, team: c.war ? c.war.team : undefined }); if (c.war && c.war.dead) send(me, { t: 'pdead', id: c.id, dead: true }); });
+        if (!room.sw) room.edits.forEach((id, k) => { const [x, y, z] = k.split(',').map(Number); send(me, { t: 'b', x, y, z, id }); });
         room.clients.set(me.id, me); bcastRoom(me, { t: 'join', id: me.id, name: me.name, skin: skinOf(me), ranks: me.ranks, team: me.war ? me.war.team : undefined }); presence(me, true);
-        if (me.war) { send(me, { t: 'war_you', team: me.war.team }); warBroadcast(room); } return;
+        if (me.war) { send(me, { t: 'war_you', team: me.war.team }); warBroadcast(room); } if (room.sw) swBroadcast(room); return;
       }
       if (m.t === 'menu') { leaveRoom(me); me.mode = null; presence(me, true); return; }
       if (!me.room) return;
-      if (m.t === 'shoot') return warShoot(me, m);
+      if (m.t === 'shoot') return me.room.sw ? swShoot(me, m) : warShoot(me, m);
+      if (m.t === 'swhit') return swMelee(me, m);
+      if (m.t === 'swdead') { if (me.room.sw && me.stage === 'game') swEliminate(me.room, me); return; }
       if (m.t === 'p') { if (![m.x, m.y, m.z, m.yaw].every(Number.isFinite)) return; me.pos = { x: m.x, y: m.y, z: m.z }; bcastRoom(me, { t: 'p', id: me.id, x: m.x, y: m.y, z: m.z, yaw: m.yaw }); }
       else if (m.t === 'b') {
+        if (me.room.sw && me.stage !== 'game') return;
         if (![m.x, m.y, m.z, m.id].every(Number.isInteger) || m.y < 0 || m.y >= 64 || m.id < 0 || m.id > 127 || Math.abs(m.x) > 100000 || Math.abs(m.z) > 100000) return;
         if (me.room.edits.size < 100000) me.room.edits.set(`${m.x},${m.y},${m.z}`, m.id);
         bcastRoom(me, { t: 'b', x: m.x, y: m.y, z: m.z, id: m.id });
