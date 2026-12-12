@@ -305,3 +305,6 @@ body.touch #warhud { top: 50px; }
 table.keys { width: 100%; border-collapse: collapse; font-size: 14px; }
 table.keys td { padding: 5px 6px; border-bottom: 1px solid rgba(255,255,255,.1); }
 table.keys td:first-child { white-space: nowrap; font-weight: bold; color: #6bff6b; }
+
+.news-img { border-radius: 8px; overflow: hidden; margin-bottom: 8px; background: #123; }
+.news-img svg { width: 100%; aspect-ratio: 16 / 7; display: block; }
