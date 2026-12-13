@@ -18,7 +18,7 @@ const fmt = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + '
 
 /* ---------------- Save data ---------------- */
 const SAVE_KEY = 'bloxen_save_v1';
-let save = Object.assign({ coins: 500, owned: ['rookie'], skin: 'rookie', lang: 'en', mute: false, key: '', tokens: {}, name: 'Player' + Math.floor(Math.random() * 9000 + 1000) }, JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'));
+let save = Object.assign({ joined: Date.now(), bio: '', coins: 500, owned: ['rookie'], skin: 'rookie', lang: 'en', mute: false, key: '', tokens: {}, name: 'Player' + Math.floor(Math.random() * 9000 + 1000) }, JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'));
 const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} };
 
 /* ---------------- Usernames & ranks ---------------- */
@@ -36,9 +36,19 @@ const ranksForName = n => isOwnerName(n) ? ['owner', 'verified'] : [];
 let myRanks = ranksForName(save.name);
 const topRank = r => RANK_ORDER.find(k => r && r.includes(k));
 const rankColor = r => { const k = topRank(r); return k ? RANKS[k].c : '#ffffff'; };
-const rankText = r => { const k = topRank(r); return k ? RANKS[k].i + ' ' + RANKS[k].n + (k !== 'verified' && r.includes('verified') ? ' ✔' : '') : ''; };
+const rankText = r => { const k = topRank(r); return k ? RANKS[k].n + (k !== 'verified' && r.includes('verified') ? ' (verified)' : '') : ''; };
+/* pixel-art rank badges. Owner now wears the Developer badge; Verified has its own new seal. */
+const BADGES = {
+  dev: { p: { o: '#0b2a44', h: '#ffffff', s: '#9fc4e8', c: '#38e1ff', w: '#a8693a', d: '#6f4020' }, g: ['.oooooooo.', 'ohhhhhhcso', 'osssssscso', '.oooooooo.', '...owwo...', '...owdo...', '...owwo...', '...owdo...', '...owwo...', '...oooo...'] },
+  ver: { p: { o: '#0a2a66', b: '#2f8cff', w: '#ffffff' }, g: ['..oooooo..', '.obbbbbbo.', 'obbbbbbwbo', 'obbbbbwwbo', 'obwbbwwbbo', 'obbwwwbbbo', 'obbbwbbbbo', '.obbbbbbo.', '..oooooo..'] },
+  adm: { p: { o: '#4a2400', r: '#ff9a3b', h: '#ffe2b8' }, g: ['.oooooooo.', 'orrrrrrrro', 'orrhhhhrro', 'orrhhhhrro', 'orrrhhrrro', '.orrrrrro.', '..orrrro..', '...oooo...'] },
+  yt: { p: { o: '#5a0014', r: '#ff3355', w: '#ffffff' }, g: ['oooooooooo', 'orrrrrrrro', 'orrwrrrrro', 'orrwwrrrro', 'orrwwwrrro', 'orrwwrrrro', 'orrwrrrrro', 'orrrrrrrro', 'oooooooooo'] }
+};
+const RANK_SPRITE = { owner: 'dev', developer: 'dev', admin: 'adm', youtuber: 'yt', verified: 'ver' };
+function drawBadge(g, k, x, y, px) { const B = BADGES[RANK_SPRITE[k]]; if (!B) return 0; B.g.forEach((row, j) => [...row].forEach((ch, i) => { if (B.p[ch]) { g.fillStyle = B.p[ch]; g.fillRect(x + i * px, y + j * px, px, px); } })); return 10 * px; }
+function badgeSvg(k, h = 14) { const B = BADGES[RANK_SPRITE[k]]; if (!B) return ''; let r = ''; B.g.forEach((row, j) => [...row].forEach((ch, i) => { if (B.p[ch]) r += `<rect x="${i}" y="${j}" width="1" height="1" fill="${B.p[ch]}"/>`; })); return `<svg class="bdg" viewBox="0 0 10 10" width="${h}" height="${h}" shape-rendering="crispEdges">${r}</svg>`; }
 const esc = x => String(x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const rankBadge = r => { const k = topRank(r); if (!k) return ''; return `<span class="rk" style="background:${RANKS[k].c}">${RANKS[k].i} ${RANKS[k].n}</span>` + (k !== 'verified' && r.includes('verified') ? '<span class="rk ver">✔</span>' : ''); };
+const rankBadge = r => { const k = topRank(r); if (!k) return ''; return `<span class="rk" style="background:${RANKS[k].c}">${badgeSvg(k, 14)} ${RANKS[k].n}</span>` + (k !== 'verified' && r.includes('verified') ? `<span class="rk ver">${badgeSvg('verified', 14)}</span>` : ''); };
 const nameHtml = (n, r) => `${rankBadge(r)}<b style="color:${rankColor(r)}">${esc(n)}</b>`;
 
 /* ---------------- Languages (missing keys fall back to English) ---------------- */
@@ -425,6 +435,7 @@ Object.assign(MODE_ART, {
   lobby: `<rect width="160" height="100" fill="#7ec8ff"/>${rc(0, 76, 160, 24, '#5fae3b')}${rc(44, 66, 72, 12, '#8a8a90')}${fig('neko', 34, 56, 1.05, {})}${fig('ninja', 66, 56, 1.05, { ra: -30 })}${fig('galaxy', 98, 56, 1.05, { flip: 1, ra: -30 })}${fig('pirate', 128, 56, 1.05, { flip: 1 })}<text x="52" y="16" font-size="13" fill="#fff" stroke="#246" stroke-width=".6">START</text>`
 });
 const NEWS_ART = {
+  breed: `<rect width="160" height="100" fill="#a8e0ff"/>${rc(0, 76, 160, 24, '#6fc84a')}${rc(30, 58, 36, 18, '#f4f4f4')}${rc(60, 52, 14, 14, '#f4f4f4')}${rc(36, 60, 8, 6, '#222')}${rc(34, 76, 4, 8, '#ddd')}${rc(58, 76, 4, 8, '#ddd')}${rc(92, 64, 22, 12, '#f4f4f4')}${rc(110, 60, 10, 10, '#f4f4f4')}${rc(96, 76, 3, 6, '#ddd')}${rc(108, 76, 3, 6, '#ddd')}<text x="72" y="40" font-size="26" fill="#ff4f8b">♥</text><text x="48" y="30" font-size="14" fill="#ff7bb5">♥</text><text x="92" y="32" font-size="14" fill="#ff7bb5">♥</text>${fig('rookie', 134, 56, 1.1, { flip: 1, ra: -90 })}`,
   keys: `<rect width="160" height="100" fill="#1d1640"/>${rc(0, 82, 160, 18, '#2a2a5a')}${fig('ninja', 48, 58, 1.35, { ra: -100 })}<circle cx="84" cy="44" r="8" fill="#9b6bff" stroke="#e0d0ff" stroke-width="2"/><circle cx="84" cy="44" r="3" fill="#fff"/><path d="M92 44 Q112 24 134 56" stroke="#9b6bff" stroke-width="2" stroke-dasharray="4 3" fill="none"/>${rc(122, 56, 24, 8, '#4a4a6a')}${rc(124, 58, 5, 4, '#ddd')}${rc(131, 58, 5, 4, '#ddd')}${rc(138, 58, 5, 4, '#ddd')}`,
   hands: `<rect width="160" height="100" fill="#8fd0ff"/>${rc(0, 80, 160, 20, '#5fae3b')}${fig('pirate', 52, 54, 1.5, { ra: -120, w: 'sword' })}${rc(100, 50, 40, 30, '#7a5233')}${cube(122, 44, 22, '#6fd04a', '#7a5233', '#5f3d22')}`,
   friends: `<rect width="160" height="100" fill="#ffd9ec"/>${rc(0, 80, 160, 20, '#6fc84a')}${fig('neko', 56, 56, 1.4, { ra: -150 })}${fig('unicorn', 106, 56, 1.4, { flip: 1, ra: -150 })}<text x="72" y="28" font-size="26" fill="#ff4f8b">♥</text>`,
@@ -1173,7 +1184,11 @@ function label(text, ranks, col) {
   const c = document.createElement('canvas'); c.width = 512; c.height = 96;
   const g = c.getContext('2d'); g.textAlign = 'center'; const tag = rankText(ranks);
   g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, 6, 512, 84);
-  if (tag) { g.font = 'bold 28px sans-serif'; g.fillStyle = rankColor(ranks); g.fillText(tag, 256, 40); }
+  if (tag) {
+    const k = topRank(ranks), ver = k !== 'verified' && ranks.includes('verified'); g.font = 'bold 28px sans-serif'; g.textAlign = 'left';
+    const tw = g.measureText(RANKS[k].n).width, total = 30 + tw + (ver ? 34 : 0), x0 = 256 - total / 2;
+    drawBadge(g, k, x0, 14, 3); g.fillStyle = rankColor(ranks); g.fillText(RANKS[k].n, x0 + 36, 40); if (ver) drawBadge(g, 'verified', x0 + 36 + tw + 6, 14, 3); g.textAlign = 'center';
+  }
   g.font = 'bold 38px sans-serif'; g.fillStyle = col || '#fff'; g.fillText(text, 256, tag ? 80 : 62);
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false }));
   s.scale.set(2.4, .45, 1); s.position.y = 2.5; return s;
@@ -1594,7 +1609,7 @@ function spawnEnt(kind, x, y, z, skin, o = {}) {
 }
 function spawnMob(type, x, y, z) {
   const A = MOBS[type], g = buildMob(type); g.position.set(x, y, z); scene.add(g);
-  const e = { kind: A.fish ? 'fish' : 'animal', type, group: g, L: g.userData.limbs, pos: new V3(x, y, z), vel: new V3(), kb: new V3(), hp: A.hp, speed: A.speed, w: A.w, h: A.h, r2: A.r * A.r, cy: A.cy, wt: 0, wx: 0, wz: 0, walk: 0, onGround: false, dead: false, fl: 0, flashing: false, panic: 0, ang: Math.random() * 6.28, vy: 0, t: 0, outT: 0, hitH: false, float: true };
+  const e = { uid: ++G.uidN || (G.uidN = 1), love: 0, brd: 0, baby: false, kind: A.fish ? 'fish' : 'animal', type, group: g, L: g.userData.limbs, pos: new V3(x, y, z), vel: new V3(), kb: new V3(), hp: A.hp, speed: A.speed, w: A.w, h: A.h, r2: A.r * A.r, cy: A.cy, wt: 0, wx: 0, wz: 0, walk: 0, onGround: false, dead: false, fl: 0, flashing: false, panic: 0, ang: Math.random() * 6.28, vy: 0, t: 0, outT: 0, hitH: false, float: true };
   ents.push(e); return e;
 }
 function spawnZombieAround(min, max, speed, hp) {
@@ -1639,7 +1654,7 @@ function killEnt(e, by) {
     corpses.push({ g: e.group, t: 0, y: e.group.position.y, sx: e.group.scale.x });
     burst(e.pos.x, e.pos.y + .8, e.pos.z, popCol(e), 12, 4, .14); burst(e.pos.x, e.pos.y + .8, e.pos.z, '#ff3b3b', 6, 3, .1);
     sfx('death');
-    if (e.kind === 'animal' || e.kind === 'fish') { G.earned += 1; MOBS[e.type].drops.forEach(d => pickup(d[0], d[1] + Math.floor(Math.random() * (d[2] - d[1] + 1)))); }
+    if (e.kind === 'animal' || e.kind === 'fish') { G.earned += 1; if (!e.baby) MOBS[e.type].drops.forEach(d => pickup(d[0], d[1] + Math.floor(Math.random() * (d[2] - d[1] + 1)))); }
     else if (e.kind === 'hider') { G.hs.found++; G.earned += 3; toast(`🔦 Found one! ${G.hs.found}/${G.hs.total}`, 1200); sfx('coin'); }
     else { G.kills++; G.earned += 2; toast('+2 🪙', 900); sfx('coin'); }
   } else scene.remove(e.group);
@@ -1654,8 +1669,30 @@ function hurtEnt(e, dmg) {
   setFlash(e.group, true); e.flashing = true; e.fl = .18;
   if (e.hp <= 0) killEnt(e, true);
 }
+const BREED_FOOD = { cow: 'wheat', sheep: 'wheat', chicken: 'wheat', pig: 'carrot' }, BABY_NAME = { cow: 'calf', sheep: 'lamb', chicken: 'chick', pig: 'piglet' };
+function feedAnimal(e, k) {
+  if (e.baby) { toast('Too young to breed', 1200); return false; }
+  if (e.love > 0) { toast('Already in love 💕', 1000); return false; }
+  if (e.brd > 0) { toast('Needs a rest before breeding again', 1400); return false; }
+  if (G.finite) takeItem(k); e.love = 25; P.swing = 1; sfx('eat'); burst(e.pos.x, e.pos.y + (e.h || 1) + .3, e.pos.z, '#ff4f8b', 8, 1.4, .1);
+  toast(`💕 Feed another ${e.type} ${BREED_FOOD[e.type]} to breed`, 1800); return true;
+}
+function breedAnimals(a, b) {
+  a.love = b.love = 0; a.brd = b.brd = 60;
+  const x = (a.pos.x + b.pos.x) / 2, z = (a.pos.z + b.pos.z) / 2, c = spawnMob(a.type, x, Math.max(a.pos.y, b.pos.y) + .1, z);
+  c.baby = true; c.age = 0; c.brd = 60; c.group.scale.setScalar(.5); c.h *= .5; c.w *= .5;
+  burst(x, a.pos.y + 1.2, z, '#ff4f8b', 16, 2, .12); sfx('coin');
+  if (!G.cg) G.earned += 3; toast(`🐣 A baby ${BABY_NAME[a.type] || a.type} was born!${G.cg ? '' : ' +3 🪙'}`, 2200);
+}
 function updateAnimal(e, dt) {
-  e.panic -= dt; e.fl -= dt; if (e.flashing && e.fl <= 0) { setFlash(e.group, false); e.flashing = false; }
+  e.panic -= dt; e.fl -= dt;
+  if (e.brd > 0) e.brd -= dt;
+  if (e.baby) { e.age += dt; const g = Math.min(1, e.age / 180); e.group.scale.setScalar(.5 + .5 * g); if (g >= 1) { e.baby = false; const A = MOBS[e.type]; e.h = A.h; e.w = A.w; } }
+  if (e.love > 0) {
+    e.love -= dt; e.heartT = (e.heartT || 0) - dt; if (e.heartT <= 0) { e.heartT = 1.2; burst(e.pos.x, e.pos.y + (e.h || 1) + .4, e.pos.z, '#ff4f8b', 3, .8, .09); }
+    let mate = null, md = 14; ents.forEach(o => { if (o !== e && !o.dead && o.kind === 'animal' && o.type === e.type && o.love > 0 && !o.baby) { const d = Math.hypot(o.pos.x - e.pos.x, o.pos.z - e.pos.z); if (d < md) { md = d; mate = o; } } });
+    if (mate) { if (md < 1.7) { if (e.id === undefined || (e.uid || 0) <= (mate.uid || 0)) breedAnimals(e, mate); } else if (e.panic <= 0) { e.wx = (mate.pos.x - e.pos.x) / md; e.wz = (mate.pos.z - e.pos.z) / md; e.wt = 1; } }
+  } if (e.flashing && e.fl <= 0) { setFlash(e.group, false); e.flashing = false; }
   let vx = 0, vz = 0;
   if (e.panic > 0) { const dx = e.pos.x - P.pos.x, dz = e.pos.z - P.pos.z, l = Math.hypot(dx, dz) || 1; vx = dx / l * e.speed * 2.3; vz = dz / l * e.speed * 2.3; }
   else { e.wt -= dt; if (e.wt <= 0) { e.wt = 1.5 + Math.random() * 4; if (Math.random() < .45) e.wx = e.wz = 0; else { const a = Math.random() * 6.283; e.wx = Math.cos(a); e.wz = Math.sin(a); } } vx = e.wx * e.speed; vz = e.wz * e.speed; }
@@ -1857,9 +1894,10 @@ function interact(dt) {
     else if (hit && G.build) { mining = true; mineBlock(hit, dt); }
     else if (G.atkCd <= 0) { P.swing = 1; G.atkCd = .4; sfx('swing'); }
   }
-  if (!mining) { G.mine = null; crack.visible = false; }
+  if (!mining) { G.mine = null; crack.visible = false; if (G.cracking) { G.cracking = false; mpSend({ t: 'crack', stop: 1 }); } }
   if (mouse.right && G.placeCd <= 0 && !gun) {
     const k = G.hot[G.slot];
+    if (typeof k === 'string' && !gun) { const fe = entInCrosshair(eye, dir, 3.6); if (fe && fe.kind === 'animal' && BREED_FOOD[fe.type] === k) { feedAnimal(fe, k); G.placeCd = .5; mouse.right = false; return; } }
     if (hit && getB(hit.x, hit.y, hit.z) === 28) { mouse.right = false; openFurnace(); return; }
     if (hit && isChest(getB(hit.x, hit.y, hit.z)) && !(keys.ShiftLeft || keys.ShiftRight)) { mouse.right = false; openChest(hit); return; }
     if (G.boat && held && held.boat) { toggleBoat(k); mouse.right = false; return; }
@@ -1881,6 +1919,7 @@ function mineBlock(h, dt) {
   M.p += dt / time; M.s -= dt;
   if (M.s <= 0) { M.s = .22; P.swing = 1; sfx('mine', b); burst(h.x + .5 + h.nx * .5, h.y + .5 + h.ny * .5, h.z + .5 + h.nz * .5, BLOCKS[b] || '#58b030', 3, 2.2, .09); }
   crack.visible = true; crack.position.set(h.x + .5, h.y + .5, h.z + .5); crack.material.map = crackTex[Math.min(9, Math.floor(M.p * 10))];
+  if (mpIn() && ((G.crackCd = (G.crackCd || 0) - dt) <= 0)) { G.crackCd = .12; G.cracking = true; mpSend({ t: 'crack', x: h.x, y: h.y, z: h.z, p: Math.min(1, M.p) }); }
   if (M.p >= 1) { breakBlock(h, M.noDrop); G.mine = null; crack.visible = false; }
 }
 function breakBlock(h, noDrop) {
@@ -2130,10 +2169,11 @@ const mpSend = o => { if (MP.ws && MP.ws.readyState === 1) MP.ws.send(JSON.strin
 function mpAdd(m) {
   if (MP.others.has(m.id)) return;
   const g = buildCharacter(getSkin(m.skin)), lbl = label(m.name || 'Player', m.ranks); g.add(lbl); scene.add(g);
-  MP.others.set(m.id, { group: g, lbl, target: new V3(), yaw: 0, walk: 0, name: m.name || 'Player', ranks: m.ranks || [] });
+  const ck = new THREE.Mesh(new THREE.BoxGeometry(1.012, 1.012, 1.012), new THREE.MeshBasicMaterial({ map: crackTex[0], transparent: true, depthWrite: false })); ck.visible = false; scene.add(ck);
+  MP.others.set(m.id, { group: g, lbl, target: new V3(), yaw: 0, walk: 0, name: m.name || 'Player', ranks: m.ranks || [], crack: ck, mine: null });
 }
 function mpSetRanks(o, ranks) { o.ranks = ranks || []; o.group.remove(o.lbl); o.lbl = label(o.name, o.ranks); o.group.add(o.lbl); }
-function mpClear() { MP.others.forEach(o => scene.remove(o.group)); MP.others.clear(); }
+function mpClear() { MP.others.forEach(o => { scene.remove(o.group); if (o.crack) scene.remove(o.crack); }); MP.others.clear(); }
 const sendPlay = p => mpSend({ t: 'play', mode: p.mode, team: p.team, skin: save.skin });
 function mpPlay(mode, team) { MP.pending = { mode, team }; if (MP.joined) { sendPlay(MP.pending); MP.pending = null; } }
 function mpLeave() { MP.pending = null; mpClear(); if (MP.room) { MP.room = null; mpSend({ t: 'menu' }); } }
@@ -2150,24 +2190,26 @@ function netNote() {
   if (!MULTIPLAYER_URL) el.textContent = 'Offline mode: no server set, so you play solo and Bloxen War is practice-only. Set MULTIPLAYER_URL to play with others.';
   else if (MP.denied) el.textContent = '⛔ ' + MP.denied;
   else if (MP.joined) { el.classList.add('ok'); el.textContent = `🟢 Online as ${MP.joinedName}: tap Play to join a game with other players.`; }
-  else el.textContent = MP.failed ? '🔴 Cannot reach the server (retrying…)' : '🟡 Connecting…';
+  else el.textContent = MP.failed ? '🟠 Waking up the server… (free hosting can take about a minute, retrying)' : '🟡 Connecting…';
   refreshStatusUi();
   cgOnNet();
   const n = MP.reqIn.length, bd = $('#friendBadge'); if (bd) { bd.textContent = n; bd.classList.toggle('hidden', !n); }
 }
+function wakeServer() { if (!MULTIPLAYER_URL) return; try { fetch(MULTIPLAYER_URL.replace(/^ws/, 'http'), { mode: 'no-cors', cache: 'no-store' }).catch(() => {}); } catch (e) {} } // pokes a sleeping free host awake
 function netConnect(force) {
   if (!MULTIPLAYER_URL) { netNote(); return; }
   if (MP.ws && !force && (MP.ws.readyState === 0 || MP.ws.readyState === 1)) return;
   if (MP.ws) { const o = MP.ws; MP.ws = null; try { o.close(); } catch (e) {} }
   MP.joined = false; MP.room = null; MP.denied = ''; MP.id = null; netNote();
-  let ws; try { ws = MP.ws = new WebSocket(MULTIPLAYER_URL); } catch (e) { console.warn('Online unavailable', e); return; }
+  wakeServer(); let ws; try { ws = MP.ws = new WebSocket(MULTIPLAYER_URL); } catch (e) { console.warn('Online unavailable', e); return; }
+  const cto = setTimeout(() => { if (ws.readyState === 0) { try { ws.close(); } catch (e) {} } }, 7000); // don't hang for minutes on a sleeping server
   const nm = save.name, key = save.key || '';
   ws.onerror = () => { MP.failed = true; netNote(); };
-  ws.onopen = () => { MP.retry = 0; MP.failed = false; ws.send(JSON.stringify({ t: 'join', name: nm, skin: save.skin, key, token: save.tokens[nameKey(nm)] || '' })); };
+  ws.onopen = () => { clearTimeout(cto); MP.retry = 0; MP.failed = false; ws.send(JSON.stringify({ t: 'join', name: nm, skin: save.skin, key, token: save.tokens[nameKey(nm)] || '' })); };
   ws.onmessage = ev => { let m; try { m = JSON.parse(ev.data); } catch (e) { return; } netMsg(m, ws, nm, key); };
   ws.onclose = () => {
-    mpClear(); if (MP.ws !== ws) return; if (!MP.joined && !MP.denied) MP.failed = true; MP.ws = null; MP.joined = false; MP.room = null; netNote();
-    if (!MP.denied) setTimeout(() => { if (!MP.ws) netConnect(); }, Math.min(15000, 2000 * ++MP.retry));
+    clearTimeout(cto); mpClear(); if (MP.ws !== ws) return; if (!MP.joined && !MP.denied) MP.failed = true; MP.ws = null; MP.joined = false; MP.room = null; netNote();
+    if (!MP.denied) setTimeout(() => { if (!MP.ws) netConnect(); }, Math.min(4000, 700 + 500 * ++MP.retry));
   };
 }
 function netMsg(m, ws, nm, key) {
@@ -2175,6 +2217,7 @@ function netMsg(m, ws, nm, key) {
   else if (m.t === 'you') {
     MP.joined = true; MP.joinedName = m.name; MP.joinedKey = key; MP.denied = ''; myRanks = m.ranks || []; save.name = m.name;
     if (m.token) save.tokens[nameKey(m.name)] = m.token; persist(); nameIn.value = save.name; previewName();
+    if (m.joined) { MP.joinedAt = m.joined; if (!save.joined || m.joined < save.joined) { save.joined = m.joined; } } if (m.bio) save.bio = m.bio; else if (save.bio) mpSend({ t: 'bio', text: save.bio });
     MP.providers = m.providers || {}; MP.links = m.links || {}; setFriends(m.friends); MP.max = m.max || 100; netNote();
     if (G.state === 'playing' && save.skin === 'vip' && !canVip()) save.skin = 'rookie';
     if (MP.pending) { sendPlay(MP.pending); MP.pending = null; }
@@ -2184,11 +2227,12 @@ function netMsg(m, ws, nm, key) {
   else if (m.t === 'room') { MP.room = m.mode; if (G.state === 'playing') chatSys(`🌐 Online: ${m.count} player${m.count === 1 ? '' : 's'} in this game.`); }
   else if (m.t === 'join') { mpAdd(m); if (m.team) mpSetTeam(MP.others.get(m.id), m.team); chatSys(`${m.name} joined.`); }
   else if (m.t === 'p') { const o = MP.others.get(m.id); if (o) { if (!o.group.position.lengthSq()) o.group.position.set(m.x, m.y, m.z); o.target.set(m.x, m.y, m.z); o.yaw = m.yaw; } }
-  else if (m.t === 'b') setBlock(m.x, m.y, m.z, m.id, true);
+  else if (m.t === 'b') { const old = getB(m.x, m.y, m.z); setBlock(m.x, m.y, m.z, m.id, true); if (m.id === 0 && old > 0 && G.state === 'playing' && Math.hypot(m.x - P.pos.x, m.z - P.pos.z) < 30) { burst(m.x + .5, m.y + .5, m.z + .5, BLOCKS[old] || '#aaa', 12, 3.5, .14); sfx('break', old); const o = [...MP.others.values()].find(q => q.mine && q.mine.x === m.x && q.mine.y === m.y && q.mine.z === m.z); if (o) { o.mine = null; o.crack.visible = false; } } }
+  else if (m.t === 'crack') { const o = MP.others.get(m.id); if (o) { if (m.stop) { o.mine = null; o.crack.visible = false; } else { o.mine = { x: m.x, y: m.y, z: m.z, t: 1.2 }; o.crack.visible = true; o.crack.position.set(m.x + .5, m.y + .5, m.z + .5); o.crack.material.map = crackTex[Math.min(9, Math.floor(m.p * 10))]; } } }
   else if (m.t === 'rank') { if (m.id === MP.id) { myRanks = m.ranks || []; if (save.skin === 'vip' && !canVip()) save.skin = 'rookie'; persist(); } else { const o = MP.others.get(m.id); if (o) mpSetRanks(o, m.ranks); } }
   else if (m.t === 'chat') chatAdd(`${nameHtml(m.name, m.ranks)}: ${esc(m.text)}`);
   else if (m.t === 'sys') chatSys(m.text);
-  else if (m.t === 'leave') { const o = MP.others.get(m.id); if (o) { chatSys(`${o.name} left.`); scene.remove(o.group); MP.others.delete(m.id); } }
+  else if (m.t === 'leave') { const o = MP.others.get(m.id); if (o) { chatSys(`${o.name} left.`); scene.remove(o.group); if (o.crack) scene.remove(o.crack); MP.others.delete(m.id); } }
   else if (m.t === 'sw') { if (G.sw) { Object.assign(G.sw, { phase: m.phase, left: m.left, n: m.n, alive: m.alive, total: m.total }); warHud(); } }
   else if (m.t === 'swgo') swGo(m);
   else if (m.t === 'swclear') mpClear();
@@ -2217,6 +2261,7 @@ function mpTick(dt) {
   MP.others.forEach(o => {
     const before = o.group.position.clone(); o.group.position.lerp(o.target, Math.min(1, dt * 10)); o.group.rotation.y = o.yaw;
     const sp = before.distanceTo(o.group.position) / Math.max(dt, .001); o.walk += sp * dt * 2.2; animateLimbs(o.group.userData.limbs, o.walk, sp, false);
+    if (o.mine) { o.mine.t -= dt; if (o.mine.t <= 0) { o.mine = null; o.crack.visible = false; } else { const L = o.group.userData.limbs; if (L && L.armR) L.armR.rotation.x = -1.2 + Math.sin(performance.now() / 70) * .7; } }
   });
 }
 
@@ -2316,7 +2361,7 @@ function startGameNow(m, multi, cg) {
 
 /* ---------------- Loading screen (one per game mode) ---------------- */
 const LOAD_TIPS = {
-  survival: ['Craft a Furnace from 8 stone to cook raw meat.', 'Zombies come out at night — build a shelter!', 'Better pickaxes mine rarer ores.'],
+  survival: ['Feed two cows wheat (or pigs carrots) to breed a baby.', 'Craft a Furnace from 8 stone to cook raw meat.', 'Zombies come out at night — build a shelter!', 'Better pickaxes mine rarer ores.'],
   peaceful: ['No monsters here — relax and build.', 'Right-click animals… with your sword, not your hand!', 'Jungles hide lots of apples and mangoes.'],
   creative: ['Double-tap Space to fly.', 'Every block is unlimited here.', 'Build something amazing for your friends.'],
   infection: ['Keep moving — the horde never sleeps.', 'Each match picks a different map.', 'Block doorways with bricks to slow zombies.'],
@@ -2493,13 +2538,25 @@ muteLi.onclick = e => { e.stopPropagation(); save.mute = !save.mute; persist(); 
 $('#modalClose').onclick = () => hide('#modal');
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') hide('#modal'); });
 
+const skinSvg = (id, vb) => `<svg viewBox="${vb}">${fig(id, 0, 0, 1)}</svg>`;
+let lastProfSkin = null;
+function refreshProfBtn() { const sk = save.skin + '|' + (myRanks || []).join(','); if (sk === lastProfSkin) return; lastProfSkin = sk; const el = $('#profAv'); if (el) el.innerHTML = skinSvg(save.skin, '-14 -21 28 46'); }
+function buildProfile(body) {
+  const ts = MP.joinedAt || save.joined || Date.now(), d = new Date(ts).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+  body.innerHTML = `<div class="prof"><div class="prof-av">${skinSvg(save.skin, '-17 -22 34 47')}</div><div><div class="prof-name">${esc(save.name)} ${rankBadge(myRanks)}</div><small>📅 Joined ${esc(d)}</small><small>🪙 ${save.coins} BloxenCoin</small><small>${MP.joined ? '🟢 Online' : '⚪ Offline'}</small></div></div>
+    <label for="bioIn"><b>📝 Bio</b> <small>(up to 140 characters)</small></label><textarea id="bioIn" maxlength="140" placeholder="Tell other players about yourself…">${esc(save.bio || '')}</textarea>
+    <button class="prof-btn" id="bioSave">Save bio</button> <small id="bioMsg"></small>`;
+  $('#bioSave').onclick = () => { save.bio = $('#bioIn').value.replace(/[<>]/g, '').slice(0, 140); persist(); if (MP.joined) mpSend({ t: 'bio', text: save.bio }); $('#bioMsg').textContent = MP.joined ? '✅ Saved to your account' : '✅ Saved on this device (it syncs when you connect)'; };
+}
 function openModal(key) {
-  $('#modalTitle').textContent = key === 'controls' ? '⚙️ Settings & Controls' : t(key);
+  $('#modalTitle').textContent = key === 'controls' ? '⚙️ Settings & Controls' : key === 'profile' ? '👤 Your profile' : t(key);
   const body = $('#modalBody'); MP.modal = key;
   if (key === 'friends') { buildFriends(body); }
   else if (key === 'account') { buildAccount(body); }
+  else if (key === 'profile') { buildProfile(body); }
   else if (key === 'news') {
     body.innerHTML = `
+      <div class="news-item">${nart('breed')}<b>🐄 Breeding, new badges, profiles &amp; faster connecting</b><br><small>Dec 13, 2026</small><p>Mob breeding: right-click two cows or sheep with wheat (pigs: carrot, chickens: wheat) and a baby is born that grows up. You can now see other players break blocks (cracks, arm swings and break particles). New pixel-art rank badges: the Owner now wears the Developer badge and Verified has a new seal. Tap your username button to open your profile with your skin, join date and a bio. The server connection is faster: it wakes the sleeping server right away and retries every second or two.</p></div>
       <div class="news-item">${nart('skywars')}<b>🎨 New game-mode pictures &amp; update pictures</b><br><small>Dec 12, 2026</small><p>Every game mode now has a thumbnail with Bloxen characters: Cyber Ninja fights Galaxy Knight in Skywars, Pirate Captain battles Mecha Bot in Bedwars, and more. Every update in this News tab now has a picture above the text too.</p></div>
       <div class="news-item">${nart('skywars')}<b>🏝️ Real Skywars, starting area &amp; new maps</b><br><small>Dec 11, 2026</small><p>Skywars now uses real players only — the bots are gone. You wait in the new starting area, then up to 8 players spawn on their own islands and fight with swords and guns; last one standing wins. 5 Skywars maps (Classic, Frostbite, Dunes, Pillars, Jungle) and 5 Bedwars maps (Classic, Frostbite, Triple Bridges, Fortress, Dunes). Bedwars has a short starting area before each match too.</p></div>
       <div class="news-item">${nart('keys')}<b>⌨️ Keybinds, crouch, Warping Orb &amp; new icons</b><br><small>Dec 10, 2026</small><p>PC keys: Shift crouch (you won't fall off edges), double-tap W or Ctrl sprint, B or E inventory, P view, T chat, O settings (with sensitivity and FOV), R next hotbar slot, C zoom, H hide the interface, F fly, M sound. New Warping Orb: throw it and you teleport where it lands. Skywars now starts with an empty hotbar, so loot the chests. Pixel-art hearts, hunger and touch-button icons.</p></div>
@@ -2873,5 +2930,9 @@ function frame(now) {
 hand.visible = false;
 loadMenuWorld();
 applyLang(); $('#coinCount').textContent = save.coins; netNote(); netConnect();
+setInterval(() => { if (MP.ws && MP.ws.readyState === 1) MP.ws.send('{"t":"ping"}'); }, 20000);
+$('#profBtn').onclick = () => openModal('profile'); refreshProfBtn(); setInterval(refreshProfBtn, 700);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && MULTIPLAYER_URL && !MP.joined && !MP.denied) { MP.retry = 0; netConnect(); } });
+window.addEventListener('online', () => { if (MULTIPLAYER_URL && !MP.joined && !MP.denied) { MP.retry = 0; netConnect(); } });
 addEventListener('pointerdown', () => audio(), { once: true });
 requestAnimationFrame(frame);
