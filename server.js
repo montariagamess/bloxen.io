@@ -56,7 +56,7 @@ const sha = s => crypto.createHash('sha256').update(String(s)).digest('hex');
 const b64u = b => Buffer.from(b).toString('base64url');
 const hasToken = (a, t) => !!t && a.tokens.some(h => safeEq(sha(t), h));
 const issueToken = a => { const t = crypto.randomBytes(24).toString('hex'); a.tokens.push(sha(t)); if (a.tokens.length > 5) a.tokens.shift(); saveDb(); return t; };
-const newAcct = name => ({ name, tokens: [], links: {}, friends: [], reqIn: [], reqOut: [], created: Date.now() });
+const newAcct = name => ({ name, tokens: [], links: {}, friends: [], reqIn: [], reqOut: [], created: Date.now(), bio: '' });
 const dn = k => accounts[k] ? accounts[k].name : k;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const send = (c, m) => { if (c && c.ws.readyState === 1) c.ws.send(JSON.stringify(m)); };
@@ -128,7 +128,7 @@ function friendsMsg(k) {
 }
 const pushFriends = k => { const c = byName.get(k); if (c && accounts[k]) send(c, friendsMsg(k)); };
 function presence(me, online) { for (const fk of me.acct.friends) { const c = byName.get(fk); if (c) send(c, { t: 'presence', name: me.name, ranks: me.ranks, online, mode: online ? me.mode : null }); } }
-function youMsg(me, token) { return { t: 'you', name: me.name, ranks: me.ranks, token, skin: me.skin, providers: providerFlags(), links: linksView(me.acct), friends: friendsMsg(me.k), max: MAX_FRIENDS }; }
+function youMsg(me, token) { return { t: 'you', name: me.name, ranks: me.ranks, token, skin: me.skin, providers: providerFlags(), links: linksView(me.acct), friends: friendsMsg(me.k), max: MAX_FRIENDS, joined: me.acct.created || null, bio: me.acct.bio || '' }; }
 const bcastRoom = (me, m) => { if (me.room) me.room.clients.forEach(c => c !== me && c.stage === me.stage && send(c, m)); }; // stage keeps Skywars lobby / match / eliminated players apart
 function leaveRoom(me) {
   if (!me.room) return; const r = me.room; if (r.sw && me.stage === 'game') swEliminate(r, me); r.clients.delete(me.id); bcastRoom(me, { t: 'leave', id: me.id }); me.room = null;
@@ -484,10 +484,13 @@ wss.on('connection', (ws, req) => {
         room.clients.set(me.id, me); bcastRoom(me, { t: 'join', id: me.id, name: me.name, skin: skinOf(me), ranks: me.ranks, team: me.war ? me.war.team : undefined }); presence(me, true);
         if (me.war) { send(me, { t: 'war_you', team: me.war.team }); warBroadcast(room); } if (room.sw) swBroadcast(room); return;
       }
+      if (m.t === 'bio') { if (me.acct) { me.acct.bio = String(m.text || '').replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, 140); saveDb(); send(me, { t: 'bio_ok', bio: me.acct.bio }); } return; }
+      if (m.t === 'ping') return;
       if (m.t === 'menu') { leaveRoom(me); me.mode = null; presence(me, true); return; }
       if (!me.room) return;
       if (m.t === 'shoot') return me.room.sw ? swShoot(me, m) : warShoot(me, m);
       if (m.t === 'swhit') return swMelee(me, m);
+      if (m.t === 'crack') { if (m.stop) return bcastRoom(me, { t: 'crack', id: me.id, stop: 1 }); if (![m.x, m.y, m.z].every(Number.isInteger) || m.y < 0 || m.y >= 64 || !(m.p >= 0 && m.p <= 1)) return; if (me.room.sw && me.stage !== 'game') return; return bcastRoom(me, { t: 'crack', id: me.id, x: m.x, y: m.y, z: m.z, p: Math.round(m.p * 20) / 20 }); }
       if (m.t === 'swdead') { if (me.room.sw && me.stage === 'game') swEliminate(me.room, me); return; }
       if (m.t === 'p') { if (![m.x, m.y, m.z, m.yaw].every(Number.isFinite)) return; me.pos = { x: m.x, y: m.y, z: m.z }; bcastRoom(me, { t: 'p', id: me.id, x: m.x, y: m.y, z: m.z, yaw: m.yaw }); }
       else if (m.t === 'b') {
