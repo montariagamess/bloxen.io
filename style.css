@@ -308,3 +308,16 @@ table.keys td:first-child { white-space: nowrap; font-weight: bold; color: #6bff
 
 .news-img { border-radius: 8px; overflow: hidden; margin-bottom: 8px; background: #123; }
 .news-img svg { width: 100%; aspect-ratio: 16 / 7; display: block; }
+
+.profbtn { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,.12); border: 2px solid rgba(255,255,255,.28); border-radius: 10px; color: #fff; font: inherit; font-weight: 800; padding: 2px 12px 2px 6px; cursor: pointer; }
+.profbtn:hover { border-color: #6bff6b; background: rgba(255,255,255,.18); }
+.profbtn svg { width: 30px; height: 40px; display: block; }
+.bdg { vertical-align: -2px; image-rendering: pixelated; }
+.prof { display: flex; gap: 14px; align-items: center; margin-bottom: 12px; }
+.prof-av { background: linear-gradient(#7ec8ff, #b8e4ff); border-radius: 12px; padding: 6px; }
+.prof-av svg { width: 96px; height: 110px; display: block; }
+.prof-name { font-size: 22px; font-weight: 800; margin-bottom: 4px; }
+.prof small { display: block; opacity: .8; margin-top: 3px; font-size: 14px; }
+#bioIn { width: 100%; min-height: 84px; box-sizing: border-box; background: rgba(255,255,255,.1); border: 2px solid rgba(255,255,255,.25); border-radius: 8px; color: #fff; font: inherit; padding: 8px; resize: vertical; outline: none; }
+#bioIn:focus { border-color: #6bff6b; }
+.prof-btn { margin-top: 8px; background: #2fa84a; border: 0; color: #fff; font: inherit; font-weight: 800; border-radius: 8px; padding: 8px 16px; cursor: pointer; }
