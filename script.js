@@ -84,6 +84,7 @@ function applyLang() {
 
 /* ---------------- Game modes + picture icons ---------------- */
 const MODES = [
+  { id: 'stealpet', name: 'Steal a Pet', icon: '🎄', desc: 'Christmas! Buy pets, earn coins, steal from rivals.' },
   { id: 'survival', name: 'Survival', icon: '⛏️', desc: 'Explore, mine, cook, survive the night.' },
   { id: 'peaceful', name: 'Peaceful', icon: '🌼', desc: 'Build and explore, no monsters.' },
   { id: 'creative', name: 'Creative', icon: '🎨', desc: 'Unlimited blocks and flying.' },
@@ -133,12 +134,63 @@ const toRGB = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 const COL = {}, COLS = {};
 for (const k in BLOCKS) COL[k] = toRGB(BLOCKS[k]);
 COL[4] = toRGB('#a98650'); COL[28] = toRGB('#8a8a90');
+
+/* ---------------- Christmas update: 31 new blocks (ids 66-96) ---------------- */
+const NB = {
+  66: { n: 'Red Present', b: '#d6322f', p: 'present', a: '#ffd23a' }, 67: { n: 'Green Present', b: '#2f9a3a', p: 'present', a: '#ffffff' }, 68: { n: 'Blue Present', b: '#2e6bd0', p: 'present', a: '#ffd23a' },
+  69: { n: 'Candy Cane Block', b: '#ffffff', p: 'stripes', a: '#e0283a' }, 70: { n: 'Gingerbread Block', b: '#a8622a', p: 'icing', a: '#fff4e0' }, 71: { n: 'Ice Bricks', b: '#a8dcff', p: 'bricks', a: '#e8f8ff' },
+  72: { n: 'Snow Bricks', b: '#f2f6ff', p: 'bricks', a: '#c8d4e4' }, 73: { n: 'Peppermint Block', b: '#e0283a', p: 'swirl', a: '#ffffff' }, 74: { n: 'Christmas Lights', b: '#1d3a24', p: 'lights', a: '#ff4a4a', glow: 1 },
+  75: { n: 'Holly Leaves', b: '#1f6a2a', p: 'holly', a: '#e02a2a' }, 76: { n: 'Christmas Tree', b: '#1f7a38', p: 'tree', a: '#ffd23a' }, 77: { n: 'Ornament Block', b: '#d6322f', p: 'orn', a: '#ffd23a', glow: 1 },
+  78: { n: 'Star Block', b: '#ffd83a', p: 'star', a: '#fff6b0', glow: 1 }, 79: { n: 'Snowflake Wrap', b: '#3a63d6', p: 'snowflake', a: '#e8f4ff' }, 80: { n: 'Hot Chocolate', b: '#5a3220', p: 'cocoa', a: '#fff4e0' },
+  81: { n: 'Sugar Block', b: '#f4f0ea', p: 'speckle', a: '#d8d0c4' }, 82: { n: 'Pink Candy', b: '#ff8ac0', p: 'candy', a: '#ffd0e8' }, 83: { n: 'Infernite', b: '#6a1a14', p: 'rough', a: '#a83222' },
+  84: { n: 'Ember Block', b: '#ff6a1a', p: 'ember', a: '#ffd23a', glow: 1 }, 85: { n: 'Magma Bricks', b: '#3a1a16', p: 'magma', a: '#ff7a1a', glow: 1 }, 86: { n: 'Inferno Stone', b: '#1e1618', p: 'veins', a: '#ff5a14' },
+  87: { n: 'Ash Block', b: '#7a7a80', p: 'rough', a: '#a8a8ae' }, 88: { n: 'Blackstone Bricks', b: '#2a262e', p: 'bricks', a: '#46404e' }, 89: { n: 'Lava', b: '#ff6a1a', p: 'lava', a: '#ffd23a', glow: 1 },
+  90: { n: 'Blue Ice', b: '#5ab8ff', p: 'ice', a: '#d0f0ff' }, 91: { n: 'Pine Planks', b: '#8a6a3a', p: 'planks', a: '#5a4220' }, 92: { n: 'Spruce Log', b: '#4a3220', p: 'rings', a: '#8a6a3a' },
+  93: { n: 'Snow Lantern', b: '#e8f4ff', p: 'lantern', a: '#ffe27a', glow: 1 }, 94: { n: 'Chimney Bricks', b: '#6a3a30', p: 'soot', a: '#2a2220' }, 95: { n: 'Fireplace', b: '#8a3a2a', p: 'fire', a: '#ff9a2a', glow: 1 },
+  96: { n: 'Wreath Block', b: '#2a7a34', p: 'wreath', a: '#e02a2a' }
+};
+for (const k in NB) { BLOCKS[k] = NB[k].b; COL[k] = toRGB(NB[k].b); }
+const isGlowB = b => b === 12 || b === 37 || b === 36 || b === 58 || !!(NB[b] && NB[b].glow);
+function nbTexel(id, face, tu, tv) {
+  const B = NB[id], base = B.b, a = B.a, r = ihash(id, tu, tv * 3 + (face === 'top' ? 17 : 5)), top = face === 'top', edge = tu === 0 || tv === 0 || tu === 7 || tv === 7;
+  const cx = Math.abs(tu - 3.5), cy = Math.abs(tv - 3.5), d = Math.hypot(tu - 3.5, tv - 3.5), n = (f = .1) => shadeHex(base, 1 - f + r * f * 2);
+  switch (B.p) {
+    case 'present': return (tu === 3 || tu === 4 || (!top && (tv === 3 || tv === 4)) || (top && (tv === 3 || tv === 4))) ? a : (edge ? shadeHex(base, .8) : n(.05));
+    case 'stripes': return ((tu + tv) % 4 < 2) ? a : base;
+    case 'icing': return ((tu % 3 === 1 && tv % 3 === 1) || (edge && r < .5)) ? a : n(.1);
+    case 'bricks': return (tv % 2 === 1 || (tu + ((tv >> 1) % 2 ? 2 : 0)) % 4 === 3) ? a : n(.07);
+    case 'swirl': return ((tu + tv + Math.floor(d)) % 4 < 2) ? base : a;
+    case 'lights': { const L = ['#ff4a4a', '#ffd23a', '#4aa8ff', '#4aff7a']; return (tu % 3 === 1 && tv % 3 === 1) ? L[(tu + tv) % 4] : n(.08); }
+    case 'holly': return (r < .09 && !edge) ? a : r < .35 ? shadeHex(base, .75) : r > .8 ? shadeHex(base, 1.25) : n(.05);
+    case 'tree': if (top) return (cx < 1.5 && cy < 1.5) ? a : n(.08); return r < .1 ? ['#ff4a4a', '#ffd23a', '#4aa8ff'][(tu + tv) % 3] : (tv % 2 ? shadeHex(base, .8) : shadeHex(base, 1.05));
+    case 'orn': return d < 3.2 ? ((tu < 3 && tv < 3 && tu + tv < 4) ? '#ffffff' : shadeHex(base, 1.1 - d * .08)) : (tv < 1 && cx < 1.5 ? a : '#1a3a22');
+    case 'star': return (cx < 1.2 || cy < 1.2 || cx + cy < 3) ? a : base;
+    case 'snowflake': return ((tu === tv || tu + tv === 7 || tu === 3 || tu === 4 || tv === 3 || tv === 4) && !edge) ? a : n(.05);
+    case 'cocoa': return top ? ((cx < 2.5 && cy < 2.5) ? a : n(.08)) : (tv < 2 ? a : n(.08));
+    case 'speckle': return r < .2 ? a : n(.03);
+    case 'candy': return ((tu + tv) % 3 === 0) ? a : n(.05);
+    case 'rough': return r < .3 ? shadeHex(base, .8) : r > .75 ? a : n(.08);
+    case 'ember': return (r < .35 || d < 1.6) ? a : n(.1);
+    case 'magma': return (tv % 2 === 1 || (tu + ((tv >> 1) % 2 ? 2 : 0)) % 4 === 3) ? a : n(.08);
+    case 'veins': return (((tu * 3 + tv * 5) % 11) < 2 || r < .07) ? a : n(.05);
+    case 'lava': return r > .86 ? a : shadeHex(base, .85 + .3 * Math.sin(tu * 1.3 + tv * .9 + r * 2));
+    case 'ice': return ((tu + tv) % 5 === 0) ? a : n(.05);
+    case 'planks': return (tv % 4 === 3 || (tu + ((tv >> 2) % 2) * 4) % 8 === 0) ? a : n(.08);
+    case 'rings': return top ? (Math.floor(d) % 2 ? a : base) : (tu % 3 === 0 ? a : n(.08));
+    case 'lantern': return (edge || cx < 1 || cy < 1) ? '#7a6a50' : a;
+    case 'soot': return (tv % 2 === 1 || (tu + ((tv >> 1) % 2 ? 2 : 0)) % 4 === 3) ? shadeHex(base, .6) : (r < .35 ? a : n(.06));
+    case 'fire': if (!top && tu > 1 && tu < 6 && tv > 2 && tv < 7) return tv > 5 ? a : tv > 4 ? '#ffd23a' : '#14100e'; return n(.08);
+    case 'wreath': return d > 3.9 ? '#14301a' : d > 1.6 ? (r < .12 ? a : shadeHex(base, .8 + r * .4)) : (tv === 6 && cx < 1.5 ? a : '#14301a');
+  }
+  return n();
+}
+
 const SIDE = { 1: '#76603a', 17: '#bdb6aa', 23: '#6a5a34', 4: '#5a3d22', 28: '#44444a', 46: '#6b4a2b', 47: '#6b4a2b', 48: '#6b4a2b', 49: '#6e4a20', 50: '#8a9098', 51: '#b89020', 52: '#20b8b8', 53: '#7a4a22', 65: '#a82820' };
 for (const k in SIDE) COLS[k] = toRGB(SIDE[k]);
 const PL = { 30: toRGB('#e0302f'), 31: toRGB('#ffd23a'), 32: toRGB('#58b030'), 33: toRGB('#8a6a3a'), 34: toRGB('#3a7be0'), 35: toRGB('#ff7bd5') };
 const STEM = toRGB('#3f8a2a'), WCOL = toRGB('#3a78e8');
 const isPlant = b => b >= 30 && b <= 35;
-const isSolid = b => b !== 0 && b !== 14 && !(b >= 30 && b <= 35) && !(b >= 42 && b <= 45);
+const isSolid = b => b !== 0 && b !== 14 && b !== 89 && !(b >= 30 && b <= 35) && !(b >= 42 && b <= 45);
 const BNAMES = { 1: 'Grass', 2: 'Dirt', 3: 'Stone', 4: 'Log', 5: 'Leaves', 6: 'Sand', 7: 'Planks', 8: 'Bricks', 9: 'Snow', 10: 'Red Wool', 11: 'Blue Wool', 12: 'Glow Block', 15: 'Ice', 16: 'Cactus', 18: 'Sandstone', 19: 'Spruce Leaves', 22: 'Jungle Leaves', 23: 'Jungle Grass', 24: 'Coal Ore', 25: 'Iron Ore', 26: 'Gold Ore', 27: 'Diamond Ore', 28: 'Furnace', 29: 'Metal', 38: 'Purple Block', 39: 'Orange Block', 40: 'Pink Block', 41: 'Teal Block', 42: 'Red Carpet', 43: 'Blue Carpet', 44: 'Green Carpet', 45: 'White Carpet', 46: 'Red Bed', 47: 'Blue Bed', 48: 'Green Bed', 49: 'Wooden Chest', 50: 'Iron Chest', 51: 'Gold Chest', 52: 'Diamond Chest', 53: 'Bookshelf', 54: 'Gold Block', 55: 'Diamond Block', 56: 'Iron Block', 57: 'Cobblestone', 58: 'Lantern', 59: 'Obsidian', 60: 'Hay Bale', 61: 'Oak Slab', 62: 'Stone Slab', 63: 'Brick Slab', 64: 'Sandstone Slab', 65: 'Dynamite' };
 const PLACEABLE = [7, 3, 2, 1, 4, 5, 6, 18, 8, 9, 15, 10, 11, 12, 16, 28, 29, 38, 39, 40, 41, 22, 23, 24, 25, 26, 27, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65];
 const HARD = { 1: .6, 2: .5, 3: 1.6, 4: 1.2, 5: .25, 6: .5, 7: 1, 8: 2, 9: .3, 10: .5, 11: .5, 12: .6, 15: .5, 16: .4, 17: .6, 18: 1, 19: .25, 20: .3, 21: .3, 22: .25, 23: .6, 24: 2.2, 25: 3, 26: 3.4, 27: 4.2, 28: 2, 29: 2.5, 36: 1.5, 37: 2, 38: .5, 39: .5, 40: .5, 41: .5, 42: .1, 43: .1, 44: .1, 45: .1, 46: .3, 47: .3, 48: .3, 49: 1.5, 50: 2, 51: 2, 52: 2.5, 53: 1, 54: 3, 55: 4, 56: 3, 57: 1.6, 58: .4, 59: 6, 60: .4, 61: 1, 62: 1.6, 63: 2, 64: 1, 65: .1 };
@@ -146,7 +198,12 @@ const NEED = { 3: 1, 8: 1, 24: 1, 25: 2, 26: 3, 27: 3, 28: 1, 29: 1, 54: 2, 55: 
 const ORE = { 24: ['coal', 0], 25: ['rawiron', 1], 26: ['rawgold', 3], 27: ['diamond', 6] };
 
 /* ---------------- Items: food, materials, tools ---------------- */
+
+Object.assign(BNAMES, { 14: 'Water', 89: 'Lava' }); for (const k in NB) BNAMES[k] = NB[k].n;
+for (let k = 66; k <= 96; k++) { PLACEABLE.push(k); HARD[k] = k >= 83 && k <= 88 ? 2.2 : k === 89 ? 1 : .8; }
+PLACEABLE.push(14, 89); HARD[14] = HARD[89] = 1;
 const ITEMS = {
+  waterbucket: { n: 'Water Bucket', i: '🪣', bucket: 14 }, lavabucket: { n: 'Lava Bucket', i: '🪣', bucket: 89 },
   apple: { n: 'Apple', i: '🍎', f: 4 }, mango: { n: 'Mango', i: '🥭', f: 5 }, carrot: { n: 'Carrot', i: '🥕', f: 3 }, bread: { n: 'Bread', i: '🍞', f: 5 }, cake: { n: 'Cake', i: '🍰', f: 8 },
   chicken: { n: 'Cooked Chicken', i: '🍗', f: 7 }, steak: { n: 'Steak', i: '🥩', f: 9 }, pork: { n: 'Cooked Pork', i: '🥓', f: 8 }, mutton: { n: 'Cooked Mutton', i: '🍖', f: 7 }, salmon: { n: 'Cooked Salmon', i: '🍣', f: 7 }, fish: { n: 'Cooked Fish', i: '🍤', f: 5 },
   rawchicken: { n: 'Raw Chicken', i: '🐔', f: 2 }, rawbeef: { n: 'Raw Beef', i: '🥩', f: 2 }, rawpork: { n: 'Raw Pork', i: '🐖', f: 2 }, rawmutton: { n: 'Raw Mutton', i: '🐑', f: 2 }, rawsalmon: { n: 'Raw Salmon', i: '🐟', f: 2 }, rawfish: { n: 'Raw Fish', i: '🐠', f: 1 },
@@ -179,6 +236,7 @@ const RECIPES = [
   { out: 'gunpowder', n: 2, need: { coal: 1, 6: 1 } }, { out: 65, n: 1, need: { gunpowder: 4, 6: 2 } }, { out: 'lighter', n: 1, need: { ironingot: 1, coal: 1 } },
   { out: 'boat', n: 1, need: { 7: 5, stick: 2 } }, { out: 'speedboat', n: 1, need: { ironingot: 5, 7: 3, coal: 1 } },
   { out: 'energy', n: 1, need: { apple: 2, wheat: 1 } }, { out: 'compass', n: 1, need: { ironingot: 4, rawgold: 1 } }, { out: 'bandage', n: 2, need: { 45: 2 } },
+  { out: 'waterbucket', n: 1, need: { ironingot: 3, 9: 1 } }, { out: 'lavabucket', n: 1, need: { ironingot: 3, 84: 1 } },
   { out: 'warporb', n: 1, need: { diamond: 1, goldingot: 1, ironingot: 1 } }, { out: 'stick', n: 4, need: { 7: 1 } }, { out: 'feather', n: 2, need: { egg: 1 } }, { out: 'paper', n: 3, need: { wheat: 3 } }
 ];
 const COOK = [
@@ -195,6 +253,7 @@ const ihash = (a, b, c) => { let h = (a * 374761393 + b * 668265263 + c * 127412
 const ICON_CACHE = {};
 /* ----- block textures: returns a CSS colour for texel (tu,tv) in 0..7 on a 'top' or 'side' face ----- */
 function blockTexel(id, face, tu, tv) {
+  if (id >= 66 && id <= 96) return nbTexel(id, face, tu, tv);
   if (id >= 61 && id <= 64) return blockTexel([7, 3, 8, 18][id - 61], face, tu, tv);
   if (id === 65) {
     if (face === 'top') return (tu >= 3 && tu <= 4 && tv >= 3 && tv <= 4) ? '#2a2a2e' : (tu === 5 && tv === 2) ? '#ffb020' : shadeHex('#a82820', .9 + ihash(65, tu, tv) * .2);
@@ -324,6 +383,8 @@ Object.assign(SPR, {
   gunpowder: ({ P, R, E }) => { E(8, 10, 6, 3, '#3a3a42'); E(8, 8, 4, 3, '#4a4a54'); E(8, 6, 2, 2, '#5a5a66'); P(6, 8, '#8a8a96'); P(10, 9, '#8a8a96'); P(8, 5, '#9a9aa6'); P(5, 11, '#6a6a76'); },
   feather: ({ P, R, L }) => { L(3, 13, 12, 3, '#d0d6e4'); L(4, 13, 13, 3, '#f4f6fc'); L(5, 11, 9, 6, '#ffffff'); L(6, 12, 11, 7, '#e8ecf6'); L(7, 10, 11, 5, '#ffffff'); L(8, 9, 12, 4, '#e8ecf6'); L(9, 8, 12, 3, '#ffffff'); L(10, 7, 13, 3, '#d0d6e4'); },
   paper: ({ P, R }) => { R(3, 2, 10, 12, '#f4f0e0'); R(3, 2, 10, 1, '#ffffff'); R(3, 2, 1, 12, '#fffaf0'); R(12, 2, 1, 12, '#d8d2c0'); R(5, 5, 6, 1, '#b8b0a0'); R(5, 8, 6, 1, '#b8b0a0'); R(5, 11, 4, 1, '#b8b0a0'); R(10, 12, 3, 2, '#d8d2c0'); },
+  waterbucket: ({ P, R }) => { R(4, 5, 8, 9, '#9aa0a8'); R(4, 5, 8, 1, '#c8ced6'); R(5, 6, 6, 3, '#3a80e8'); R(4, 13, 8, 1, '#6a7078'); R(3, 4, 1, 3, '#6a7078'); R(12, 4, 1, 3, '#6a7078'); },
+  lavabucket: ({ P, R }) => { R(4, 5, 8, 9, '#9aa0a8'); R(4, 5, 8, 1, '#c8ced6'); R(5, 6, 6, 3, '#ff6a1a'); R(6, 6, 2, 1, '#ffd23a'); R(4, 13, 8, 1, '#6a7078'); R(3, 4, 1, 3, '#6a7078'); R(12, 4, 1, 3, '#6a7078'); },
   warporb: ({ P, R, D, E }) => { D(8, 8, 6, '#6a2ab8'); D(8, 8, 5, '#9a4ae8'); D(7, 7, 3, '#c07aff'); P(6, 5, '#f0d8ff'); P(7, 5, '#f0d8ff'); P(5, 6, '#f0d8ff'); R(5, 10, 6, 1, '#7a34c8'); P(11, 4, '#fff'); P(12, 5, '#d8b0ff'); P(3, 11, '#d8b0ff'); },
   ui_heart: heartSpr('full'), ui_heart_h: heartSpr('half'), ui_heart_0: heartSpr('empty'),
   ui_food: foodSpr('full'), ui_food_h: foodSpr('half'), ui_food_0: foodSpr('empty'),
@@ -442,6 +503,8 @@ const NEWS_ART = {
   chat: `<rect width="160" height="100" fill="#1f2a44"/>${rc(0, 82, 160, 18, '#2c3a5a')}${fig('vampire', 44, 58, 1.35, {})}${fig('frost', 116, 58, 1.35, { flip: 1 })}<rect x="66" y="12" width="52" height="22" rx="6" fill="#fff"/><polygon points="76,34 84,34 74,44" fill="#fff"/>${rc(72, 19, 36, 3, '#9ab')}${rc(72, 26, 24, 3, '#9ab')}`,
   furnace: `<rect width="160" height="100" fill="#5a5a66"/>${rc(0, 78, 160, 22, '#3a3a44')}${rc(98, 40, 40, 40, '#8a8a90')}${rc(108, 56, 20, 16, '#222')}${rc(112, 60, 12, 8, '#ff8a1a')}${rc(20, 30, 8, 8, '#3df0f0')}${rc(60, 20, 8, 8, '#ffd83a')}${rc(40, 40, 8, 8, '#d8a878')}${fig('lava', 56, 56, 1.35, { ra: -100, w: 'pick' })}`
 };
+MODE_ART.stealpet = `<rect width="160" height="100" fill="#1d2a52"/>${rc(0, 74, 160, 26, '#f4f8ff')}${rc(8, 40, 6, 36, '#3a5a2a')}${rc(2, 52, 18, 12, '#2f7d32')}${rc(4, 40, 14, 12, '#3a9a40')}${rc(8, 32, 6, 8, '#3a9a40')}<text x="7" y="32" font-size="12" fill="#ffd23a">★</text>${fig('neko', 58, 62, 1.3, {})}${fig('frost', 112, 62, 1.3, { flip: 1, ra: -120 })}${rc(78, 56, 14, 10, '#ffb0c0')}${rc(88, 52, 8, 8, '#ffb0c0')}<text x="30" y="20" font-size="9" fill="#fff">❄</text><text x="120" y="24" font-size="9" fill="#fff">❄</text><text x="84" y="14" font-size="9" fill="#fff">❄</text>`;
+NEWS_ART.xmas = `<rect width="160" height="100" fill="#14224a"/>${rc(0, 76, 160, 24, '#f4f8ff')}${rc(70, 44, 8, 34, '#6b4a2b')}${rc(54, 56, 40, 12, '#2f7d32')}${rc(58, 42, 32, 14, '#3a9a40')}${rc(64, 30, 20, 12, '#48b050')}${rc(70, 22, 8, 8, '#48b050')}<text x="69" y="24" font-size="13" fill="#ffd23a">★</text>${rc(20, 66, 14, 12, '#e0302f')}${rc(26, 66, 2, 12, '#ffd23a')}${rc(112, 62, 16, 16, '#3a7be0')}${rc(119, 62, 2, 16, '#fff')}${fig('neko', 40, 76, .9, {})}${fig('frost', 130, 76, .9, { flip: 1 })}<text x="12" y="20" font-size="10" fill="#fff">❄</text><text x="132" y="18" font-size="10" fill="#fff">❄</text><text x="100" y="30" font-size="8" fill="#fff">❄</text><text x="40" y="38" font-size="8" fill="#fff">❄</text><rect x="0" y="94" width="160" height="6" fill="#ff6a1a" opacity=".55"/>`;
 const nart = k => `<div class="news-img"><svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice">${NEWS_ART[k] || MODE_ART[k] || MODE_ART.lobby}</svg></div>`;
 const getSkin = id => SKINS.find(s => s.id === id) || SKINS[0];
 const SHOP_SKINS = SKINS.filter(s => !s.hidden).sort((a, b) => a.price - b.price);
@@ -528,23 +591,23 @@ scene.add(camera);
 const ambient = new THREE.AmbientLight(0xffffff, 1); scene.add(ambient);
 const sunLight = new THREE.DirectionalLight(0xffffff, 0.7); sunLight.position.set(0.5, 1, 0.3); scene.add(sunLight);
 /* ---- block texture atlas: every placed block uses the same pixel art as its inventory icon ---- */
-const ATL = 128, TILE_WHITE = 66 * 3;
+const ATL = 256, TILE_WHITE = 1000;
 const atlasCanvas = document.createElement('canvas'); atlasCanvas.width = atlasCanvas.height = ATL;
 (function () {
   const x = atlasCanvas.getContext('2d');
-  for (let id = 1; id <= 65; id++) for (let f = 0; f < 3; f++) {
-    const slot = id * 3 + f, ox = (slot % 16) * 8, oy = Math.floor(slot / 16) * 8;
+  for (let id = 1; id <= 96; id++) for (let f = 0; f < 3; f++) {
+    const slot = id * 3 + f, ox = (slot % 32) * 8, oy = Math.floor(slot / 32) * 8;
     const tid = f === 2 && (id === 1 || id === 17 || id === 23) ? 2 : id, tface = f === 1 ? 'side' : 'top';
     for (let tv = 0; tv < 8; tv++) for (let tu = 0; tu < 8; tu++) { let c = '#ff00ff'; try { c = blockTexel(tid, tface, tu, tv); } catch (e) {} x.fillStyle = c; x.fillRect(ox + tu, oy + tv, 1, 1); }
   }
-  x.fillStyle = '#ffffff'; x.fillRect((TILE_WHITE % 16) * 8, Math.floor(TILE_WHITE / 16) * 8, 8, 8);
+  x.fillStyle = '#ffffff'; x.fillRect((TILE_WHITE % 32) * 8, Math.floor(TILE_WHITE / 32) * 8, 8, 8);
 })();
 const atlasTex = new THREE.CanvasTexture(atlasCanvas); atlasTex.magFilter = atlasTex.minFilter = THREE.NearestFilter; atlasTex.generateMipmaps = false;
-const WHITE_UV = [((TILE_WHITE % 16) * 8 + 4) / ATL, 1 - (Math.floor(TILE_WHITE / 16) * 8 + 4) / ATL];
+const WHITE_UV = [((TILE_WHITE % 32) * 8 + 4) / ATL, 1 - (Math.floor(TILE_WHITE / 32) * 8 + 4) / ATL];
 function faceUV(d, q, hh, slot) {
   let uu, t;
   if (d[1] !== 0) { uu = q[0]; t = q[2]; } else { uu = d[0] === 1 ? 1 - q[2] : d[0] === -1 ? q[2] : d[2] === 1 ? q[0] : 1 - q[0]; t = (1 - q[1]) * hh; }
-  return [((slot % 16) * 8 + .04 + uu * 7.92) / ATL, 1 - (Math.floor(slot / 16) * 8 + .04 + t * 7.92) / ATL];
+  return [((slot % 32) * 8 + .04 + uu * 7.92) / ATL, 1 - (Math.floor(slot / 32) * 8 + .04 + t * 7.92) / ATL];
 }
 const worldMat = new THREE.MeshBasicMaterial({ vertexColors: true, map: atlasTex });
 const waterMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.62, depthWrite: false });
@@ -561,11 +624,13 @@ function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.asp
 addEventListener('resize', resize); resize();
 
 const SKY_DAY = new THREE.Color(0x87ceeb), SKY_NIGHT = new THREE.Color(0x070b1f);
+let WXDIM = 1;
 function setDaylight(b) {
+  G.dayB = b; const bb = b * WXDIM;
   const c = SKY_NIGHT.clone().lerp(SKY_DAY, (b - 0.25) / 0.75);
   scene.background = c; if (!G.under) scene.fog.color.copy(c);
-  worldMat.color.setScalar(b); waterMat.color.setScalar(b); cloudMat.color.setScalar(0.35 + 0.65 * b);
-  sunLight.intensity = 0.7 * b; ambient.intensity = 0.3 + 0.7 * b;
+  worldMat.color.setScalar(bb); waterMat.color.setScalar(bb); cloudMat.color.setScalar(0.35 + 0.65 * b);
+  sunLight.intensity = 0.7 * bb; ambient.intensity = 0.3 + 0.7 * bb;
 }
 function applyFog() {
   if (G.under) { scene.fog.color.set(0x1d4f9a); scene.fog.near = 0.4; scene.fog.far = 24; }
@@ -647,6 +712,7 @@ function genChunk(cx, cz) {
       }
       d[cidx(lx, y, lz)] = b;
     }
+    if (h >= 13) infernoColumn(d, lx, lz, wx, wz);
     if (h > ch.maxY) ch.maxY = h;
     if (h < SEA) {
       for (let y = h + 1; y <= SEA; y++) d[cidx(lx, y, lz)] = (y === SEA && Tn.biome === 'snow') ? 15 : 14;
@@ -760,7 +826,7 @@ function buildChunk(ch) {
     for (const f of FACES) {
       const n2 = nb(lx + f.d[0], y + f.d[1], lz + f.d[2]);
       if (n2 !== 0 && n2 !== 14 && !isPlant(n2) && !HGT[n2]) continue;
-      const s = (b === 12 || b === 37 || b === 36 || b === 58) ? 1 : f.s * v, hh = HGT[b] || 1;
+      const s = isGlowB(b) ? 1 : f.s * v, hh = HGT[b] || 1;
       const slot = b * 3 + (f.d[1] === 1 ? 0 : f.d[1] === -1 ? 2 : 1);
       for (const q of f.c) { o.p.push(x + q[0], y + q[1] * hh, z + q[2]); o.c.push(s, s, s); const uv = faceUV(f.d, q, hh, slot); o.u.push(uv[0], uv[1]); }
       o.i.push(o.n, o.n + 1, o.n + 2, o.n, o.n + 2, o.n + 3); o.n += 4;
@@ -824,6 +890,7 @@ function setBlock(x, y, z, b, remote) {
   if (lx === 0) add(ch.cx - 1, ch.cz); if (lx === 15) add(ch.cx + 1, ch.cz);
   if (lz === 0) add(ch.cx, ch.cz - 1); if (lz === 15) add(ch.cx, ch.cz + 1);
   if (!remote && mpIn()) MP.ws.send(JSON.stringify({ t: 'b', x, y, z, id: b }));
+  fluidNote(x, y, z);
 }
 function findSpawn() {
   let best = null;
@@ -918,6 +985,14 @@ function generateFixed(name, opt) {
     const M = swGen(opt | 0); D.sw = M; D.spawn = M.slots[0].slice(); D.day = M.day; D.mapName = M.name;
   } else if (name === 'bedwars') {
     bwGen(opt | 0, D);
+  } else if (name === 'stealpet') {
+    makeFixed(4, 4); D.day = .65; D.mapName = 'Christmas Village'; D.spawn = [32.5, 11.01, 54.5];
+    fill(0, 9, 0, 63, 9, 63, 3); fill(0, 10, 0, 63, 10, 63, 9);
+    fill(30, 10, 14, 34, 10, 50, 29); fill(30, 10, 14, 30, 10, 50, 12); fill(34, 10, 14, 34, 10, 50, 12);
+    SP_BASES.forEach(b => b.slots.forEach(s => { fill(s[0] - 1, 10, s[1] - 1, s[0] + 1, 10, s[1] + 1, 72); rawSet(s[0], 10, s[1], 54); }));
+    for (const [x, z] of [[6, 6], [58, 6], [6, 58], [58, 58], [14, 34], [50, 34], [20, 14], [44, 14], [20, 50], [44, 50]]) { fill(x, 11, z, x, 14, z, 92); fill(x - 1, 13, z - 1, x + 1, 14, z + 1, 19); fill(x, 15, z, x, 15, z, 19); rawSet(x, 16, z, 78); }
+    for (const [x, z, p] of [[22, 52, 66], [42, 52, 67], [14, 56, 68], [50, 56, 66], [24, 30, 68], [40, 30, 66]]) rawSet(x, 11, z, p);
+    for (const [x, z] of [[28, 20], [36, 20], [28, 44], [36, 44], [27, 56], [37, 56]]) { rawSet(x, 11, z, 92); rawSet(x, 12, z, 93); }
   } else if (name === 'lobby') {
     makeFixed(4, 4);
     for (let x = -26; x <= 26; x++) for (let z = -26; z <= 26; z++) {
@@ -1058,7 +1133,7 @@ function raycast(o, d, max) {
   let tz = d.z ? (d.z > 0 ? (z + 1 - o.z) : (o.z - z)) * dz : Infinity;
   let t = 0, f = [0, 0, 0];
   while (t <= max) {
-    const b = getB(x, y, z); if (b && b !== 14) return { x, y, z, nx: f[0], ny: f[1], nz: f[2], t };
+    const b = getB(x, y, z); if (b && b !== 14 && b !== 89) return { x, y, z, nx: f[0], ny: f[1], nz: f[2], t };
     if (tx < ty && tx < tz) { x += sx; t = tx; tx += dx; f = [-sx, 0, 0]; }
     else if (ty < tz) { y += sy; t = ty; ty += dy; f = [0, -sy, 0]; }
     else { z += sz; t = tz; tz += dz; f = [0, 0, -sz]; }
@@ -1493,7 +1568,7 @@ let G_chestAll = false;
 function openChest(h) {
   if (G.state !== 'playing' || G.chestOpen) return;
   if (!G.finite) { toast('📦 Chests store items in Survival, Peaceful and One Block (Creative already has everything).', 2800); return; }
-  G.chestOpen = true; G.chestKey = h.x + ',' + h.y + ',' + h.z; G.chestB = getB(h.x, h.y, h.z); G.chests[G.chestKey] ||= {};
+  G.chestOpen = true; G.chestKey = h.x + ',' + h.y + ',' + h.z; G.chestB = getB(h.x, h.y, h.z); G.chests[G.chestKey] ||= (h.y < 12 && !G.fixed ? rollLoot(Math.random, [0, .3, .7]) : {});
   G.paused = true; mouse.left = mouse.right = false; if (!IS_TOUCH) document.exitPointerLock(); renderChest(); show('#chest'); sfx('place');
 }
 function closeChest() { if (!G.chestOpen) return; G.chestOpen = false; hide('#chest'); G.paused = false; if (!IS_TOUCH) canvas.requestPointerLock(); }
@@ -1563,6 +1638,7 @@ function fireGun(k, gun, eye, dir) {
 }
 function warHud() {
   const el = $('#warhud');
+  if (G.mode === 'stealpet' && G.state === 'playing' && SP.on) { el.classList.remove('hidden'); el.innerHTML = spHud(); return; }
   if (G.mode === 'skywars' && G.state === 'playing') {
     el.classList.remove('hidden'); const S = G.sw; let t;
     if (!S) t = '🏝️ Practice island — real-player matches need the online server';
@@ -1888,6 +1964,7 @@ function interact(dt) {
     if (!mouse.left) G.trig = false;
     else if (G.gunCd <= 0 && (gun.auto || !G.trig)) { G.trig = true; fireGun(kk, gun, eye, dir); }
   } else if (mouse.left) {
+    if (SP.on && G.atkCd <= 0 && spHit(eye, dir)) { G.atkCd = .5; P.swing = 1; sfx('hit'); }
     const e = entInCrosshair(eye, dir, 3.6), sp = G.sw && G.sw.stage === 'game' && !P.dead ? swCrosshair(eye, dir, 3.6, hit) : null;
     if (sp !== null) { if (G.atkCd <= 0) { mpSend({ t: 'swhit', target: sp, dmg: Math.max(2, Math.round(((held && held.sword) || 2) / 2)) }); hitMarker(false); sfx('hit'); P.swing = 1; G.atkCd = .4; } }
     else if (e) { if (G.atkCd <= 0) { hurtEnt(e, G.mode === 'creative' ? 20 : (held && held.sword) || 4); G.atkCd = .4; P.swing = 1; sfx('hit'); } }
@@ -1902,7 +1979,7 @@ function interact(dt) {
     if (hit && isChest(getB(hit.x, hit.y, hit.z)) && !(keys.ShiftLeft || keys.ShiftRight)) { mouse.right = false; openChest(hit); return; }
     if (G.boat && held && held.boat) { toggleBoat(k); mouse.right = false; return; }
     if (held && held.lighter) { if (hit && getB(hit.x, hit.y, hit.z) === 65 && G.build) { igniteDynamite(hit.x, hit.y, hit.z, 3); G.placeCd = .5; } else { G.placeCd = .4; sfx('swing'); } }
-    else if (held && held.boat) toggleBoat(k); else if (held && held.energy) drinkEnergy(k); else if (held && held.compass) useCompass(); else if (held && held.orb) throwOrb(k);
+    else if (held && held.boat) toggleBoat(k); else if (held && held.energy) drinkEnergy(k); else if (held && held.compass) useCompass(); else if (held && held.orb) throwOrb(k); else if (held && held.bucket) useBucket(k, hit);
     else if (held && held.heal) useMedkit(k); else if (isFood(k)) eat(k); else if (typeof k === 'number' && hit && G.build) placeBlock(hit, k);
   }
 }
@@ -1966,6 +2043,11 @@ function explode(x, y, z) {
   const dp = Math.hypot(P.pos.x - cx, P.pos.y + .9 - cy, P.pos.z - cz), reach = R + 3;
   if (dp < reach && !P.dead) { P.hurtCd = 0; hurtPlayer(Math.max(1, Math.round(16 * (1 - dp / reach))), { x: cx, z: cz }); }
   ents.forEach(e => { if (e.dead) return; const d = Math.hypot(e.pos.x - cx, e.pos.y - cy, e.pos.z - cz); if (d < reach) hurtEnt(e, Math.max(2, Math.round(20 * (1 - d / reach)))); });
+}
+function useBucket(k, hit) {
+  G.placeCd = .4; if (!hit) return; const fl = ITEMS[k].bucket, x = hit.x + hit.nx, y = hit.y + hit.ny, z = hit.z + hit.nz, c = getB(x, y, z);
+  if (c !== 0 && !isPlant(c) && !isFluid(c)) return; if (!getChunk(x >> 4, z >> 4)) return;
+  setBlock(x, y, z, fl); sfx('place'); P.swing = .6; if (G.finite) takeItem(k);
 }
 function throwOrb(k) {
   G.placeCd = .6; if (G.orbCd > 0) return; const d = lookDir(), px = P.pos.x + d.x * .6, py = P.pos.y + 1.5 + d.y * .6, pz = P.pos.z + d.z * .6;
@@ -2056,7 +2138,7 @@ function placeBlock(h, sel) {
   let x = h.x + h.nx, y = h.y + h.ny, z = h.z + h.nz;
   if (isPlant(getB(h.x, h.y, h.z))) { x = h.x; y = h.y; z = h.z; }
   if (y < 0 || y >= H || !getChunk(x >> 4, z >> 4)) return;
-  const cur = getB(x, y, z); if (cur !== 0 && cur !== 14 && !isPlant(cur)) return;
+  const cur = getB(x, y, z); if (cur !== 0 && cur !== 14 && cur !== 89 && !isPlant(cur)) return;
   if (P.pos.x - .3 < x + 1 && P.pos.x + .3 > x && P.pos.y < y + 1 && P.pos.y + 1.8 > y && P.pos.z - .3 < z + 1 && P.pos.z + .3 > z) return;
   setBlock(x, y, z, sel); sfx('place'); if (G.finite) takeItem(sel);
   G.placeCd = .2; P.swing = .6;
@@ -2306,7 +2388,7 @@ function startGameNow(m, multi, cg) {
   clearEnts(); resetWorld(); closeAllPanels(); $('#chatlog').innerHTML = '';
   if (G.fuses) G.fuses.forEach(f => scene.remove(f.m)); if (G.orbs) G.orbs.forEach(o => scene.remove(o.m)); $('#hud').classList.remove('nohud'); if (G.boatM) G.boatM.visible = false;
   G.mode = m; G.multi = !!multi; G.fixed = !['survival', 'peaceful', 'creative'].includes(m);
-  G.build = !['parkour', 'lobby', 'hideseek', 'war'].includes(m); G.tools = ['survival', 'peaceful', 'oneblock'].includes(m);
+  G.build = !['parkour', 'lobby', 'hideseek', 'war', 'stealpet'].includes(m); G.tools = ['survival', 'peaceful', 'oneblock'].includes(m);
   Object.assign(G, { state: 'playing', paused: false, invOpen: false, furnOpen: false, chestOpen: false, practice: false, kills: 0, chests: {}, fuses: [], orbs: [], orbCd: 0, hideUI: false, wSprint: false, boat: null, boatOut: 0, boost: 0, cg: null, cgT: 0, cgDone: false, spMul: 1, lockA: null, gunCd: 0, trig: false, zoom: false, time: 0, slot: 0, third: false, earned: 0, kills: 0, blueBed: true, redBed: true, respawn: [], spawnCd: 0, spawnT: 0, timer: 120, infTick: 6, won: false, label: '', under: false, unT: 2, skyA: 1.2, mine: null, fuel: 0, freeze: false, dayFixed: 1, hs: null, ob: null, pk: null, lobby: null, D: null, mapName: '', amb: 3 });
   $('#underwater').classList.remove('on'); $('#blind').classList.remove('on'); setBig('');
   P.vel.set(0, 0, 0); P.gmul = 1; P.crouch = false; P.crouchT = 0; P.sprint = false; P.yaw = 0; P.pitch = 0; P.hp = 20; P.food = 20; P.dead = false; P.flying = false; P.hurtCd = 0; P.roll = 0; P.swing = 0; $('#hurt').classList.remove('on');
@@ -2340,6 +2422,7 @@ function startGameNow(m, multi, cg) {
       if (role === 'seeker') { G.freeze = true; $('#blind').classList.add('on'); for (let i = 0; i < 4; i++) { const s = spots[i]; spawnEnt('hider', s[0], 11.05, s[1], pool[Math.floor(Math.random() * pool.length)], { hp: 1 }); } }
       else for (let i = 0; i < 2; i++) spawnEnt('seeker', 30 + i * 4 + .5, 11.05, 28.5, getSkin('seeker'), { speed: 3.3, hp: 20 });
     }
+    if (m === 'stealpet') spStart();
     if (m === 'infection') for (let i = 0; i < 3; i++) spawnZombieFixed(10);
   } else {
     SEED = multi ? 20261201 : Math.floor(Math.random() * 1e6);
@@ -2361,6 +2444,7 @@ function startGameNow(m, multi, cg) {
 
 /* ---------------- Loading screen (one per game mode) ---------------- */
 const LOAD_TIPS = {
+  stealpet: ['Right-click a pet on the belt to buy it.', 'Hold right-click on a rival\'s pet for 2.5s to steal it.', 'Run to your base (south) with the stolen pet!', 'Left-click a thief to make them drop the pet.'],
   survival: ['Feed two cows wheat (or pigs carrots) to breed a baby.', 'Craft a Furnace from 8 stone to cook raw meat.', 'Zombies come out at night — build a shelter!', 'Better pickaxes mine rarer ores.'],
   peaceful: ['No monsters here — relax and build.', 'Right-click animals… with your sword, not your hand!', 'Jungles hide lots of apples and mangoes.'],
   creative: ['Double-tap Space to fly.', 'Every block is unlimited here.', 'Build something amazing for your friends.'],
@@ -2393,6 +2477,7 @@ function startGame(m, multi, cg) {
   }, 90);
 }
 function clearEnts() {
+  spCleanup();
   ents.forEach(e => scene.remove(e.group)); ents.length = 0;
   corpses.forEach(c => scene.remove(c.g)); corpses.length = 0; parts.forEach(p => scene.remove(p.m)); parts.length = 0;
   mpLeave();
@@ -2516,6 +2601,7 @@ function playMode(mode) {
   if (mode === 'war') {
     show('#teams'); refreshStatusUi(); if (MULTIPLAYER_URL && !MP.joined && !MP.denied) netConnect(); return true;
   }
+  if (mode === 'stealpet') { if (!IS_TOUCH) canvas.requestPointerLock(); startGame('stealpet', false); return true; }
   if (mode === 'skywars' && MULTIPLAYER_URL && !MP.joined && !MP.denied) netConnect();
   if (!IS_TOUCH) canvas.requestPointerLock();
   if (mode === 'bedwars') { enterLobby('bedwars', 10); return true; }
@@ -2528,6 +2614,8 @@ function startWar(team) { if (!MP.joined) { refreshStatusUi(); return; } hide('#
 $('#teamRed').onclick = () => startWar('red'); $('#teamBlue').onclick = () => startWar('blue'); $('#teamClose').onclick = () => hide('#teams');
 $('#playBtn').onclick = () => playMode(G.selMode);
 $('#friendsBtn').onclick = () => openModal('friends');
+$('#petsBtn').onclick = () => openModal('pets');
+$('#wheelBtn2').onclick = () => openModal('wheel');
 $('#pFriends').onclick = () => openModal('friends');
 
 $('#settingsBtn').onclick = e => { e.stopPropagation(); $('#settingsMenu').classList.toggle('hidden'); };
@@ -2549,13 +2637,16 @@ function buildProfile(body) {
   $('#bioSave').onclick = () => { save.bio = $('#bioIn').value.replace(/[<>]/g, '').slice(0, 140); persist(); if (MP.joined) mpSend({ t: 'bio', text: save.bio }); $('#bioMsg').textContent = MP.joined ? '✅ Saved to your account' : '✅ Saved on this device (it syncs when you connect)'; };
 }
 function openModal(key) {
-  $('#modalTitle').textContent = key === 'controls' ? '⚙️ Settings & Controls' : key === 'profile' ? '👤 Your profile' : t(key);
+  $('#modalTitle').textContent = key === 'controls' ? '⚙️ Settings & Controls' : key === 'profile' ? '👤 Your profile' : key === 'pets' ? '🐾 Your pets' : key === 'wheel' ? '🎡 Spin the Wheel' : t(key);
   const body = $('#modalBody'); MP.modal = key;
   if (key === 'friends') { buildFriends(body); }
   else if (key === 'account') { buildAccount(body); }
   else if (key === 'profile') { buildProfile(body); }
+  else if (key === 'pets') { buildPets(body); }
+  else if (key === 'wheel') { buildWheel(body); }
   else if (key === 'news') {
     body.innerHTML = `
+      <div class="news-item">${nart('xmas')}<b>🎄 THE CHRISTMAS UPDATE — our biggest ever!</b><br><small>Dec 16, 2026</small><p><b>Steal a Pet</b> (new mode): buy pets from the belt, earn coins every second, and steal pets from the rival bases — but they will steal yours too! <b>Pets:</b> 23 collectable pets in 6 rarities (Kitty to Inferno Hound); equip one to follow you. <b>Spin the Wheel:</b> watch 2 ads for a spin — BloxenCoins and rare pets. <b>Snow &amp; rain</b> in Survival, Creative and Peaceful. <b>31 new blocks</b> (presents, candy canes, ice bricks, Christmas trees and more). <b>Flowing water &amp; lava</b>, water and lava buckets, and <b>THE INFERNO</b> — dig straight down to find a huge lava cavern full of treasure!</p></div>
       <div class="news-item">${nart('breed')}<b>🐄 Breeding, new badges, profiles &amp; faster connecting</b><br><small>Dec 13, 2026</small><p>Mob breeding: right-click two cows or sheep with wheat (pigs: carrot, chickens: wheat) and a baby is born that grows up. You can now see other players break blocks (cracks, arm swings and break particles). New pixel-art rank badges: the Owner now wears the Developer badge and Verified has a new seal. Tap your username button to open your profile with your skin, join date and a bio. The server connection is faster: it wakes the sleeping server right away and retries every second or two.</p></div>
       <div class="news-item">${nart('skywars')}<b>🎨 New game-mode pictures &amp; update pictures</b><br><small>Dec 12, 2026</small><p>Every game mode now has a thumbnail with Bloxen characters: Cyber Ninja fights Galaxy Knight in Skywars, Pirate Captain battles Mecha Bot in Bedwars, and more. Every update in this News tab now has a picture above the text too.</p></div>
       <div class="news-item">${nart('skywars')}<b>🏝️ Real Skywars, starting area &amp; new maps</b><br><small>Dec 11, 2026</small><p>Skywars now uses real players only — the bots are gone. You wait in the new starting area, then up to 8 players spawn on their own islands and fight with swords and guns; last one standing wins. 5 Skywars maps (Classic, Frostbite, Dunes, Pillars, Jungle) and 5 Bedwars maps (Classic, Frostbite, Triple Bridges, Fortress, Dunes). Bedwars has a short starting area before each match too.</p></div>
@@ -2898,6 +2989,346 @@ $('#shopClose').onclick = () => hide('#shop');
 
 /* ---------------- Main loop ---------------- */
 let last = performance.now();
+/* ============ CHRISTMAS UPDATE ============ */
+
+/* ---------------- Flowing water & lava ---------------- */
+const FLQ = new Set(), FL = new Map(), D4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+const isFluid = b => b === 14 || b === 89, lavaAt = (x, y, z) => getB(Math.floor(x), Math.floor(y), Math.floor(z)) === 89;
+const fk = (x, y, z) => x + ',' + y + ',' + z;
+function fluidNote(x, y, z) {
+  if (G.fixed || G.state !== 'playing') return;
+  for (const [dx, dy, dz] of [[0, 0, 0], [1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) { if (isFluid(getB(x + dx, y + dy, z + dz))) FLQ.add(fk(x + dx, y + dy, z + dz)); }
+}
+function fluidPut(x, y, z, b, l) {
+  const t = getB(x, y, z); if (t !== 0 && !isPlant(t)) return; if (!getChunk(x >> 4, z >> 4)) return;
+  const other = b === 14 ? 89 : 14;
+  for (const [dx, dy, dz] of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) {
+    if (getB(x + dx, y + dy, z + dz) === other) {
+      if (b === 14) { const lv = FL.get(fk(x + dx, y + dy, z + dz)) || 0; setBlock(x + dx, y + dy, z + dz, lv === 0 ? 59 : 57, true); FL.delete(fk(x + dx, y + dy, z + dz)); sfx('splash'); }
+      else { setBlock(x, y, z, l === 0 ? 59 : 57, true); sfx('splash'); return; }
+    }
+  }
+  if (l > 0) FL.set(fk(x, y, z), l); else FL.delete(fk(x, y, z));
+  setBlock(x, y, z, b, true); FLQ.add(fk(x, y, z));
+}
+function fluidStep(x, y, z) {
+  const b = getB(x, y, z); if (!isFluid(b)) return; const key = fk(x, y, z), lvl = FL.get(key) || 0, max = b === 14 ? 7 : 3;
+  if (b === 14) for (const [dx, dy, dz] of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) if (getB(x + dx, y + dy, z + dz) === 89) { const k2 = fk(x + dx, y + dy, z + dz), l2 = FL.get(k2) || 0; setBlock(x + dx, y + dy, z + dz, l2 === 0 ? 59 : 57, true); FL.delete(k2); sfx('splash'); }
+  if (lvl > 0) {
+    let fed = getB(x, y + 1, z) === b;
+    if (!fed) for (const [dx, dz] of D4) if (getB(x + dx, y, z + dz) === b && (FL.get(fk(x + dx, y, z + dz)) || 0) < lvl) { fed = true; break; }
+    if (!fed) { setBlock(x, y, z, 0, true); FL.delete(key); return; }
+  }
+  const dn = getB(x, y - 1, z);
+  if (dn === 0 || isPlant(dn)) { fluidPut(x, y - 1, z, b, 1); return; }
+  if (dn === b || lvl >= max) return;
+  for (const [dx, dz] of D4) fluidPut(x + dx, y, z + dz, b, lvl + 1);
+}
+function fluidTick(dt) {
+  if (!FLQ.size) return; if ((G.flT = (G.flT || 0) - dt) > 0) return; G.flT = .2; G.flN = (G.flN || 0) + 1;
+  const list = [...FLQ].slice(0, 48);
+  for (const k of list) { FLQ.delete(k); const [x, y, z] = k.split(',').map(Number); if (getB(x, y, z) === 89 && G.flN % 4) { FLQ.add(k); continue; } fluidStep(x, y, z); }
+}
+function lavaTick(dt) {
+  if (P.dead || G.mode === 'creative' && P.flying) return;
+  const inL = lavaAt(P.pos.x, P.pos.y + .1, P.pos.z) || lavaAt(P.pos.x, P.pos.y + 1.1, P.pos.z);
+  P.inLava = inL; if (!inL) return;
+  P.vel.x *= .9; P.vel.z *= .9; if (P.vel.y < -1.6) P.vel.y = -1.6; if (keys.Space) P.vel.y = Math.max(P.vel.y, 3.2);
+  if ((G.lavaT = (G.lavaT || 0) - dt) <= 0) { G.lavaT = .45; hurtPlayer(G.mode === 'creative' ? 0 : 4); toast('🔥 You are burning in lava!', 900); }
+}
+
+
+/* ---------------- The Inferno: a lava cavern under the whole world ---------------- */
+function infernoColumn(d, lx, lz, wx, wz) {
+  const n = fbm(wx * .05, wz * .05, SEED + 901, 3), m = fbm(wx * .11 + 40, wz * .11, SEED + 933, 2), r = hash2(wx, wz, SEED + 977);
+  const fh = Math.round(clamp((n - .3) * 16, 0, 7));
+  for (let y = 1; y <= 9; y++) {
+    let b = 0;
+    if (y <= fh) b = r < .05 ? 84 : r < .1 ? 86 : 83;
+    else if (y <= 3) b = 89;
+    else if (m > .74) b = y === 9 ? 85 : (r < .06 ? 84 : 83);
+    else if (y === 9 && r < .012) b = 84;
+    d[cidx(lx, y, lz)] = b;
+  }
+  d[cidx(lx, 10, lz)] = r < .04 ? 85 : 83;
+  if (fh >= 4 && m <= .74 && r > .9985) d[cidx(lx, fh + 1, lz)] = r > .9993 ? 52 : 51; // treasure chests on the islands
+}
+/* ---------------- Weather: snow & rain (survival, creative, peaceful) ---------------- */
+const WX = { kind: 'clear', t: 40, amt: 0, n: 650, cover: false, cT: 0, pts: null, lines: null, p: null };
+function wxInit() {
+  if (WX.pts) return;
+  const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(WX.n * 3), 3));
+  WX.pts = new THREE.Points(pg, new THREE.PointsMaterial({ color: 0xffffff, size: .17, transparent: true, opacity: .92, depthWrite: false })); WX.pts.frustumCulled = false; WX.pts.visible = false; scene.add(WX.pts);
+  const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(WX.n * 6), 3));
+  WX.lines = new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0x9ec6ff, transparent: true, opacity: .6 })); WX.lines.frustumCulled = false; WX.lines.visible = false; scene.add(WX.lines);
+  WX.p = Array.from({ length: WX.n }, () => ({ x: Math.random() * 28 - 14, y: Math.random() * 18 - 4, z: Math.random() * 28 - 14, s: .7 + Math.random() * .6 }));
+}
+const WX_MODES = ['survival', 'creative', 'peaceful'];
+function setWeather(k, quiet) {
+  if (WX.kind === k) return; WX.kind = k; WX.t = k === 'clear' ? 90 + Math.random() * 120 : 60 + Math.random() * 90;
+  if (!quiet) toast(k === 'snow' ? '❄️ It started snowing' : k === 'rain' ? '🌧️ It started raining' : '☀️ The weather cleared', 2200);
+}
+function weatherTick(dt) {
+  const on = WX_MODES.includes(G.mode) && !G.fixed && G.state === 'playing';
+  if (!on) { if (WX.pts) { WX.pts.visible = WX.lines.visible = false; } WX.kind = 'clear'; WX.amt = 0; if (WXDIM !== 1) { WXDIM = 1; setDaylight(G.dayB != null ? G.dayB : 1); } return; }
+  wxInit();
+  if ((WX.t -= dt) <= 0) {
+    if (WX.kind !== 'clear') setWeather('clear');
+    else { const bm = terrain(P.pos.x, P.pos.z).biome; setWeather(bm === 'snow' ? 'snow' : bm === 'desert' ? 'clear' : (Math.random() < .5 ? 'snow' : 'rain')); }
+  }
+  if ((WX.cT -= dt) <= 0) { WX.cT = .35; let c = false; const x = Math.floor(camera.position.x), z = Math.floor(camera.position.z); for (let y = Math.floor(camera.position.y) + 1; y < H; y++) if (solid(x, y, z)) { c = true; break; } WX.cover = c; }
+  const target = WX.kind === 'clear' ? 0 : WX.cover ? .12 : 1; WX.amt += (target - WX.amt) * Math.min(1, dt * 1.2);
+  const dim = 1 - (WX.kind === 'rain' ? .3 : WX.kind === 'snow' ? .12 : 0) * WX.amt; if (Math.abs(dim - WXDIM) > .004) { WXDIM = dim; setDaylight(G.dayB != null ? G.dayB : 1); }
+  if (WX.kind !== 'clear') WX.last = WX.kind;
+  const show = WX.amt > .02, isSnow = WX.last === 'snow'; WX.pts.visible = show && isSnow; WX.lines.visible = show && !isSnow;
+  if (!show) return;
+  const cnt = Math.floor(WX.n * WX.amt), cp = camera.position, fall = isSnow ? 2.4 : 17, A = (isSnow ? WX.pts : WX.lines).geometry.attributes.position.array, time = G.time;
+  for (let i = 0; i < WX.n; i++) {
+    const q = WX.p[i]; q.y -= fall * q.s * dt; if (isSnow) { q.x += Math.sin(time * 1.3 + i) * .35 * dt; q.z += Math.cos(time * 1.1 + i * 1.7) * .3 * dt; }
+    if (q.y < -6) { q.y = 11 + Math.random() * 3; q.x = Math.random() * 28 - 14; q.z = Math.random() * 28 - 14; }
+    if (isSnow) { A[i * 3] = cp.x + q.x; A[i * 3 + 1] = cp.y + q.y; A[i * 3 + 2] = cp.z + q.z; }
+    else { const o = i * 6; A[o] = cp.x + q.x; A[o + 1] = cp.y + q.y; A[o + 2] = cp.z + q.z; A[o + 3] = cp.x + q.x - .05; A[o + 4] = cp.y + q.y + .7; A[o + 5] = cp.z + q.z; }
+  }
+  const g = (isSnow ? WX.pts : WX.lines).geometry; g.attributes.position.needsUpdate = true; if (g.setDrawRange) g.setDrawRange(0, isSnow ? cnt : cnt * 2);
+}
+const infFx = document.createElement('div'); infFx.id = 'infernoTint'; document.body.appendChild(infFx);
+function infernoTick(dt) {
+  const inInf = !G.fixed && G.state === 'playing' && P.pos.y < 10.4;
+  if (inInf !== G.inInf) {
+    G.inInf = inInf; infFx.classList.toggle('on', inInf);
+    if (inInf) { scene.fog.color.set(0x3a0c04); scene.fog.near = 6; scene.fog.far = 60; toast('🔥 You found THE INFERNO!', 3600); sfx('win'); if (!save.inferno) { save.inferno = 1; save.coins += 100; persist(); $('#coinCount').textContent = save.coins; setTimeout(() => toast('🏅 First time in the Inferno: +100 BloxenCoin!', 3000), 2200); } }
+    else applyFog();
+  }
+}
+
+
+/* ---------------- Pets ---------------- */
+const PET_RAR = { common: { n: 'Common', c: '#b8c0c8', w: 50, inc: 1 }, uncommon: { n: 'Uncommon', c: '#58d058', w: 28, inc: 3 }, rare: { n: 'Rare', c: '#4aa8ff', w: 14, inc: 8 }, epic: { n: 'Epic', c: '#b060ff', w: 6, inc: 20 }, legendary: { n: 'Legendary', c: '#ffb020', w: 1.8, inc: 60 }, mythic: { n: 'Mythic', c: '#ff4a8a', w: .25, inc: 200 } };
+const PETS = [
+  { id: 'kitty', n: 'Kitty', r: 'common', t: 'quad', c: '#e8a85a', a: '#fff0d8', ears: 'point' }, { id: 'puppy', n: 'Puppy', r: 'common', t: 'quad', c: '#c88a4a', a: '#fff0d8', ears: 'floppy' },
+  { id: 'bunny', n: 'Bunny', r: 'common', t: 'quad', c: '#f4f0f0', a: '#ffc0d0', ears: 'long' }, { id: 'piglet', n: 'Piglet', r: 'common', t: 'quad', c: '#ffb0c0', a: '#ff8aa0', ears: 'point' },
+  { id: 'chick', n: 'Chick', r: 'common', t: 'bird', c: '#ffe14d', a: '#ff9a2a' }, { id: 'frog', n: 'Frog', r: 'uncommon', t: 'quad', c: '#58b030', a: '#c8f090', ears: 'none' },
+  { id: 'penguin', n: 'Penguin', r: 'uncommon', t: 'bird', c: '#2a2f45', a: '#ffffff', beak: '#ff9a2a' }, { id: 'fox', n: 'Fox', r: 'uncommon', t: 'quad', c: '#e8702a', a: '#ffffff', ears: 'point' },
+  { id: 'panda', n: 'Panda', r: 'uncommon', t: 'quad', c: '#f4f4f4', a: '#222', ears: 'round' }, { id: 'snowman', n: 'Snowman', r: 'uncommon', t: 'blob', c: '#f4f8ff', a: '#ff8a2a', hat: '#222', xmas: 1 },
+  { id: 'polarbear', n: 'Polar Bear', r: 'rare', t: 'quad', c: '#f0f6ff', a: '#cfdcec', ears: 'round', xmas: 1 }, { id: 'gingerman', n: 'Gingerbread Man', r: 'rare', t: 'biped', c: '#b8702a', a: '#fff4e0', xmas: 1 },
+  { id: 'candypup', n: 'Candy Cane Pup', r: 'rare', t: 'quad', c: '#ffffff', a: '#e0283a', ears: 'floppy', xmas: 1 }, { id: 'lavaslime', n: 'Lava Slime', r: 'rare', t: 'blob', c: '#ff6a1a', a: '#ffd23a', glow: 1 },
+  { id: 'reindeer', n: 'Reindeer', r: 'epic', t: 'quad', c: '#a8703a', a: '#e02a2a', ears: 'antlers', xmas: 1 }, { id: 'snowowl', n: 'Snow Owl', r: 'epic', t: 'bird', c: '#f4f8ff', a: '#ffb020', wings: 1, xmas: 1 },
+  { id: 'dragon', n: 'Baby Dragon', r: 'epic', t: 'quad', c: '#3aa05a', a: '#ffd23a', ears: 'horns', wings: 1 }, { id: 'unicorn', n: 'Unicorn Foal', r: 'epic', t: 'quad', c: '#ffffff', a: '#ff9ad8', ears: 'unihorn' },
+  { id: 'phoenix', n: 'Phoenix', r: 'legendary', t: 'bird', c: '#ff5a1a', a: '#ffd23a', wings: 1, glow: 1 }, { id: 'imp', n: 'Inferno Imp', r: 'legendary', t: 'biped', c: '#b02a1a', a: '#ffd23a', glow: 1 },
+  { id: 'santabear', n: 'Santa Bear', r: 'legendary', t: 'quad', c: '#c0302a', a: '#ffffff', ears: 'round', hat: '#c0302a', xmas: 1 }, { id: 'goldgoose', n: 'Golden Goose', r: 'mythic', t: 'bird', c: '#ffd83a', a: '#ff9a2a', wings: 1, glow: 1 },
+  { id: 'infernohound', n: 'Inferno Hound', r: 'mythic', t: 'quad', c: '#2a1a1a', a: '#ff5a14', ears: 'horns', glow: 1 }
+];
+const petById = id => PETS.find(p => p.id === id);
+save.pets = save.pets || { kitty: 1 }; save.pet = save.pet || 'kitty'; save.wheel = save.wheel || { day: '', spins: 0 };
+function petModel(p) {
+  const g = new THREE.Group(), mat = (c, glow) => glow ? new THREE.MeshBasicMaterial({ color: c }) : new THREE.MeshLambertMaterial({ color: c });
+  const box = (w, h, d, c, x, y, z, glow) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(c, glow)); m.position.set(x, y, z); g.add(m); return m; };
+  const eye = (x, y, z) => box(.06, .06, .03, '#111', x, y, z);
+  if (p.t === 'quad') {
+    box(.5, .36, .7, p.c, 0, .42, 0, p.glow); box(.38, .34, .34, p.c, 0, .62, -.44, p.glow); box(.24, .14, .12, p.a, 0, .55, -.6); box(.3, .14, .5, p.a, 0, .3, .04);
+    [[-.16, -.22], [.16, -.22], [-.16, .24], [.16, .24]].forEach(([x, z]) => box(.12, .24, .12, p.a === '#ffffff' || p.glow ? p.c : p.a, x, .12, z)); box(.1, .1, .3, p.c, 0, .52, .45);
+    eye(-.09, .68, -.62); eye(.09, .68, -.62);
+    const e = p.ears; if (e === 'point') { box(.1, .14, .08, p.c, -.12, .86, -.44); box(.1, .14, .08, p.c, .12, .86, -.44); } else if (e === 'floppy') { box(.08, .2, .12, p.a === '#fff0d8' ? '#8a5a2a' : p.a, -.22, .66, -.44); box(.08, .2, .12, p.a === '#fff0d8' ? '#8a5a2a' : p.a, .22, .66, -.44); }
+    else if (e === 'long') { box(.08, .34, .06, p.c, -.1, 1, -.42); box(.08, .34, .06, p.c, .1, 1, -.42); } else if (e === 'round') { box(.12, .12, .08, p.a === '#ffffff' ? p.c : p.a === '#222' ? '#222' : p.c, -.15, .84, -.44); box(.12, .12, .08, p.a === '#222' ? '#222' : p.c, .15, .84, -.44); }
+    else if (e === 'antlers') { [-1, 1].forEach(s => { box(.05, .3, .05, '#7a5a2a', s * .12, 1, -.44); box(.18, .05, .05, '#7a5a2a', s * .2, 1.08, -.44); }); box(.1, .1, .04, '#e02a2a', 0, .6, -.63, true); }
+    else if (e === 'horns') { box(.06, .16, .06, '#e8e0c8', -.13, .88, -.44); box(.06, .16, .06, '#e8e0c8', .13, .88, -.44); } else if (e === 'unihorn') { box(.06, .22, .06, '#ffd23a', 0, .92, -.46, true); box(.08, .14, .08, p.c, -.14, .84, -.44); }
+    if (p.wings) { box(.5, .05, .3, p.c === '#3aa05a' ? '#2a7a40' : p.c, -.42, .66, .05); box(.5, .05, .3, p.c === '#3aa05a' ? '#2a7a40' : p.c, .42, .66, .05); }
+    if (p.hat) { box(.4, .1, .4, p.hat, 0, .84, -.44); box(.22, .14, .22, p.hat, 0, .94, -.44); box(.08, .08, .08, '#fff', 0, 1.04, -.44); }
+  } else if (p.t === 'bird') {
+    box(.44, .48, .4, p.c, 0, .4, 0, p.glow); box(.3, .3, .3, p.c, 0, .8, -.04, p.glow); box(.12, .08, .16, p.beak || p.a, 0, .78, -.24); box(.3, .24, .06, p.a === '#ffffff' ? '#fff' : p.a, 0, .36, -.21);
+    eye(-.09, .86, -.2); eye(.09, .86, -.2); box(.08, .14, .08, p.beak || p.a, -.1, .07, 0); box(.08, .14, .08, p.beak || p.a, .1, .07, 0);
+    const w = p.wings ? .34 : .12; box(.08, .3, w, p.c === '#2a2f45' ? '#2a2f45' : p.c, -.27, .42, .04); box(.08, .3, w, p.c, .27, .42, .04); if (p.wings) { box(.4, .06, .3, p.a, -.5, .6, .04, p.glow); box(.4, .06, .3, p.a, .5, .6, .04, p.glow); }
+    box(.2, .12, .1, p.c, 0, .3, .26);
+  } else if (p.t === 'blob') {
+    box(.62, .46, .62, p.c, 0, .24, 0, p.glow); box(.46, .4, .46, p.c, 0, .66, 0, p.glow); box(.34, .3, .34, p.c, 0, 1, 0, p.glow); box(.08, .08, .14, p.a, 0, 1, -.22);
+    eye(-.07, 1.06, -.18); eye(.07, 1.06, -.18); [.5, .66, .82].forEach(y => box(.06, .06, .03, '#222', 0, y - .04, -.24)); if (p.hat) { box(.44, .06, .44, p.hat, 0, 1.18, 0); box(.26, .2, .26, p.hat, 0, 1.3, 0); }
+    if (p.id === 'snowman') { box(.4, .05, .05, '#7a5a2a', -.5, .72, 0); box(.4, .05, .05, '#7a5a2a', .5, .72, 0); box(.46, .08, .46, '#e02a2a', 0, .88, 0); } else box(.5, .3, .5, p.a, 0, .5, 0, true);
+  } else { // biped
+    box(.34, .42, .2, p.c, 0, .52, 0, p.glow); box(.34, .34, .3, p.c, 0, .96, 0, p.glow); box(.12, .34, .12, p.c, -.24, .52, 0); box(.12, .34, .12, p.c, .24, .52, 0); box(.12, .3, .12, p.c, -.09, .17, 0); box(.12, .3, .12, p.c, .09, .17, 0);
+    eye(-.08, 1, -.16); eye(.08, 1, -.16); box(.16, .04, .02, p.a, 0, .9, -.16); [.62, .46].forEach(y => box(.06, .06, .02, p.a, 0, y, -.11)); box(.34, .06, .02, p.a, 0, .8, -.11); box(.1, .1, .02, p.a, -.18, .78, -.16);
+    if (p.id === 'imp') { box(.06, .16, .06, '#e8e0c8', -.12, 1.2, 0); box(.06, .16, .06, '#e8e0c8', .12, 1.2, 0); box(.5, .05, .3, '#802010', 0, .7, .2); }
+  }
+  g.userData.top = p.t === 'blob' ? 1.5 : p.t === 'bird' ? 1.1 : p.t === 'biped' ? 1.3 : 1.2; return g;
+}
+function petSvg(p, h = 52) {
+  const c = p.c, a = p.a, R = (x, y, w, hh, f) => `<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="${f}"/>`; let s = '';
+  if (p.wings) s += R(0, 12, 6, 5, p.a) + R(18, 12, 6, 5, p.a);
+  if (p.t === 'blob') s += R(5, 15, 14, 8, c) + R(7, 8, 10, 8, c) + R(8, 2, 8, 7, c) + R(11, 5, 3, 2, a) + R(9, 4, 2, 2, '#111') + R(13, 4, 2, 2, '#111') + (p.hat ? R(6, 1, 12, 2, p.hat) + R(8, -3, 8, 4, p.hat) : '');
+  else if (p.t === 'bird') s += R(6, 9, 12, 13, c) + R(8, 3, 8, 7, c) + R(11, 6, 4, 2, p.beak || a) + R(9, 5, 2, 2, '#111') + R(14, 5, 2, 2, '#111') + R(9, 14, 6, 6, a === '#ffffff' ? '#fff' : a) + R(8, 22, 3, 2, p.beak || a) + R(13, 22, 3, 2, p.beak || a);
+  else if (p.t === 'biped') s += R(6, 8, 12, 9, c) + R(5, 15, 14, 7, c) + R(3, 15, 3, 6, c) + R(18, 15, 3, 6, c) + R(8, 21, 3, 3, c) + R(13, 21, 3, 3, c) + R(9, 11, 2, 2, '#111') + R(14, 11, 2, 2, '#111') + R(10, 15, 4, 1, a) + (p.id === 'imp' ? R(7, 5, 2, 4, '#e8e0c8') + R(15, 5, 2, 4, '#e8e0c8') : '');
+  else {
+    s += R(4, 13, 16, 9, c) + R(6, 4, 12, 10, c) + R(9, 10, 6, 4, a) + R(8, 7, 2, 2, '#111') + R(14, 7, 2, 2, '#111') + R(5, 21, 3, 3, a === '#ffffff' ? c : a) + R(16, 21, 3, 3, a === '#ffffff' ? c : a);
+    const e = p.ears; s += e === 'point' ? R(6, 1, 3, 4, c) + R(15, 1, 3, 4, c) : e === 'floppy' ? R(3, 5, 3, 7, a === '#fff0d8' ? '#8a5a2a' : a) + R(18, 5, 3, 7, a === '#fff0d8' ? '#8a5a2a' : a) : e === 'long' ? R(7, -4, 3, 9, c) + R(14, -4, 3, 9, c) : e === 'round' ? R(5, 1, 4, 4, a === '#222' ? '#222' : c) + R(15, 1, 4, 4, a === '#222' ? '#222' : c) : e === 'antlers' ? R(6, -3, 2, 7, '#7a5a2a') + R(16, -3, 2, 7, '#7a5a2a') + R(3, -2, 4, 2, '#7a5a2a') + R(17, -2, 4, 2, '#7a5a2a') : e === 'horns' ? R(6, 0, 2, 5, '#e8e0c8') + R(16, 0, 2, 5, '#e8e0c8') : e === 'unihorn' ? R(11, -4, 2, 8, '#ffd23a') : '';
+    if (p.hat) s += R(5, 2, 14, 2, p.hat) + R(8, -3, 8, 5, p.hat) + R(11, -5, 2, 2, '#fff');
+  }
+  return `<svg viewBox="-2 -8 28 34" width="${h * .82}" height="${h}" shape-rendering="crispEdges">${s}</svg>`;
+}
+function rollPet(minR) {
+  const order = ['common', 'uncommon', 'rare', 'epic', 'legendary', 'mythic'], pool = PETS.filter(p => order.indexOf(p.r) >= order.indexOf(minR || 'common'));
+  const tot = pool.reduce((s, p) => s + PET_RAR[p.r].w / PETS.filter(q => q.r === p.r).length, 0); let x = Math.random() * tot;
+  for (const p of pool) { x -= PET_RAR[p.r].w / PETS.filter(q => q.r === p.r).length; if (x <= 0) return p; } return pool[0];
+}
+function grantPet(id) { const fresh = !save.pets[id]; save.pets[id] = (save.pets[id] || 0) + 1; persist(); return fresh; }
+/* companion that follows you around */
+let petG = null, petId = null; const PET_NO = ['stealpet', 'war', 'skywars', 'bedwars', 'hideseek', 'infection', 'parkour'];
+function petFollow(dt) {
+  const want = G.state === 'playing' && !PET_NO.includes(G.mode) && save.pet && save.pets[save.pet] ? save.pet : null;
+  if (want !== petId) { if (petG) { scene.remove(petG); petG = null; } petId = want; if (want) { petG = petModel(petById(want)); petG.scale.setScalar(.7); petG.position.set(P.pos.x + 1, P.pos.y, P.pos.z + 1); scene.add(petG); } }
+  if (!petG) return;
+  const a = P.yaw + 2.4, tx = P.pos.x + Math.sin(a) * 1.3, tz = P.pos.z + Math.cos(a) * 1.3, dx = tx - petG.position.x, dz = tz - petG.position.z, dist = Math.hypot(dx, dz);
+  if (dist > 14) { petG.position.set(tx, P.pos.y, tz); } else if (dist > .3) { const sp = Math.min(dist * 3.2, 6.5) * dt / dist; petG.position.x += dx * sp; petG.position.z += dz * sp; petG.rotation.y = Math.atan2(-dx, -dz); }
+  const yy = P.pos.y; petG.position.y += (yy - petG.position.y) * Math.min(1, dt * 8) + (dist > .5 ? Math.abs(Math.sin(G.time * 9)) * .02 : 0);
+}
+/* pets screen */
+function buildPets(body) {
+  const owned = PETS.filter(p => save.pets[p.id]).length;
+  body.innerHTML = `<p class="petinfo">🐾 ${owned} / ${PETS.length} pets collected. Your equipped pet follows you in most modes. Get more by spinning the 🎡 Wheel and playing 🎄 Steal a Pet!</p><div class="petgrid">${PETS.map(p => { const has = save.pets[p.id], R = PET_RAR[p.r]; return `<div class="petcard ${has ? '' : 'locked'} ${save.pet === p.id ? 'eq' : ''}" data-id="${p.id}" style="--rc:${R.c}"><div class="pav">${petSvg(p, 56)}</div><b>${p.n}${p.xmas ? ' 🎄' : ''}</b><small style="color:${R.c}">${R.n}${has ? ' • ×' + has : ''}</small><small>+${R.inc}/s in Steal a Pet</small></div>`; }).join('')}</div>`;
+  body.querySelectorAll('.petcard').forEach(c => c.onclick = () => { if (!save.pets[c.dataset.id]) { toast('🔒 Not collected yet', 1200); return; } save.pet = save.pet === c.dataset.id ? '' : c.dataset.id; persist(); buildPets(body); });
+}
+/* ---------------- Spin the Wheel (watch 2 ads per spin) ---------------- */
+const WHEEL = [
+  { l: '50', coins: 50, w: 28, c: '#e0283a' }, { l: '100', coins: 100, w: 22, c: '#2f9a3a' }, { l: 'Pet', pet: 'common', w: 14, c: '#3a63d6' }, { l: '200', coins: 200, w: 14, c: '#d6a21a' },
+  { l: '500', coins: 500, w: 7, c: '#b060ff' }, { l: 'Rare Pet', pet: 'rare', w: 8, c: '#4aa8ff' }, { l: '1000', coins: 1000, w: 4, c: '#ff8a2a' }, { l: 'EPIC PET', pet: 'epic', w: 3, c: '#ff4a8a' }
+];
+let adBusy = false;
+function showAd(n, total) {
+  return new Promise(res => {
+    if (typeof window.BLOXEN_SHOW_AD === 'function') { Promise.resolve().then(() => window.BLOXEN_SHOW_AD(n, total)).then(ok => res(ok !== false), () => res(false)); return; }
+    const ov = document.createElement('div'); ov.id = 'adOv'; let left = 5;
+    ov.innerHTML = `<div class="adbox"><small>ADVERTISEMENT ${n} / ${total}</small><div class="adscr"><b>🎄 Your ad plays here</b><span>Placeholder ad slot. Connect your ad network with <code>window.BLOXEN_SHOW_AD</code>.</span></div><button disabled id="adBtn">Reward in ${left}s…</button></div>`;
+    document.body.appendChild(ov); const btn = ov.querySelector('#adBtn');
+    const iv = setInterval(() => { left--; if (left > 0) btn.textContent = `Reward in ${left}s…`; else { clearInterval(iv); btn.disabled = false; btn.textContent = '✅ Done — continue'; } }, 1000);
+    btn.onclick = () => { ov.remove(); res(true); };
+  });
+}
+function wheelToday() { const d = new Date().toDateString(); if (save.wheel.day !== d) save.wheel = { day: d, spins: 0 }; return save.wheel; }
+const WHEEL_MAX = 10;
+function buildWheel(body) {
+  const W = wheelToday();
+  body.innerHTML = `<div class="wheelwrap"><div class="wptr">▼</div><canvas id="wheelCv" width="300" height="300"></canvas></div><p id="wheelMsg" class="petinfo">Watch <b>2 ads</b> to unlock one spin. Prizes: BloxenCoins and pets! (${WHEEL_MAX - W.spins} spins left today)</p><button class="prof-btn" id="wheelBtn">📺 Watch 2 ads to spin</button>`;
+  const cv = $('#wheelCv'), g = cv.getContext('2d'); let ang = 0;
+  const draw = () => { g.clearRect(0, 0, 300, 300); g.save(); g.translate(150, 150); g.rotate(ang); WHEEL.forEach((s, i) => { const a0 = i * Math.PI * 2 / 8, a1 = (i + 1) * Math.PI * 2 / 8; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 140, a0, a1); g.closePath(); g.fillStyle = s.c; g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 3; g.stroke(); g.save(); g.rotate((a0 + a1) / 2); g.fillStyle = '#fff'; g.font = 'bold 20px sans-serif'; g.textAlign = 'right'; g.fillText(s.coins ? '🪙 ' + s.l : '🐾 ' + s.l, 128, 7); g.restore(); }); g.beginPath(); g.arc(0, 0, 18, 0, 7); g.fillStyle = '#fff'; g.fill(); g.restore(); };
+  draw(); const btn = $('#wheelBtn'), msg = $('#wheelMsg');
+  btn.onclick = async () => {
+    if (adBusy) return; if (wheelToday().spins >= WHEEL_MAX) { msg.textContent = '⏳ No spins left today. Come back tomorrow!'; return; }
+    adBusy = true; btn.disabled = true;
+    for (let i = 1; i <= 2; i++) { msg.textContent = `📺 Ad ${i} of 2…`; const ok = await showAd(i, 2); if (!ok) { msg.textContent = '❌ The ad did not finish — no spin. Try again.'; adBusy = false; btn.disabled = false; return; } }
+    msg.textContent = '🎡 Spinning…'; const tot = WHEEL.reduce((s, x) => s + x.w, 0); let r = Math.random() * tot, idx = 0; for (; idx < WHEEL.length; idx++) { r -= WHEEL[idx].w; if (r <= 0) break; } idx = Math.min(idx, 7);
+    const mid = (idx + .5) * Math.PI * 2 / 8, target = ang + Math.PI * 2 * 5 + ((-Math.PI / 2 - mid - ang) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2), a0 = ang, t0 = performance.now(), DUR = 4200;
+    const step = now => { const k = Math.min(1, (now - t0) / DUR), e = 1 - Math.pow(1 - k, 4); ang = a0 + (target - a0) * e; draw(); if (k < 1) requestAnimationFrame(step); else finish(WHEEL[idx]); };
+    requestAnimationFrame(step);
+  };
+  function finish(s) {
+    const W2 = wheelToday(); W2.spins++; let txt;
+    if (s.coins) { save.coins += s.coins; txt = `🎉 You won 🪙 ${s.coins} BloxenCoin!`; } else { const p = rollPet(s.pet), fresh = grantPet(p.id); txt = `🎉 You won a pet: ${p.n} (${PET_RAR[p.r].n})!${fresh ? ' NEW!' : ''}`; }
+    persist(); $('#coinCount').textContent = save.coins; sfx('win'); msg.innerHTML = txt + `<br><small>${WHEEL_MAX - W2.spins} spins left today</small>`; adBusy = false; btn.disabled = false;
+  }
+}
+
+
+/* ---------------- Steal a Pet ---------------- */
+const SP_BASES = [
+  { name: 'You', skin: null, face: 0, slots: [[24, 58], [28, 58], [32, 58], [36, 58], [40, 58]] },
+  { name: 'Frosty', skin: 'frost', face: -Math.PI / 2, slots: [[7, 24], [7, 28], [7, 32], [7, 36], [7, 40]] },
+  { name: 'Blitzen', skin: 'pirate', face: Math.PI / 2, slots: [[57, 24], [57, 28], [57, 32], [57, 36], [57, 40]] },
+  { name: 'Tinsel', skin: 'neko', face: Math.PI, slots: [[24, 6], [28, 6], [32, 6], [36, 6], [40, 6]] }
+];
+const SP = { on: false, pets: [], bots: [], coins: 0, total: 0 }, RAR_ORD = ['common', 'uncommon', 'rare', 'epic', 'legendary', 'mythic'];
+function mkTag(l1, c1, l2) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 96; const g = c.getContext('2d'); g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(0, 4, 256, 88); g.textAlign = 'center';
+  g.font = 'bold 34px sans-serif'; g.fillStyle = c1; g.fillText(l1, 128, 42); g.font = 'bold 30px sans-serif'; g.fillStyle = '#ffe27a'; g.fillText(l2, 128, 80);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false })); s.scale.set(1.7, .64, 1); s.position.y = 1.75; return s;
+}
+function spTag(p) {
+  if (p.tag) p.g.remove(p.tag); const R = PET_RAR[p.def.r]; p.tag = mkTag(p.def.n, R.c, p.state === 'belt' ? '🪙 ' + p.price : '+' + p.inc + '/s'); p.g.add(p.tag);
+}
+function spMake(def) { const g = petModel(def); scene.add(g); const R = PET_RAR[def.r], p = { def, g, owner: -1, slot: -1, state: 'belt', price: R.inc * 25, inc: R.inc, tag: null }; SP.pets.push(p); return p; }
+function spPlace(p, bi, si) {
+  p.owner = bi; p.slot = si; p.state = 'home'; const s = SP_BASES[bi].slots[si]; p.g.scale.setScalar(1); p.g.position.set(s[0] + .5, 11, s[1] + .5); p.g.rotation.y = SP_BASES[bi].face; spTag(p);
+}
+const spFree = bi => { for (let i = 0; i < 5; i++) if (!SP.pets.some(p => p.owner === bi && p.slot === i)) return i; return -1; };
+function spReturn(p) { p.state = 'home'; spPlace(p, p.owner, p.slot); }
+function spRemove(p) { scene.remove(p.g); SP.pets.splice(SP.pets.indexOf(p), 1); }
+function spStart() {
+  spCleanup(); Object.assign(SP, { on: true, coins: 120, total: 0, spawnT: 1.5, carry: null, hold: 0, holdT: null, rWas: false, stolen: 0, hudT: 0, bought: 0, pets: [], bots: [], msg: '' });
+  SP.bots = SP_BASES.slice(1).map((b, i) => {
+    const g = buildCharacter(getSkin(b.skin)); g.add(label(b.name, [])); scene.add(g); const s2 = b.slots[2];
+    const bt = { b, bi: i + 1, g, x: s2[0] + (i === 0 ? 4 : i === 1 ? -4 : 0), z: s2[1] + (i === 2 ? 4 : 0), state: 'idle', t: 2 + i, coins: 80, stun: 0, alert: 0, raidT: 25 + i * 12, carry: null, tp: null, grab: 0, walk: 0, wx: 0, wz: 0 };
+    g.position.set(bt.x, 11.01, bt.z); return bt;
+  });
+  SP.bots.forEach(bt => { for (let i = 0; i < 2; i++) spPlace(spMake(rollPet('common')), bt.bi, i); });
+  spPlace(spMake(petById('kitty')), 0, 0);
+  G.freeze = false; toast('🎄 Steal a Pet! Buy pets from the belt, earn coins, steal from rivals.', 4500);
+}
+function spCleanup() { SP.pets.forEach(p => scene.remove(p.g)); SP.bots.forEach(b => scene.remove(b.g)); SP.pets = []; SP.bots = []; SP.on = false; SP.carry = null; }
+const spInc = bi => SP.pets.reduce((s, p) => s + (p.owner === bi && p.state !== 'belt' ? p.inc : 0), 0);
+function spMove(bt, tx, tz, sp, dt) {
+  const dx = tx - bt.x, dz = tz - bt.z, d = Math.hypot(dx, dz); if (d < .05) return d;
+  const k = Math.min(d, sp * dt) / d; bt.x += dx * k; bt.z += dz * k; bt.g.position.set(bt.x, 11.01, bt.z); bt.g.rotation.y = Math.atan2(-dx, -dz); bt.walk += sp * dt * 2.2; animateLimbs(bt.g.userData.limbs, bt.walk, sp, false); return d - Math.min(d, sp * dt);
+}
+function spHit(eye, dir) {
+  let best = null, bt = 3.6; SP.bots.forEach(b => { const v = new V3(b.x - eye.x, 11.9 - eye.y, b.z - eye.z), t = v.dot(dir); if (t > 0 && t < bt && v.lengthSq() - t * t < .8) { bt = t; best = b; } });
+  if (!best) return false; best.stun = 2; best.x += dir.x * 1.6; best.z += dir.z * 1.6; best.g.position.set(best.x, 11.01, best.z); best.alert = 0; best.raidT = 35 + Math.random() * 25;
+  if (best.carry) { const p = best.carry; best.carry = null; spReturn(p); toast(`💥 ${best.b.name} dropped the ${p.def.n}!`, 1800); } else toast('💥 Bonk!', 700); best.state = 'idle'; return true;
+}
+function spBot(bt, dt) {
+  bt.coins += spInc(bt.bi) * dt; bt.g.rotation.x = 0;
+  if (bt.stun > 0) { bt.stun -= dt; bt.g.rotation.z = Math.sin(G.time * 30) * .08; return; } bt.g.rotation.z = 0;
+  if (bt.carry) { bt.carry.g.position.set(bt.x, 13.1, bt.z); }
+  if (bt.alert > 0) {
+    bt.alert -= dt; const d = spMove(bt, P.pos.x, P.pos.z, 4.1, dt);
+    if (d < 1.6 && SP.carry) { const p = SP.carry; SP.carry = null; spReturn(p); bt.alert = 0; bt.stun = 1; P.vel.y = 4; hurtPlayer(2, { x: bt.x, z: bt.z }); toast(`🚨 ${bt.b.name} took the ${p.def.n} back!`, 2200); }
+    return;
+  }
+  bt.raidT -= dt;
+  if (bt.state === 'idle') {
+    bt.t -= dt; const hx = bt.b.slots[2][0], hz = bt.b.slots[2][1];
+    if (bt.t <= 0) {
+      bt.t = 2 + Math.random() * 3; bt.wx = hx + (Math.random() * 10 - 5) * (bt.bi === 3 ? 1 : .5); bt.wz = hz + (Math.random() * 10 - 5) * (bt.bi === 3 ? .5 : 1);
+      if (bt.raidT <= 0) { const targets = SP.pets.filter(p => p.state === 'home' && p.owner !== bt.bi), mine = targets.filter(p => p.owner === 0); const pool = mine.length && Math.random() < .7 ? mine : targets; if (pool.length) { bt.tp = pool[Math.floor(Math.random() * pool.length)]; bt.state = 'raid'; bt.grab = 0; } else bt.raidT = 10; }
+      else { const aff = SP.pets.filter(p => p.state === 'belt' && p.price <= bt.coins).sort((a, b) => b.price - a.price)[0]; if (aff && spFree(bt.bi) >= 0) { bt.tp = aff; bt.state = 'shop'; } }
+    }
+    spMove(bt, bt.wx || hx, bt.wz || hz, 1.5, dt);
+  } else if (bt.state === 'shop') {
+    const p = bt.tp; if (!p || p.state !== 'belt' || p.price > bt.coins || spFree(bt.bi) < 0) { bt.state = 'idle'; return; }
+    if (spMove(bt, p.g.position.x + (bt.bi === 2 ? 1.8 : -1.8), p.g.position.z, 3.2, dt) < .6) { bt.coins -= p.price; spPlace(p, bt.bi, spFree(bt.bi)); bt.state = 'idle'; }
+  } else if (bt.state === 'raid') {
+    const p = bt.tp; if (!p || p.state !== 'home' || p.owner === bt.bi) { bt.state = 'idle'; return; }
+    const d = spMove(bt, p.g.position.x, p.g.position.z + (bt.bi === 3 ? 1.5 : -1.2), 3.1, dt);
+    if (d < .9) { bt.grab += dt; if (bt.grab >= 2.2) { p.state = 'carried'; bt.carry = p; bt.state = 'flee'; p.g.scale.setScalar(.6); if (p.owner === 0) toast(`🚨 ${bt.b.name} stole your ${p.def.n}! Chase them and hit them (left-click)!`, 3500); } }
+  } else if (bt.state === 'flee') {
+    const p = bt.carry, fi = spFree(bt.bi); if (!p) { bt.state = 'idle'; return; } const s2 = bt.b.slots[fi < 0 ? 2 : fi];
+    if (spMove(bt, s2[0], s2[1] + (bt.bi === 3 ? 2 : -1.5), 4.4, dt) < .8) { if (fi >= 0) { spPlace(p, bt.bi, fi); } else spReturn(p); bt.carry = null; bt.state = 'idle'; bt.raidT = 40 + Math.random() * 30; }
+  }
+}
+function spTarget(eye, dir) {
+  let best = null, bt = 5; SP.pets.forEach(p => { if (p.state === 'carried') return; const v = new V3(p.g.position.x - eye.x, p.g.position.y + .55 - eye.y, p.g.position.z - eye.z), t = v.dot(dir); if (t > 0 && t < bt && v.lengthSq() - t * t < .5) { bt = t; best = p; } }); return best;
+}
+function spTick(dt) {
+  if (!SP.on) return; SP.t = (SP.t || 0) + dt;
+  const inc = spInc(0); SP.coins += inc * dt; SP.total += inc * dt; G.earned = Math.min(300, Math.floor(SP.total / 40));
+  if ((SP.spawnT -= dt) <= 0) { SP.spawnT = 5.5; if (SP.pets.filter(p => p.state === 'belt').length < 7) { const p = spMake(rollPet()); p.g.position.set(32, 11, 15); p.g.rotation.y = Math.PI; spTag(p); } }
+  SP.pets.forEach(p => { if (p.state === 'belt') { p.g.position.z += 1.4 * dt; if (p.g.position.z > 49.5) { spRemove(p); } } });
+  const eye = camera.position, dir = lookDir(), tg = spTarget(eye, dir); let prompt = '';
+  if (SP.carry) { SP.carry.g.position.set(P.pos.x, P.pos.y + 2.2, P.pos.z); SP.carry.g.rotation.y = P.yaw; if (P.pos.z > 51 && Math.abs(P.pos.x - 32) < 14) { const fi = spFree(0); if (fi >= 0) { const p = SP.carry; SP.carry = null; spPlace(p, 0, fi); SP.stolen++; const fresh = grantPet(p.def.id); G.earned = Math.min(300, G.earned + 4 * (RAR_ORD.indexOf(p.def.r) + 1)); sfx('win'); toast(`🎉 You stole a ${p.def.n}!${fresh ? ' NEW pet unlocked in your collection!' : ''}`, 3200); } else prompt = '⚠️ Your base is full! Sell a pet (hold right-click on it).'; } else prompt = '🏃 Run to YOUR base (south) with the pet!'; }
+  const down = mouse.right, press = down && !SP.rWas; SP.rWas = down;
+  if (tg && !SP.carry && tg.state === 'belt') { prompt = `Right-click to BUY ${tg.def.n} (🪙 ${tg.price})`; if (press) { if (SP.coins < tg.price) toast('Not enough coins', 1000); else if (spFree(0) < 0) toast('Your base is full — sell a pet first', 1600); else { SP.coins -= tg.price; spPlace(tg, 0, spFree(0)); SP.bought++; sfx('coin'); toast(`✅ Bought ${tg.def.n}!`, 1200); } } SP.holdT = null; }
+  else if (tg && tg.state === 'home' && tg.owner !== 0 && !SP.carry) {
+    prompt = `Hold right-click to STEAL ${tg.def.n} from ${SP_BASES[tg.owner].name}`;
+    if (down) { if (SP.holdT !== tg) { SP.holdT = tg; SP.hold = 0; } SP.hold += dt; prompt = `😈 Stealing ${tg.def.n}… ${Math.round(Math.min(1, SP.hold / 2.5) * 100)}%`; if (SP.hold >= 2.5) { SP.holdT = null; tg.state = 'carried'; tg.g.scale.setScalar(.6); if (tg.tag) tg.g.remove(tg.tag), tg.tag = null; SP.carry = tg; const bt = SP.bots[tg.owner - 1]; if (bt) bt.alert = 14; toast(`🚨 ${SP_BASES[tg.owner].name} noticed! RUN to your base!`, 2500); } } else SP.holdT = null;
+  } else if (tg && tg.state === 'home' && tg.owner === 0 && !SP.carry) {
+    prompt = 'Hold right-click to SELL (🪙 ' + Math.round(tg.price * .6) + ')';
+    if (down) { if (SP.holdT !== tg) { SP.holdT = tg; SP.hold = 0; } SP.hold += dt; if (SP.hold >= 1.2) { SP.holdT = null; SP.coins += Math.round(tg.price * .6); sfx('coin'); toast(`Sold ${tg.def.n}`, 1000); spRemove(tg); } } else SP.holdT = null;
+  } else SP.holdT = null;
+  SP.bots.forEach(b => spBot(b, dt));
+  SP.pets.forEach(p => { if (p.state === 'home' || p.state === 'belt') p.g.position.y = (p.state === 'belt' ? 11 : 11) + Math.abs(Math.sin(G.time * 2 + p.g.position.x)) * .06; });
+  SP.prompt = prompt; if ((SP.hudT -= dt) <= 0) { SP.hudT = .2; warHud(); }
+}
+function spHud() {
+  const rv = SP.bots.map(b => `${b.b.name} 🪙${Math.floor(b.coins)}`).join(' • ');
+  return `<div class="wscore"><span>🪙 ${Math.floor(SP.coins)} (+${spInc(0)}/s) • 🐾 ${SP.pets.filter(p => p.owner === 0).length}/5 • Stolen ${SP.stolen}</span></div><div class="wscore sm"><span>${rv}</span></div>${SP.prompt ? `<div class="wscore warn"><span>${SP.prompt}</span></div>` : ''}`;
+}
+
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
@@ -2906,7 +3337,8 @@ function frame(now) {
     updatePlayer(dt); interact(dt);
     for (const e of ents) if (!e.dead) updateEnt(e, dt);
     for (let i = ents.length - 1; i >= 0; i--) if (ents[i].dead) ents.splice(i, 1);
-    if (G.state === 'playing') { modeLogic(dt); cgTick(dt); mpTick(dt); }
+    if (G.state === 'playing') { modeLogic(dt); cgTick(dt); mpTick(dt); fluidTick(dt); lavaTick(dt); infernoTick(dt); petFollow(dt); }
+    weatherTick(dt);
     updateCook(dt);
     if (!G.fixed) { streamChunks(P.pos.x, P.pos.z, IS_TOUCH ? 1 : 2); if ((G.unT -= dt) <= 0) { G.unT = 2; unloadFar(P.pos.x, P.pos.z); } }
     processDirty(P.pos.x, P.pos.z, IS_TOUCH ? 1 : 2);
