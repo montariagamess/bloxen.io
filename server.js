@@ -1,4 +1,4 @@
-/* Bloxen.io server (v0.5) — by Montaria Games
+/* Bloxen.io server (v0.11) — by Montaria Games
  *
  *   npm i ws
  *   OWNER_KEY=choose-a-long-secret PUBLIC_URL=https://your-server.example.com SITE_URL=https://yourname.github.io/bloxen node server.js
@@ -19,7 +19,12 @@
  *                                               (redirect: PUBLIC_URL/auth/apple/callback, HTTPS only)
  *   RESEND_API_KEY / MAIL_FROM                  resend.com, sends the 6-digit Email codes (or DEV_LOG_CODES=1 prints codes to the console for testing)
  *
- * Files: ranks.json (RANKS_FILE) and accounts.json (ACCOUNTS_FILE). Use persistent storage on your host or they reset on deploy.
+ * Files: ranks.json (RANKS_FILE), accounts.json (ACCOUNTS_FILE) and customgames.json (CG_FILE).
+ *
+ * KEEPING YOUR DATA (important on Render's free plan, whose disk is wiped on every restart/redeploy):
+ *   Create a free database at upstash.com (Redis) and set  UPSTASH_REDIS_REST_URL  and  UPSTASH_REDIS_REST_TOKEN.
+ *   Accounts, friends, ranks and custom games are then saved there and loaded again on every start.
+ *   (Alternatively use a paid Render Disk and point RANKS_FILE / ACCOUNTS_FILE / CG_FILE at it.)
  */
 const http = require('http'), fs = require('fs'), crypto = require('crypto');
 const { WebSocketServer } = require('ws');
@@ -34,13 +39,27 @@ const PROVIDERS = ['google', 'apple', 'gmail', 'email', 'discord'];
 if (!OWNER_KEY) console.warn('WARNING: OWNER_KEY is not set, so nobody can join as "Montaria Games…" yet.');
 
 /* ---------- storage ---------- */
+const REM = E.UPSTASH_REDIS_REST_URL && E.UPSTASH_REDIS_REST_TOKEN ? { u: E.UPSTASH_REDIS_REST_URL.replace(/\/+$/, ''), t: E.UPSTASH_REDIS_REST_TOKEN } : null;
+async function remCmd(cmds) {
+  const r = await fetch(REM.u + '/pipeline', { method: 'POST', headers: { Authorization: 'Bearer ' + REM.t, 'Content-Type': 'application/json' }, body: JSON.stringify(cmds) });
+  if (!r.ok) throw new Error('HTTP ' + r.status); return (await r.json()).map(x => x && x.result);
+}
+const remPending = new Map(); let remBusy = false, remTimer = 0;
+function remSet(key, obj) { if (!REM) return; const v = JSON.stringify(obj); if (v.length > 900000) { console.warn('remote save skipped (too big): ' + key); return; } remPending.set(key, ['SET', key, v]); remPump(); }
+function remDel(key) { if (!REM) return; remPending.set(key, ['DEL', key]); remPump(); }
+async function remPump() {
+  if (remBusy) return; remBusy = true;
+  try { while (remPending.size) { const batch = []; let size = 0; for (const [k, c] of remPending) { if (batch.length >= 40 || (size && size + (c[2] || '').length > 700000)) break; batch.push(c); size += (c[2] || '').length; remPending.delete(k); }
+    try { await remCmd(batch); } catch (e) { console.warn('remote save failed:', e.message); batch.forEach(c => { if (!remPending.has(c[1])) remPending.set(c[1], c); }); clearTimeout(remTimer); remTimer = setTimeout(remPump, 10000); break; } } }
+  finally { remBusy = false; }
+}
 const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return d; } };
 const table = readJson(RANKS_FILE, {});
 const db = readJson(ACCOUNTS_FILE, { accounts: {}, identities: {} });
 const accounts = db.accounts, identities = db.identities;
-const saveTable = () => { try { fs.writeFileSync(RANKS_FILE, JSON.stringify(table, null, 1)); } catch (e) { console.warn('ranks save failed', e.message); } };
+const saveTable = () => { remSet('bloxen:ranks', table); try { fs.writeFileSync(RANKS_FILE, JSON.stringify(table, null, 1)); } catch (e) { console.warn('ranks save failed', e.message); } };
 let saveT = 0;
-const saveDb = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { fs.writeFileSync(ACCOUNTS_FILE, JSON.stringify(db)); } catch (e) { console.warn('accounts save failed', e.message); } }, 300); };
+const saveDb = () => { clearTimeout(saveT); saveT = setTimeout(() => { remSet('bloxen:db', db); try { fs.writeFileSync(ACCOUNTS_FILE, JSON.stringify(db)); } catch (e) { console.warn('accounts save failed', e.message); } }, 300); };
 
 /* ---------- Bloxen War config (Red vs Blue, real players only) ---------- */
 const WAR = { COUNT: Number(E.WAR_COUNT) || 15, MATCH: Number(E.WAR_MATCH) || 300, END: Number(E.WAR_END) || 12, HP: 100, RESPAWN: Number(E.WAR_RESPAWN) || 3000, REGEN_DELAY: 5000,
@@ -288,8 +307,62 @@ function friendDrop(me, raw, kind) { // decline | cancel | remove
   const k = normName(cleanName(raw)), a = me.acct, b = accounts[k]; if (!b) return;
   if (kind === 'decline') { a.reqIn = a.reqIn.filter(x => x !== k); b.reqOut = b.reqOut.filter(x => x !== me.k); }
   else if (kind === 'cancel') { a.reqOut = a.reqOut.filter(x => x !== k); b.reqIn = b.reqIn.filter(x => x !== me.k); }
-  else { a.friends = a.friends.filter(x => x !== k); b.friends = b.friends.filter(x => x !== me.k); }
+  else { a.friends = a.friends.filter(x => x !== k); b.friends = b.friends.filter(x => x !== me.k); a.claims = (a.claims || []).filter(x => x !== k); b.claims = (b.claims || []).filter(x => x !== me.k); }
   saveDb(); pushFriends(me.k); pushFriends(k);
+}
+
+/* ---------- friends: restore after the server lost its data ---------- */
+// The browser keeps a copy of its friend list. A friendship is only rebuilt when BOTH sides claim it (or the other account still lists you),
+// so nobody can force themselves onto someone's friend list.
+function friendsRestore(me, list) {
+  const a = me.acct; a.claims = Array.isArray(a.claims) ? a.claims : []; const touched = new Set();
+  for (const raw of (Array.isArray(list) ? list : []).slice(0, 120)) {
+    const k = normName(cleanName(raw)); if (!validName(cleanName(raw)) || k === me.k || a.friends.includes(k)) continue;
+    if (!a.claims.includes(k)) a.claims.push(k); if (a.claims.length > 200) a.claims.shift();
+    const b = accounts[k]; if (!b) continue; b.claims = Array.isArray(b.claims) ? b.claims : [];
+    if (b.friends.includes(me.k) || b.claims.includes(me.k)) {
+      if (a.friends.length >= MAX_FRIENDS || (!b.friends.includes(me.k) && b.friends.length >= MAX_FRIENDS)) continue;
+      a.friends.push(k); if (!b.friends.includes(me.k)) b.friends.push(me.k);
+      a.claims = a.claims.filter(x => x !== k); b.claims = b.claims.filter(x => x !== me.k); a.reqOut = a.reqOut.filter(x => x !== k); a.reqIn = a.reqIn.filter(x => x !== k); b.reqOut = b.reqOut.filter(x => x !== me.k); b.reqIn = b.reqIn.filter(x => x !== me.k); touched.add(k);
+    }
+  }
+  saveDb(); pushFriends(me.k); touched.forEach(pushFriends);
+}
+
+/* ---------- parties (max 4, leader picks the game and everyone is invited to follow) ---------- */
+const parties = new Map(); let partySeq = 1; const PARTY_MAX = 4;
+function partyMsg(p) { return p ? { t: 'party', id: p.id, leader: dn(p.leader), max: PARTY_MAX, members: p.members.map(k => { const c = byName.get(k); return { name: dn(k), ranks: ranksOf(k), online: !!c, mode: c ? c.mode : null }; }) } : { t: 'party', none: 1 }; }
+const partyPush = p => p.members.forEach(k => send(byName.get(k), partyMsg(p)));
+function partyRemove(k, why) {
+  const c = byName.get(k), p = c && c.party ? parties.get(c.party) : null; if (!p) return;
+  p.members = p.members.filter(x => x !== k); if (c) { c.party = null; send(c, { t: 'party', none: 1, why }); }
+  if (p.members.length < 2) { p.members.forEach(x => { const mc = byName.get(x); if (mc) { mc.party = null; send(mc, { t: 'party', none: 1, why: 'The party was disbanded.' }); } }); parties.delete(p.id); return; }
+  if (p.leader === k) p.leader = p.members[0]; partyPush(p);
+  p.members.forEach(x => send(byName.get(x), { t: 'party_info', text: `${dn(k)} left the party.${p.leader === x && !c ? '' : ''}` }));
+}
+function partyFollow(me, mode) {
+  const p = me.party && parties.get(me.party); if (!p || p.leader !== me.k) return;
+  p.members.forEach(k => { const c = byName.get(k); if (c && c !== me && c.mode !== mode) send(c, { t: 'party_go', mode, from: me.name }); });
+}
+function partyHandle(me, m, now) {
+  const err = r => send(me, { t: 'party_err', reason: r }), k = normName(cleanName(m.name));
+  if (m.t === 'party_invite') {
+    if (!me.acct.friends.includes(k)) return err('You can only invite friends.');
+    const c = byName.get(k); if (!c) return err(`${dn(k)} is offline.`);
+    let p = me.party ? parties.get(me.party) : null; if (p && p.leader !== me.k) return err('Only the party leader can invite.');
+    if (c.party) return err(`${c.name} is already in a party.`); if (p && p.members.length >= PARTY_MAX) return err(`Your party is full (${PARTY_MAX} max).`);
+    if (!p) { p = { id: String(partySeq++), leader: me.k, members: [me.k] }; parties.set(p.id, p); me.party = p.id; partyPush(p); }
+    (c.partyInv ??= new Map()).set(me.k, now + 120000); send(c, { t: 'party_inv', from: me.name, ranks: me.ranks }); return send(me, { t: 'party_info', text: `Party invite sent to ${c.name}.` });
+  }
+  if (m.t === 'party_accept') {
+    const exp = me.partyInv && me.partyInv.get(k); if (me.partyInv) me.partyInv.delete(k); if (!exp || exp < now) return err('That invite expired.');
+    const lc = byName.get(k), p = lc && lc.party ? parties.get(lc.party) : null; if (!p) return err('That party no longer exists.'); if (p.members.length >= PARTY_MAX) return err('That party is full.');
+    if (me.party) partyRemove(me.k, 'You left your old party.'); p.members.push(me.k); me.party = p.id; partyPush(p);
+    return p.members.forEach(x => x !== me.k && send(byName.get(x), { t: 'party_info', text: `${me.name} joined the party.` }));
+  }
+  if (m.t === 'party_decline') { if (me.partyInv) me.partyInv.delete(k); return send(byName.get(k), { t: 'party_info', text: `${me.name} declined your party invite.` }); }
+  if (m.t === 'party_leave') return partyRemove(me.k, 'You left the party.');
+  if (m.t === 'party_kick') { const p = me.party && parties.get(me.party); if (!p || p.leader !== me.k) return err('Only the leader can remove players.'); if (k === me.k || !p.members.includes(k)) return; return partyRemove(k, 'You were removed from the party.'); }
 }
 
 /* ---------- OAuth callback (HTTP) ---------- */
@@ -317,7 +390,12 @@ function finishAuth(st, ident) {
 /* ---------- Custom Games (player-made games with thumbnails) ---------- */
 const CG_FILE = E.CG_FILE || './customgames.json', CG_MAX_PER = 8, CG_MAX_ALL = 500;
 const cgdb = readJson(CG_FILE, { games: {} }), cgames = cgdb.games;
-let cgSaveT = 0; const saveCg = () => { clearTimeout(cgSaveT); cgSaveT = setTimeout(() => { try { fs.writeFileSync(CG_FILE, JSON.stringify(cgdb)); } catch (e) { console.warn('customgames save failed', e.message); } }, 3000); };
+const cgSnap = new Map(); let cgSaveT = 0;
+function cgRemoteSync() {
+  if (!REM) return; for (const id in cgames) { const j = JSON.stringify(cgames[id]); if (cgSnap.get(id) !== j) { cgSnap.set(id, j); remSet('bloxen:cg:' + id, cgames[id]); } }
+  for (const id of [...cgSnap.keys()]) if (!cgames[id]) { cgSnap.delete(id); remDel('bloxen:cg:' + id); } remSet('bloxen:cgids', Object.keys(cgames));
+}
+const saveCg = () => { clearTimeout(cgSaveT); cgSaveT = setTimeout(() => { cgRemoteSync(); try { fs.writeFileSync(CG_FILE, JSON.stringify(cgdb)); } catch (e) { console.warn('customgames save failed', e.message); } }, 3000); };
 const CG_ENUM = { base: ['creative', 'survival', 'peaceful', 'skywars', 'oneblock'], kit: ['none', 'builder', 'warrior', 'gunner', 'explorer', 'demo'], time: ['cycle', 'day', 'sunset', 'night'], grav: ['moon', 'normal', 'heavy'], speed: ['slow', 'normal', 'fast'], limit: [0, 180, 300, 600], target: [0, 5, 10, 25] };
 const cgText = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 function cgCleanDef(d) {
@@ -329,7 +407,15 @@ function cgThumbBuf(v) {
   const m = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(String(v || '')); if (!m || m[1].length > 60000) return null;
   const b = Buffer.from(m[1], 'base64'); if (b.length < 200 || b.length > 45000 || b[0] !== 0xff || b[1] !== 0xd8 || b[2] !== 0xff || b[b.length - 2] !== 0xff || b[b.length - 1] !== 0xd9) return null; return b;
 }
-const cgView = (g, me) => ({ id: g.id, name: g.name, desc: g.desc, goal: g.goal, base: g.base, kit: g.kit, time: g.time, grav: g.grav, speed: g.speed, limit: g.limit, target: g.target, author: g.authorName, plays: g.plays || 0, created: g.created, ver: g.ver || 0, mine: !!(me && me.k && g.author === me.k) });
+function cgCleanWorld(w) {
+  if (!w || typeof w !== 'object') return null; const o = { seed: (Number(w.seed) >>> 0) % 2147483647, show: !!w.show, edits: [], scripts: [] }, ed = Array.isArray(w.edits) ? w.edits : [];
+  for (let i = 0; i + 3 < ed.length && o.edits.length < 20000; i += 4) { const [x, y, z, id] = [ed[i], ed[i + 1], ed[i + 2], ed[i + 3]]; if (![x, y, z, id].every(Number.isInteger) || Math.abs(x) > 5000 || Math.abs(z) > 5000 || y < 0 || y > 63 || id < 0 || id > 97) continue; o.edits.push(x, y, z, id); }
+  const seen = new Set(); for (const s of (Array.isArray(w.scripts) ? w.scripts : []).slice(0, 30)) {
+    if (!s || ![s.x, s.y, s.z].every(Number.isInteger) || Math.abs(s.x) > 5000 || Math.abs(s.z) > 5000 || s.y < 0 || s.y > 63) continue; const key = s.x + ',' + s.y + ',' + s.z; if (seen.has(key)) continue; seen.add(key);
+    const code = String(s.code || '').replace(/[\u0000-\u0008\u000b-\u001f]/g, ' ').split('\n').slice(0, 80).map(l => l.slice(0, 120)).join('\n').slice(0, 2400); o.scripts.push({ x: s.x, y: s.y, z: s.z, code });
+  } return o;
+}
+const cgView = (g, me) => ({ hasWorld: !!g.world, show: !!(g.world && g.world.show), scripts: g.world ? g.world.scripts.length : 0, id: g.id, name: g.name, desc: g.desc, goal: g.goal, base: g.base, kit: g.kit, time: g.time, grav: g.grav, speed: g.speed, limit: g.limit, target: g.target, author: g.authorName, plays: g.plays || 0, created: g.created, ver: g.ver || 0, mine: !!(me && me.k && g.author === me.k) });
 const CG_ID = /^[a-f0-9]{8}$/;
 function cgHandle(me, m, now) {
   const err = reason => send(me, { t: 'cg_err', reason });
@@ -338,7 +424,7 @@ function cgHandle(me, m, now) {
     const list = Object.values(cgames).filter(g => !g.hidden && (!q || (g.name + ' ' + g.desc + ' ' + g.authorName).toLowerCase().includes(q))).sort(by).slice(0, 60).map(g => cgView(g, me));
     return send(me, { t: 'cg_list', games: list });
   }
-  if (m.t === 'cg_get') { const g = CG_ID.test(String(m.id)) && cgames[m.id]; return g && !g.hidden ? send(me, { t: 'cg_game', game: cgView(g, me) }) : err('That game no longer exists.'); }
+  if (m.t === 'cg_get') { const g = CG_ID.test(String(m.id)) && cgames[m.id]; if (!g || g.hidden) return err('That game no longer exists.'); const w = g.world ? { seed: g.world.seed, edits: g.world.edits, scripts: g.world.scripts, show: g.world.show } : undefined; return send(me, { t: 'cg_game', game: cgView(g, me), world: w }); }
   if (m.t === 'cg_publish') {
     if (!me.acct) return err('Log in with a username first.');
     if (now - (me.lastCg || 0) < 8000) return err('Slow down: wait a few seconds between publishes.'); me.lastCg = now;
@@ -352,7 +438,8 @@ function cgHandle(me, m, now) {
       let id; do id = crypto.randomBytes(4).toString('hex'); while (cgames[id]);
       g = cgames[id] = { id, author: me.k, authorName: me.name, created: now, plays: 0, reports: [], hidden: false, ver: 0 };
     }
-    Object.assign(g, def, { thumb: buf.toString('base64'), ver: (g.ver || 0) + 1 }); saveCg();
+    const world = m.world ? cgCleanWorld(m.world) : null; if (m.world && !world) return err('The world data is invalid.');
+    Object.assign(g, def, { thumb: buf.toString('base64'), ver: (g.ver || 0) + 1 }); if (world) g.world = world; else if (m.world === null) delete g.world; saveCg();
     return send(me, { t: 'cg_published', local: String(m.local || '').slice(0, 12), game: cgView(g, me) });
   }
   if (m.t === 'cg_delete') {
@@ -402,7 +489,7 @@ wss.on('connection', (ws, req) => {
       me.tok = Math.min(200, me.tok + (now - me.lastTok) * 0.12); me.lastTok = now; if (--me.tok < 0) return;
       let m; try { m = JSON.parse(raw); } catch (e) { return; }
       if (!m || typeof m.t !== 'string') return;
-      if (raw.length > 2048 && m.t !== 'cg_publish') return;
+      if (raw.length > 2048 && m.t !== 'cg_publish') return; if (raw.length > 330000) return;
 
       /* ---- join ---- */
       if (m.t === 'join') {
@@ -468,6 +555,8 @@ wss.on('connection', (ws, req) => {
       if (m.t === 'friend_cancel') return friendDrop(me, m.name, 'cancel');
       if (m.t === 'friend_remove') return friendDrop(me, m.name, 'remove');
 
+      if (m.t === 'friends_restore') { if (me.restored) return; me.restored = true; return friendsRestore(me, m.list); }
+      if (m.t.startsWith('party_')) return partyHandle(me, m, now);
       if (m.t.startsWith('cg_')) return cgHandle(me, m, now);
 
       /* ---- rooms ---- */
@@ -482,7 +571,7 @@ wss.on('connection', (ws, req) => {
         room.clients.forEach(c => { if (c.stage !== me.stage) return; send(me, { t: 'join', id: c.id, name: c.name, skin: skinOf(c), ranks: c.ranks, team: c.war ? c.war.team : undefined }); if (c.war && c.war.dead) send(me, { t: 'pdead', id: c.id, dead: true }); });
         if (!room.sw) room.edits.forEach((id, k) => { const [x, y, z] = k.split(',').map(Number); send(me, { t: 'b', x, y, z, id }); });
         room.clients.set(me.id, me); bcastRoom(me, { t: 'join', id: me.id, name: me.name, skin: skinOf(me), ranks: me.ranks, team: me.war ? me.war.team : undefined }); presence(me, true);
-        if (me.war) { send(me, { t: 'war_you', team: me.war.team }); warBroadcast(room); } if (room.sw) swBroadcast(room); return;
+        if (me.war) { send(me, { t: 'war_you', team: me.war.team }); warBroadcast(room); } if (room.sw) swBroadcast(room); partyFollow(me, mode); return;
       }
       if (m.t === 'bio') { if (me.acct) { me.acct.bio = String(m.text || '').replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, 140); saveDb(); send(me, { t: 'bio_ok', bio: me.acct.bio }); } return; }
       if (m.t === 'ping') return;
@@ -500,6 +589,7 @@ wss.on('connection', (ws, req) => {
         bcastRoom(me, { t: 'b', x: m.x, y: m.y, z: m.z, id: m.id });
       } else if (m.t === 'chat') {
         const text = String(m.text || '').trim().slice(0, 120); if (!text || now - me.lastChat < 400) return; me.lastChat = now;
+        if (/^\/p\s/i.test(text)) { const p = me.party && parties.get(me.party); if (!p) return send(me, { t: 'sys', text: 'You are not in a party. Invite a friend first.' }); const out = { t: 'chat', name: me.name, ranks: me.ranks, text: '[Party] ' + text.slice(3).trim() }; return p.members.forEach(k => send(byName.get(k), out)); }
         if (text[0] === '/') return command(me, text);
         bcastRoom(me, { t: 'chat', name: me.name, ranks: me.ranks, text });
       }
@@ -507,7 +597,7 @@ wss.on('connection', (ws, req) => {
   });
 
   ws.on('close', () => {
-    clearTimeout(me.timer); leaveRoom(me);
+    clearTimeout(me.timer); leaveRoom(me); if (me.party) partyRemove(me.k, 'disconnected');
     if (me.joined && byName.get(me.k) === me) { byName.delete(me.k); presence(me, false); }
   });
 });
@@ -542,4 +632,16 @@ function command(me, text) {
   const e = table[normName(cleanName(parts.join(' ')))]; reply(e ? `Rank key for ${e.name}: ${e.key}` : 'That user has no rank.');
 }
 
-server.listen(PORT, () => console.log(`Bloxen.io server listening on port ${PORT}`));
+async function remLoad() {
+  if (!REM) { console.warn('NOTE: UPSTASH_REDIS_REST_URL/TOKEN not set. Data is only saved to files, which reset on Render\'s free plan.'); return; }
+  try {
+    const [d, t, ids] = await remCmd([['GET', 'bloxen:db'], ['GET', 'bloxen:ranks'], ['GET', 'bloxen:cgids']]);
+    const swap = (target, src) => { for (const k of Object.keys(target)) delete target[k]; Object.assign(target, src || {}); };
+    if (d) { const o = JSON.parse(d); swap(accounts, o.accounts); swap(identities, o.identities); } else if (Object.keys(accounts).length) remSet('bloxen:db', db);
+    if (t) swap(table, JSON.parse(t)); else if (Object.keys(table).length) remSet('bloxen:ranks', table);
+    if (ids) { const list = JSON.parse(ids); for (let i = 0; i < list.length; i += 25) { const part = list.slice(i, i + 25), res = await remCmd(part.map(id => ['GET', 'bloxen:cg:' + id])); part.forEach((id, j) => { if (res[j]) { cgames[id] = JSON.parse(res[j]); cgSnap.set(id, res[j]); } }); } }
+    else if (Object.keys(cgames).length) cgRemoteSync();
+    console.log(`Loaded from Upstash: ${Object.keys(accounts).length} accounts, ${Object.keys(table).length} ranks, ${Object.keys(cgames).length} games.`);
+  } catch (e) { console.warn('Could not load from Upstash (using local files):', e.message); }
+}
+remLoad().then(() => server.listen(PORT, () => console.log(`Bloxen.io server listening on port ${PORT}`)));
