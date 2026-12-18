@@ -149,6 +149,7 @@ const NB = {
   93: { n: 'Snow Lantern', b: '#e8f4ff', p: 'lantern', a: '#ffe27a', glow: 1 }, 94: { n: 'Chimney Bricks', b: '#6a3a30', p: 'soot', a: '#2a2220' }, 95: { n: 'Fireplace', b: '#8a3a2a', p: 'fire', a: '#ff9a2a', glow: 1 },
   96: { n: 'Wreath Block', b: '#2a7a34', p: 'wreath', a: '#e02a2a' }
 };
+NB[97] = { n: 'Script Block', b: '#141c2a', p: 'script', a: '#6dff9a', glow: 1 };
 for (const k in NB) { BLOCKS[k] = NB[k].b; COL[k] = toRGB(NB[k].b); }
 const isGlowB = b => b === 12 || b === 37 || b === 36 || b === 58 || !!(NB[b] && NB[b].glow);
 function nbTexel(id, face, tu, tv) {
@@ -180,6 +181,7 @@ function nbTexel(id, face, tu, tv) {
     case 'lantern': return (edge || cx < 1 || cy < 1) ? '#7a6a50' : a;
     case 'soot': return (tv % 2 === 1 || (tu + ((tv >> 1) % 2 ? 2 : 0)) % 4 === 3) ? shadeHex(base, .6) : (r < .35 ? a : n(.06));
     case 'fire': if (!top && tu > 1 && tu < 6 && tv > 2 && tv < 7) return tv > 5 ? a : tv > 4 ? '#ffd23a' : '#14100e'; return n(.08);
+    case 'script': { const edge = tu === 0 || tu === 7 || tv === 0 || tv === 7; if (edge) return '#1f8a50'; const g = [[3, 2], [2, 3], [2, 4], [3, 5], [4, 2], [5, 3], [5, 4], [4, 5]]; return g.some(q => q[0] === tu && q[1] === tv) ? a : (tu + tv) % 2 ? '#101826' : '#141c2a'; }
     case 'wreath': return d > 3.9 ? '#14301a' : d > 1.6 ? (r < .12 ? a : shadeHex(base, .8 + r * .4)) : (tv === 6 && cx < 1.5 ? a : '#14301a');
   }
   return n();
@@ -200,7 +202,7 @@ const ORE = { 24: ['coal', 0], 25: ['rawiron', 1], 26: ['rawgold', 3], 27: ['dia
 /* ---------------- Items: food, materials, tools ---------------- */
 
 Object.assign(BNAMES, { 14: 'Water', 89: 'Lava' }); for (const k in NB) BNAMES[k] = NB[k].n;
-for (let k = 66; k <= 96; k++) { PLACEABLE.push(k); HARD[k] = k >= 83 && k <= 88 ? 2.2 : k === 89 ? 1 : .8; }
+for (let k = 66; k <= 97; k++) { PLACEABLE.push(k); HARD[k] = k >= 83 && k <= 88 ? 2.2 : k === 89 ? 1 : .8; }
 PLACEABLE.push(14, 89); HARD[14] = HARD[89] = 1;
 const ITEMS = {
   waterbucket: { n: 'Water Bucket', i: '🪣', bucket: 14 }, lavabucket: { n: 'Lava Bucket', i: '🪣', bucket: 89 },
@@ -253,7 +255,7 @@ const ihash = (a, b, c) => { let h = (a * 374761393 + b * 668265263 + c * 127412
 const ICON_CACHE = {};
 /* ----- block textures: returns a CSS colour for texel (tu,tv) in 0..7 on a 'top' or 'side' face ----- */
 function blockTexel(id, face, tu, tv) {
-  if (id >= 66 && id <= 96) return nbTexel(id, face, tu, tv);
+  if (id >= 66 && id <= 97) return nbTexel(id, face, tu, tv);
   if (id >= 61 && id <= 64) return blockTexel([7, 3, 8, 18][id - 61], face, tu, tv);
   if (id === 65) {
     if (face === 'top') return (tu >= 3 && tu <= 4 && tv >= 3 && tv <= 4) ? '#2a2a2e' : (tu === 5 && tv === 2) ? '#ffb020' : shadeHex('#a82820', .9 + ihash(65, tu, tv) * .2);
@@ -506,6 +508,7 @@ const NEWS_ART = {
 MODE_ART.stealpet = `<rect width="160" height="100" fill="#1d2a52"/>${rc(0, 74, 160, 26, '#f4f8ff')}${rc(8, 40, 6, 36, '#3a5a2a')}${rc(2, 52, 18, 12, '#2f7d32')}${rc(4, 40, 14, 12, '#3a9a40')}${rc(8, 32, 6, 8, '#3a9a40')}<text x="7" y="32" font-size="12" fill="#ffd23a">★</text>${fig('neko', 58, 62, 1.3, {})}${fig('frost', 112, 62, 1.3, { flip: 1, ra: -120 })}${rc(78, 56, 14, 10, '#ffb0c0')}${rc(88, 52, 8, 8, '#ffb0c0')}<text x="30" y="20" font-size="9" fill="#fff">❄</text><text x="120" y="24" font-size="9" fill="#fff">❄</text><text x="84" y="14" font-size="9" fill="#fff">❄</text>`;
 NEWS_ART.xmas = `<rect width="160" height="100" fill="#14224a"/>${rc(0, 76, 160, 24, '#f4f8ff')}${rc(70, 44, 8, 34, '#6b4a2b')}${rc(54, 56, 40, 12, '#2f7d32')}${rc(58, 42, 32, 14, '#3a9a40')}${rc(64, 30, 20, 12, '#48b050')}${rc(70, 22, 8, 8, '#48b050')}<text x="69" y="24" font-size="13" fill="#ffd23a">★</text>${rc(20, 66, 14, 12, '#e0302f')}${rc(26, 66, 2, 12, '#ffd23a')}${rc(112, 62, 16, 16, '#3a7be0')}${rc(119, 62, 2, 16, '#fff')}${fig('neko', 40, 76, .9, {})}${fig('frost', 130, 76, .9, { flip: 1 })}<text x="12" y="20" font-size="10" fill="#fff">❄</text><text x="132" y="18" font-size="10" fill="#fff">❄</text><text x="100" y="30" font-size="8" fill="#fff">❄</text><text x="40" y="38" font-size="8" fill="#fff">❄</text><rect x="0" y="94" width="160" height="6" fill="#ff6a1a" opacity=".55"/>`;
 NEWS_ART.potions = `<rect width="160" height="100" fill="#1a1440"/>${rc(0, 80, 160, 20, '#2a2a5a')}${[[28, '#46d8ff'], [58, '#ff3a4a'], [88, '#7dff5a'], [118, '#ffd23a']].map(([x, c]) => rc(x, 38, 16, 8, '#d8e8f0') + rc(x + 4, 28, 8, 12, '#8a6a3a') + rc(x - 4, 46, 24, 30, '#d8e8f0') + rc(x - 1, 54, 18, 20, c) + rc(x + 1, 56, 3, 14, '#fff')).join('')}<text x="20" y="22" font-size="10" fill="#fff">✨</text><text x="130" y="20" font-size="10" fill="#fff">✨</text>`;
+NEWS_ART.script = `<rect width="160" height="100" fill="#0d1420"/>${rc(0, 78, 160, 22, '#1d2a3e')}${rc(52, 28, 56, 50, '#141c2a')}${rc(52, 28, 56, 3, '#1f8a50')}${rc(52, 75, 56, 3, '#1f8a50')}${rc(52, 28, 3, 50, '#1f8a50')}${rc(105, 28, 3, 50, '#1f8a50')}<text x="58" y="62" font-size="34" font-family="monospace" font-weight="bold" fill="#6dff9a">&lt;/&gt;</text><text x="10" y="24" font-size="10" fill="#6dff9a" font-family="monospace">on click</text><text x="112" y="90" font-size="9" fill="#6dff9a" font-family="monospace">say Hi!</text>${fig('neko', 24, 80, .9, {})}${fig('wizard', 136, 80, .9, { flip: 1 })}`;
 const nart = k => `<div class="news-img"><svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice">${NEWS_ART[k] || MODE_ART[k] || MODE_ART.lobby}</svg></div>`;
 const getSkin = id => SKINS.find(s => s.id === id) || SKINS[0];
 const SHOP_SKINS = SKINS.filter(s => !s.hidden).sort((a, b) => a.price - b.price);
@@ -596,7 +599,7 @@ const ATL = 256, TILE_WHITE = 1000;
 const atlasCanvas = document.createElement('canvas'); atlasCanvas.width = atlasCanvas.height = ATL;
 (function () {
   const x = atlasCanvas.getContext('2d');
-  for (let id = 1; id <= 96; id++) for (let f = 0; f < 3; f++) {
+  for (let id = 1; id <= 97; id++) for (let f = 0; f < 3; f++) {
     const slot = id * 3 + f, ox = (slot % 32) * 8, oy = Math.floor(slot / 32) * 8;
     const tid = f === 2 && (id === 1 || id === 17 || id === 23) ? 2 : id, tface = f === 1 ? 'side' : 'top';
     for (let tv = 0; tv < 8; tv++) for (let tu = 0; tu < 8; tu++) { let c = '#ff00ff'; try { c = blockTexel(tid, tface, tu, tv); } catch (e) {} x.fillStyle = c; x.fillRect(ox + tu, oy + tv, 1, 1); }
@@ -883,7 +886,7 @@ function loadAround(px, pz, gr, mr) {
   for (let dx = -mr; dx <= mr; dx++) for (let dz = -mr; dz <= mr; dz++) { const ch = getChunk(pcx + dx, pcz + dz); if (ch && !ch.mesh) buildChunk(ch); }
 }
 function setBlock(x, y, z, b, remote) {
-  if (y < 0 || y >= H) return;
+  if (y < 0 || y >= H) return; const _old = G.cgBuild ? getB(x, y, z) : 0;
   const ch = getChunk(x >> 4, z >> 4);
   if (!ch) { if (remote && !G.fixed) { const k = ckey(x >> 4, z >> 4); if (!pending.has(k)) pending.set(k, []); pending.get(k).push([x & 15, y, z & 15, b]); } return; }
   ch.d[cidx(x & 15, y, z & 15)] = b; ch.edited = true; if (y > ch.maxY) ch.maxY = y; dirty.add(ch);
@@ -891,7 +894,7 @@ function setBlock(x, y, z, b, remote) {
   if (lx === 0) add(ch.cx - 1, ch.cz); if (lx === 15) add(ch.cx + 1, ch.cz);
   if (lz === 0) add(ch.cx, ch.cz - 1); if (lz === 15) add(ch.cx, ch.cz + 1);
   if (!remote && mpIn()) MP.ws.send(JSON.stringify({ t: 'b', x, y, z, id: b }));
-  fluidNote(x, y, z);
+  fluidNote(x, y, z); if (G.cgBuild && !remote) scRecord(x, y, z, b, _old);
 }
 function findSpawn() {
   let best = null;
@@ -1987,6 +1990,7 @@ function interact(dt) {
     else if (G.atkCd <= 0) { P.swing = 1; G.atkCd = .4; sfx('swing'); }
   }
   if (!mining) { G.mine = null; crack.visible = false; if (G.cracking) { G.cracking = false; mpSend({ t: 'crack', stop: 1 }); } }
+  if (mouse.right && G.placeCd <= 0 && hit && getB(hit.x, hit.y, hit.z) === 97) { G.placeCd = .4; mouse.right = false; scUse(hit); }
   if (mouse.right && G.placeCd <= 0 && !gun) {
     const k = G.hot[G.slot];
     if (typeof k === 'string' && !gun) { const fe = entInCrosshair(eye, dir, 3.6); if (fe && fe.kind === 'animal' && BREED_FOOD[fe.type] === k) { feedAnimal(fe, k); G.placeCd = .5; mouse.right = false; return; } }
@@ -2000,7 +2004,7 @@ function interact(dt) {
 }
 function mineBlock(h, dt) {
   const b = getB(h.x, h.y, h.z);
-  if (b === 13 || b === 36 || b === 37) return;
+  if (b === 13 || b === 36 || b === 37) return; if (b === 97 && !G.cgBuild) return;
   if (G.mode === 'bedwars' && b === 20) { if (G.atkCd <= 0) { toast("That's your own bed!"); G.atkCd = .6; } return; }
   let M = G.mine;
   if (!M || M.x !== h.x || M.y !== h.y || M.z !== h.z) M = G.mine = { x: h.x, y: h.y, z: h.z, p: 0, s: 0, b, noDrop: false };
@@ -2149,6 +2153,7 @@ function eat(k) {
   startUseAnim(.9); P.food = Math.min(20, P.food + f.f); P.hp = Math.min(20, P.hp + f.f * .4); takeItem(k); sfx('eat'); toast(`😋 ${f.i} +${f.f}`, 900);
 }
 function placeBlock(h, sel) {
+  if (sel === 97 && !G.cgBuild) { G.placeCd = 1; toast('📜 Script Blocks only work while building a custom game: Custom Games → My Games → 🛠️ Build.', 4500); return; }
   if (G.finite && !(G.inv[sel] > 0)) return;
   let x = h.x + h.nx, y = h.y + h.ny, z = h.z + h.nz;
   if (isPlant(getB(h.x, h.y, h.z))) { x = h.x; y = h.y; z = h.z; }
@@ -2193,7 +2198,7 @@ function swGo(m) {
   const D = G.D = generateFixed('skywars', m.map); processDirty(0, 0, 9999);
   const sl = D.sw.slots[m.slot % D.sw.slots.length]; G.spawn.set(sl[0], sl[1], sl[2]); P.pos.copy(G.spawn); P.vel.set(0, 0, 0);
   P.yaw = Math.atan2(sl[0] - 32, sl[2] - 32); P.pitch = 0; P.hp = 20; P.food = 20; P.dead = false; P.hurtCd = 1; $('#hurt').classList.remove('on');
-  G.build = true; G.finite = true; G.hot = Array(9).fill(null); G.inv = {}; G.fx = {}; G.slot = 0; G.mapName = D.mapName; setDaylight(D.day); applyFog();
+  G.build = true; G.finite = true; G.hot = Array(9).fill(null); G.inv = {}; G.fx = {}; G.cgBuild = false; G.cgDef = null; G.cgOwner = false; G.cgScripts = new Map(); G.cgRuns = []; G.scriptOpen = false; G.slot = 0; G.mapName = D.mapName; setDaylight(D.day); applyFog();
   skywarsLoot(m.seed); Object.assign(S, { stage: 'game', protT: m.prot || 5, lastC: 0, total: m.n, alive: m.n, lastBy: '' }); G.freeze = true;
   refreshHotbar(); refreshHud(); sfx('go'); toast(`🏝️ ${D.mapName} — ${m.n} players. Loot the chests, then fight!`, 3800);
 }
@@ -2315,7 +2320,7 @@ function netMsg(m, ws, nm, key) {
     MP.joined = true; MP.joinedName = m.name; MP.joinedKey = key; MP.denied = ''; myRanks = m.ranks || []; save.name = m.name;
     if (m.token) save.tokens[nameKey(m.name)] = m.token; persist(); nameIn.value = save.name; previewName();
     if (m.joined) { MP.joinedAt = m.joined; if (!save.joined || m.joined < save.joined) { save.joined = m.joined; } } if (m.bio) save.bio = m.bio; else if (save.bio) mpSend({ t: 'bio', text: save.bio });
-    MP.providers = m.providers || {}; MP.links = m.links || {}; setFriends(m.friends); MP.max = m.max || 100; netNote();
+    MP.providers = m.providers || {}; MP.links = m.links || {}; MP.party = null; MP.restoreSent = false; setFriends(m.friends); friendsBackup((m.friends || {}).friends); MP.max = m.max || 100; netNote();
     if (G.state === 'playing' && save.skin === 'vip' && !canVip()) save.skin = 'rookie';
     if (MP.pending) { sendPlay(MP.pending); MP.pending = null; }
     if (myRanks.length && G.state === 'playing') chatSys('You joined as ' + rankText(myRanks) + '.');
@@ -2340,7 +2345,8 @@ function netMsg(m, ws, nm, key) {
   else if (m.t.startsWith('war') || m.t === 'pdead') warMsg(m);
   else if (m.t.startsWith('cg_')) cgNet(m);
   /* friends */
-  else if (m.t === 'friends') { setFriends(m); }
+  else if (m.t.startsWith('party')) partyNet(m);
+  else if (m.t === 'friends') { setFriends(m); friendsBackup(m.friends); }
   else if (m.t === 'presence') { const f = MP.friends.find(x => nameKey(x.name) === nameKey(m.name)); if (f) { f.online = m.online; f.mode = m.mode; f.ranks = m.ranks || f.ranks; renderFriends(); } }
   else if (m.t === 'friend_req') toast(`👥 ${m.from} sent you a friend request!`, 4500);
   else if (m.t === 'friend_err') { frMsg(m.reason); toast('👥 ' + m.reason, 3500); }
@@ -2407,7 +2413,7 @@ function startGameNow(m, multi, cg) {
   Object.assign(G, { state: 'playing', paused: false, invOpen: false, furnOpen: false, chestOpen: false, practice: false, kills: 0, chests: {}, fuses: [], orbs: [], orbCd: 0, hideUI: false, wSprint: false, boat: null, boatOut: 0, boost: 0, cg: null, cgT: 0, cgDone: false, spMul: 1, lockA: null, gunCd: 0, trig: false, zoom: false, time: 0, slot: 0, third: false, earned: 0, kills: 0, blueBed: true, redBed: true, respawn: [], spawnCd: 0, spawnT: 0, timer: 120, infTick: 6, won: false, label: '', under: false, unT: 2, skyA: 1.2, mine: null, fuel: 0, freeze: false, dayFixed: 1, hs: null, ob: null, pk: null, lobby: null, D: null, mapName: '', amb: 3 });
   $('#underwater').classList.remove('on'); $('#blind').classList.remove('on'); setBig('');
   P.vel.set(0, 0, 0); P.gmul = 1; P.crouch = false; P.crouchT = 0; P.sprint = false; P.yaw = 0; P.pitch = 0; P.hp = 20; P.food = 20; P.dead = false; P.flying = false; P.hurtCd = 0; P.roll = 0; P.swing = 0; $('#hurt').classList.remove('on');
-  G.hot = Array(9).fill(null); G.inv = {}; G.fx = {};
+  G.hot = Array(9).fill(null); G.inv = {}; G.fx = {}; G.cgBuild = false; G.cgDef = null; G.cgOwner = false; G.cgScripts = new Map(); G.cgRuns = []; G.scriptOpen = false;
   if (m === 'creative') { G.finite = false; G.hot = [7, 3, 2, 1, 4, 5, 28, 8, 12]; }
   else if (m === 'survival' || m === 'peaceful' || m === 'oneblock') { G.finite = true; G.inv = { 7: 24, bread: 2, pick1: 1 }; G.hot[0] = 'pick1'; G.hot[1] = 7; G.hot[2] = 'bread'; }
   else if (m === 'war') { G.finite = false; G.hot = ['pistol', 'smg', 'rifle', 'shotgun', 'sniper', null, null, null, null]; }
@@ -2440,7 +2446,7 @@ function startGameNow(m, multi, cg) {
     if (m === 'stealpet') spStart();
     if (m === 'infection') for (let i = 0; i < 3; i++) spawnZombieFixed(10);
   } else {
-    SEED = multi ? 20261201 : Math.floor(Math.random() * 1e6);
+    SEED = cg && cg.world ? cg.world.seed : multi ? 20261201 : Math.floor(Math.random() * 1e6); scLoad(cg && cg.world);
     const sp = findSpawn(); loadAround(sp.x, sp.z, 3, 2);
     const ps = pickSpawn(sp.x, sp.z); G.spawn.set(ps.x + .5, ps.y + 1.01, ps.z + .5);
     setDaylight(1); for (let i = 0; i < 40; i++) spawnAnimalNear(true);
@@ -2498,6 +2504,7 @@ function clearEnts() {
   mpLeave();
 }
 function quitToMenu() {
+  if (G.cgBuild && G.cgEd && G.cgEd.size + G.cgScripts.size > 0 && confirm('Save your build before leaving?')) scSaveBuild();
   bankCoins(); G.fx = {}; fxHud.style.display = 'none'; G.cg = null; G.lockA = null; G.spMul = 1; P.gmul = 1; G.state = 'menu'; if (!IS_TOUCH) document.exitPointerLock();
   clearEnts(); resetWorld(); closeAllPanels(); if (playerModel) { scene.remove(playerModel); playerModel = null; }
   G.paused = false; G.under = false; G.skyA = 1.2; G.freeze = false; G.mode = 'survival'; $('#underwater').classList.remove('on'); $('#blind').classList.remove('on'); $('#hurt').classList.remove('on'); setBig('');
@@ -2515,6 +2522,7 @@ function pauseGame() { if (G.state !== 'playing' || G.paused) return; G.paused =
 
 /* ---------------- Keyboard / mouse input ---------------- */
 addEventListener('keydown', e => {
+  if (G.scriptOpen) return;
   if (G.chatOpen) { if (e.code === 'Enter') { e.preventDefault(); closeChat(true); } else if (e.code === 'Escape') closeChat(false); return; }
   keys[e.code] = true;
   if (G.state !== 'playing') return;
@@ -2551,7 +2559,7 @@ addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('wheel', e => { if (G.state !== 'playing' || G.paused) return; G.slot = (G.slot + (e.deltaY > 0 ? 1 : 8)) % 9; refreshHotbar(); flashItem(); }, { passive: true });
 document.addEventListener('pointerlockchange', () => {
   G.locked = document.pointerLockElement === canvas;
-  if (!G.locked && G.state === 'playing' && !G.invOpen && !G.furnOpen && !G.chestOpen && !G.chatOpen && !loadingOn && !IS_TOUCH) { G.paused = true; mouse.left = mouse.right = false; show('#pause'); }
+  if (!G.locked && G.state === 'playing' && !G.invOpen && !G.furnOpen && !G.chestOpen && !G.chatOpen && !G.scriptOpen && !loadingOn && !IS_TOUCH) { G.paused = true; mouse.left = mouse.right = false; show('#pause'); }
 });
 $('#resumeBtn').onclick = () => { hide('#pause'); G.paused = false; if (!IS_TOUCH) canvas.requestPointerLock(); };
 $('#quitBtn').onclick = quitToMenu;
@@ -2780,7 +2788,7 @@ function startWar(team) { if (!MP.joined) { refreshStatusUi(); return; } hide('#
 $('#teamRed').onclick = () => startWar('red'); $('#teamBlue').onclick = () => startWar('blue'); $('#teamClose').onclick = () => hide('#teams');
 $('#playBtn').onclick = () => playMode(G.selMode);
 $('#friendsBtn').onclick = () => openModal('friends');
-$('#petsBtn').onclick = () => openModal('pets');
+$('#petsBtn').onclick = () => openModal('pets'); $('#partyBtn').onclick = () => openModal('friends'); $('#pSaveBuild').onclick = () => scSaveBuild();
 $('#wheelBtn2').onclick = () => openModal('wheel');
 $('#pFriends').onclick = () => openModal('friends');
 
@@ -2812,6 +2820,7 @@ function openModal(key) {
   else if (key === 'wheel') { buildWheel(body); }
   else if (key === 'news') {
     body.innerHTML = `
+      <div class="news-item">${nart('script')}<b>📜 Script Blocks, Parties &amp; account fix</b><br><small>Dec 18, 2026</small><p><b>Script Block</b> (new block): code your custom games! In My Games press <b>🛠️ Build</b>, place a Script Block, and Crouch + right-click it to write a script — say messages, give items, teleport, set blocks, add potion effects, count points, win the game… You can let other players see your code, or turn that off. <b>Parties:</b> invite a friend from the Friends menu (🎉 Invite), and when the leader starts a game everyone in the party gets a Join button. Chat privately with /p. <b>Account fix:</b> friends are now backed up on your device and rebuilt automatically if the server ever loses its data.</p></div>
       <div class="news-item">${nart('potions')}<b>🧪 Potions, Steal a Pet bases &amp; 3D thumbnails</b><br><small>Dec 16, 2026</small><p><b>8 potions</b> you can drink: Speed, Jump Boost, Regeneration, Healing, Fire Resistance (swim in lava!), Strength, Night Vision and Haste. Craft them, or find them in chests. <b>Steal a Pet</b> now has real bases with walls and coloured floors, plus a <b>red conveyor</b> that pets ride through an entrance gate and out of an exit gate. The game-mode pictures are now <b>3D</b> — hover over one to see it turn.</p></div>
       <div class="news-item">${nart('xmas')}<b>🎄 THE CHRISTMAS UPDATE — our biggest ever!</b><br><small>Dec 16, 2026</small><p><b>Steal a Pet</b> (new mode): buy pets from the belt, earn coins every second, and steal pets from the rival bases — but they will steal yours too! <b>Pets:</b> 23 collectable pets in 6 rarities (Kitty to Inferno Hound); equip one to follow you. <b>Spin the Wheel:</b> watch 2 ads for a spin — BloxenCoins and rare pets. <b>Snow &amp; rain</b> in Survival, Creative and Peaceful. <b>31 new blocks</b> (presents, candy canes, ice bricks, Christmas trees and more). <b>Flowing water &amp; lava</b>, water and lava buckets, and <b>THE INFERNO</b> — dig straight down to find a huge lava cavern full of treasure!</p></div>
       <div class="news-item">${nart('breed')}<b>🐄 Breeding, new badges, profiles &amp; faster connecting</b><br><small>Dec 13, 2026</small><p>Mob breeding: right-click two cows or sheep with wheat (pigs: carrot, chickens: wheat) and a baby is born that grows up. You can now see other players break blocks (cracks, arm swings and break particles). New pixel-art rank badges: the Owner now wears the Developer badge and Verified has a new seal. Tap your username button to open your profile with your skin, join date and a bio. The server connection is faster: it wakes the sleeping server right away and retries every second or two.</p></div>
@@ -2872,10 +2881,10 @@ const modeName = id => { if (String(id).startsWith('custom:')) return '🎮 Cust
 function buildFriends(body) {
   if (!MULTIPLAYER_URL) { body.innerHTML = '<p>👥 Friends need the game server.</p><p class="fr-msg">' + esc(netStatus().text) + '</p>'; return; }
   body.innerHTML = `<p id="frStatus" class="fr-status"></p><div class="fr-add"><input id="frInput" maxlength="16" autocomplete="off" placeholder="Type a username to add"><button id="frAdd" class="btn sm ok">Add</button></div>
-    <p id="frMsg" class="fr-msg"></p><div id="frList" class="fr-list"></div><small id="frCount"></small>`;
+    <div id="partyBox" class="party-box"></div><p id="frMsg" class="fr-msg"></p><div id="frList" class="fr-list"></div><small id="frCount"></small>`;
   const go = () => { const v = $('#frInput').value.trim(); if (!v) return; if (!MP.joined) { frMsg('⚠️ ' + netStatus().text); netConnect(); return; } mpSend({ t: 'friend_add', name: v }); $('#frInput').value = ''; };
   $('#frAdd').onclick = go; $('#frInput').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
-  refreshStatusUi(); renderFriends();
+  refreshStatusUi(); renderParty(); renderFriends();
 }
 function refreshStatusUi() {
   const st = netStatus(), f = $('#frStatus');
@@ -2890,14 +2899,15 @@ function renderFriends() {
   rows.push('<div class="fr-sec">Friends</div>');
   const fs = MP.friends.slice().sort((a, b) => (b.online - a.online) || a.name.localeCompare(b.name));
   if (!fs.length) rows.push('<div class="fr-row"><span class="nm" style="opacity:.6">No friends yet. Add someone by username!</span></div>');
-  fs.forEach(f => rows.push(`<div class="fr-row"><i class="dot ${f.online ? 'on' : ''}"></i><span class="nm">${nameHtml(f.name, f.ranks)}</span><span class="st">${f.online ? (f.mode ? 'Online · ' + esc(modeName(f.mode)) : 'Online') : '(Offline)'}</span>${f.online && f.mode ? `<button class="btn sm ok" data-a="join" data-m="${esc(f.mode)}">Join</button>` : ''}<button class="btn sm no" data-a="rm" data-n="${esc(f.name)}" title="Remove">✕</button></div>`));
+  fs.forEach(f => rows.push(`<div class="fr-row"><i class="dot ${f.online ? 'on' : ''}"></i><span class="nm">${nameHtml(f.name, f.ranks)}</span><span class="st">${f.online ? (f.mode ? 'Online · ' + esc(modeName(f.mode)) : 'Online') : '(Offline)'}</span>${f.online && f.mode ? `<button class="btn sm ok" data-a="join" data-m="${esc(f.mode)}">Join</button>` : ''}${f.online && (!MP.party || amLeader()) && !(MP.party && MP.party.members.some(m => nameKey(m.name) === nameKey(f.name))) ? `<button class="btn sm" data-a="inv" data-n="${esc(f.name)}">🎉 Invite</button>` : ''}<button class="btn sm no" data-a="rm" data-n="${esc(f.name)}" title="Remove">✕</button></div>`));
   if (MP.reqOut.length) { rows.push('<div class="fr-sec">Sent requests</div>'); MP.reqOut.forEach(n => rows.push(`<div class="fr-row"><span class="nm">${esc(n)}</span><span class="st">Pending</span><button class="btn sm no" data-a="can" data-n="${esc(n)}">Cancel</button></div>`)); }
   el.innerHTML = rows.join(''); $('#frCount').textContent = `${MP.friends.length}/${MP.max} friends`;
   el.querySelectorAll('button[data-a]').forEach(b => b.onclick = () => {
     const a = b.dataset.a, n = b.dataset.n;
     if (a === 'acc') mpSend({ t: 'friend_accept', name: n }); else if (a === 'dec') mpSend({ t: 'friend_decline', name: n });
     else if (a === 'can') mpSend({ t: 'friend_cancel', name: n });
-    else if (a === 'rm') { if (confirm(`Remove ${n} from your friends?`)) mpSend({ t: 'friend_remove', name: n }); }
+    else if (a === 'inv') mpSend({ t: 'party_invite', name: n });
+    else if (a === 'rm') { if (confirm(`Remove ${n} from your friends?`)) { mpSend({ t: 'friend_remove', name: n }); save.fb = (save.fb || []).filter(x => nameKey(x) !== nameKey(n)); persist(); } }
     else if (a === 'join') { hide('#modal'); joinFriend(b.dataset.m); }
   });
 }
@@ -2997,7 +3007,7 @@ function cgCard(g, kind) {
   const src = kind === 'pub' ? `${CG_HTTP}/cg/${g.id}.jpg?v=${g.ver || 0}` : g.thumb || '';
   const acts = kind === 'pub'
     ? `<button class="btn sm ok" data-a="play" data-id="${g.id}">▶ Play</button>${g.mine ? `<button class="btn sm no" data-a="del" data-id="${g.id}">Delete</button>` : `<button class="btn sm" data-a="report" data-id="${g.id}" title="Report">🚩</button>`}`
-    : `<button class="btn sm ok" data-a="lplay" data-id="${g.id}">▶ Play</button><button class="btn sm" data-a="edit" data-id="${g.id}">✏️ Edit</button>${g.sid ? `<button class="btn sm" data-a="pub" data-id="${g.id}">⟳ Update</button><button class="btn sm" data-a="unpub" data-id="${g.id}">Unpublish</button>` : `<button class="btn sm blue" data-a="pub" data-id="${g.id}">🌍 Publish</button>`}<button class="btn sm no" data-a="ldel" data-id="${g.id}">🗑</button>`;
+    : `<button class="btn sm ok" data-a="lplay" data-id="${g.id}">▶ Play</button><button class="btn sm" data-a="edit" data-id="${g.id}">✏️ Edit</button>${['creative', 'survival', 'peaceful'].includes(g.base) ? `<button class="btn sm" data-a="build" data-id="${g.id}">🛠️ Build${g.world ? ' (' + g.world.scripts.length + ' 📜)' : ''}</button>` : ''}${g.sid ? `<button class="btn sm" data-a="pub" data-id="${g.id}">⟳ Update</button><button class="btn sm" data-a="unpub" data-id="${g.id}">Unpublish</button>` : `<button class="btn sm blue" data-a="pub" data-id="${g.id}">🌍 Publish</button>`}<button class="btn sm no" data-a="ldel" data-id="${g.id}">🗑</button>`;
   return `<div class="cg-card"><div class="cg-img"><img class="cg-th" alt="" loading="lazy" src="${esc(src)}"></div><div class="cg-b"><b>${esc(g.name)}</b><small>${kind === 'pub' ? `by ${esc(g.author)} · ▶ ${g.plays || 0}` : (g.sid ? '🌍 Published' : '📁 Only on this device')}</small><p>${esc(g.desc || g.goal || '')}</p><div class="cg-chips">${cgChips(g)}</div><div class="cg-act">${acts}</div></div></div>`;
 }
 function renderCg() {
@@ -3018,26 +3028,27 @@ function cgSave(publish) {
 }
 function cgPublish(g) {
   if (!MULTIPLAYER_URL || !MP.joined) { cgMsg('Publishing needs the game server: ' + netStatus().text, true); netConnect(); return; }
-  const def = cgClean(g); mpSend({ t: 'cg_publish', id: g.sid || undefined, local: g.id, def, thumb: g.thumb }); cgMsg('Publishing…', false);
+  const def = cgClean(g); mpSend({ t: 'cg_publish', id: g.sid || undefined, local: g.id, def, thumb: g.thumb, world: g.world }); cgMsg('Publishing…', false);
 }
 function cgAct(a, id) {
   const mine = cgMine().find(x => x.id === id), pub = CG.list.find(x => x.id === id);
-  if (a === 'play' && pub) startCustomGame(Object.assign({}, pub, { sid: pub.id }));
+  if (a === 'play' && pub) { if (pub.hasWorld) mpSend({ t: 'cg_get', id: pub.id }); else startCustomGame(Object.assign({}, pub, { sid: pub.id })); }
   else if (a === 'report' && pub) { if (confirm('Report this game as inappropriate?')) mpSend({ t: 'cg_report', id }); }
   else if (a === 'del' && pub) { if (confirm('Delete your published game?')) mpSend({ t: 'cg_delete', id }); }
   else if (a === 'lplay' && mine) startCustomGame(Object.assign({}, mine));
   else if (a === 'edit' && mine) cgOpenForm(mine);
+  else if (a === 'build' && mine) startCustomGame(Object.assign({}, mine), { build: true });
   else if (a === 'pub' && mine) cgPublish(mine);
   else if (a === 'unpub' && mine) { if (mine.sid && confirm('Remove this game from the community list?')) mpSend({ t: 'cg_delete', id: mine.sid }); }
   else if (a === 'ldel' && mine) { if (confirm('Delete this game from your device?')) { if (mine.sid && MP.joined) mpSend({ t: 'cg_delete', id: mine.sid }); save.cgs = cgMine().filter(x => x.id !== id); persist(); renderCg(); } }
 }
-function startCustomGame(d) {
+function startCustomGame(d, opt) {
   if (G.state !== 'playing' && !commitName()) { cgMsg('Pick a valid username on the main menu first.', true); return; }
-  audio(); const cg = Object.assign(cgClean(d), { id: d.id, sid: d.sid, ver: d.ver, author: d.author || save.name, thumb: d.thumb });
-  const multi = !!(MULTIPLAYER_URL && cg.sid && MP.joined);
+  audio(); const cg = Object.assign(cgClean(d), { id: d.id, sid: d.sid, ver: d.ver, author: d.author || save.name, thumb: d.thumb, world: d.world, build: !!(opt && opt.build) });
+  const multi = !!(MULTIPLAYER_URL && cg.sid && MP.joined) && !cg.build;
   hide('#cg'); hide('#pause'); hide('#modal'); if (!IS_TOUCH) canvas.requestPointerLock();
   if (G.state === 'playing') mpLeave();
-  startGame(cg.base, multi, cg);
+  startGame(cg.build ? 'creative' : cg.base, multi, cg);
 }
 function cgNet(m) {
   if (m.t === 'cg_list') { CG.list = m.games || []; CG.loading = false; CG.loaded = true; renderCg(); }
@@ -3045,7 +3056,7 @@ function cgNet(m) {
     const g = cgMine().find(x => x.id === m.local); if (g) { g.sid = m.game.id; g.ver = m.game.ver; persist(); }
     cgMsg('🌍 Published! Everyone can find it in the Community tab.', false); CG.loaded = false; renderCg();
   }
-  else if (m.t === 'cg_game') startCustomGame(Object.assign({}, m.game, { sid: m.game.id }));
+  else if (m.t === 'cg_game') startCustomGame(Object.assign({}, m.game, { sid: m.game.id, world: m.world }));
   else if (m.t === 'cg_deleted') {
     CG.list = CG.list.filter(x => x.id !== m.id); cgMine().forEach(g => { if (g.sid === m.id) { delete g.sid; delete g.ver; } }); persist(); cgMsg('Removed from the community list.', false); renderCg();
   }
@@ -3053,6 +3064,8 @@ function cgNet(m) {
   else if (m.t === 'cg_info') { cgMsg(m.text, false); toast('🎮 ' + m.text, 2500); }
 }
 function applyCustom(cg) {
+  G.cgOwner = String(cg.id || '').startsWith('L') || cg.author === save.name;
+  if (cg.build) { G.cgBuild = true; G.cgDef = cg; G.cg = null; G.cgShow = !!(cg.world && cg.world.show); refreshHotbar(); toast('🛠️ Build mode! Find the 📜 Script Block in your inventory. Crouch + right-click a script block to edit it. Pause menu → 💾 Save build.', 8000); return; }
   G.cg = cg; G.cgT = cg.limit || 0; G.cgDone = false; G.spMul = CG_SPEED[cg.speed] || 1; P.gmul = CG_GRAV[cg.grav] || 1;
   if (CG_TIME[cg.time] != null) { G.lockA = CG_TIME[cg.time]; G.skyA = G.lockA; setDaylight(clamp(0.62 + Math.sin(G.lockA) * 0.6, 0.25, 1)); }
   const kit = CG_KITS[cg.kit];
@@ -3530,6 +3543,208 @@ function fxTick(dt) {
   if ((G.fxHT = (G.fxHT || 0) - dt) <= 0 || !any) { G.fxHT = .25; fxHud.innerHTML = html; fxHud.style.display = html && !G.hideUI ? '' : 'none'; }
 }
 
+
+/* ---------------- Script Blocks (a tiny, safe scripting language for custom games) ---------------- */
+const SCRIPT_HELP = `A script is a list of triggers (on ...) with commands under each one.
+
+TRIGGERS
+ on click          when a player right-clicks the block
+ on touch          when a player steps on or against the block
+ on start          once, when the game begins
+ on timer 10       every 10 seconds
+
+COMMANDS
+ say <text>        chat message           title <text>   big text
+ give <item> [n]   e.g. give diamond 3    heal <n>  /  damage <n>
+ tp <x> <y> <z>    teleport the player    effect <speed|jump|regen|fire|strength|night|haste> [seconds]
+ setblock <x> <y> <z> <block>  (within 64 blocks of this one, "air" removes)
+ sound <coin|hit|win|jump>     wait <seconds>      time <day|sunset|night>
+ set <var> <n>   add <var> <n>   (variables are shared by all script blocks)
+ if <var> <op> <n> ... else ... end    (op: == != < <= > >=; hp and kills work too)
+ repeat <n> ... end                    win [text]   lose [text]
+ cooldown <seconds>   once
+
+EXAMPLE
+ on touch
+ once
+ add coins 1
+ say You found a coin!
+ if coins >= 3
+   title You win!
+   win Collected 3 coins!
+ end`;
+const SC_EFFECTS = { speed: 'speed', jump: 'jump', regen: 'regen', fire: 'fire', strength: 'str', str: 'str', night: 'night', haste: 'haste' };
+const SC_SOUNDS = ['coin', 'hit', 'win', 'jump', 'place', 'eat', 'swing'];
+const scKey = (x, y, z) => x + ',' + y + ',' + z;
+function scItem(w) {
+  w = String(w || '').toLowerCase().replace(/[^a-z0-9]/g, ''); if (!w) return null; if (w === 'air') return 0;
+  if (/^\d+$/.test(w)) { const n = +w; return n >= 1 && n <= 97 && n !== 97 && (BNAMES[n] || BLOCKS[n]) ? n : null; }
+  for (const k in ITEMS) if (k.toLowerCase() === w || String(ITEMS[k].n).toLowerCase().replace(/[^a-z0-9]/g, '') === w) return k;
+  for (const id in BNAMES) if (+id !== 97 && String(BNAMES[id]).toLowerCase().replace(/[^a-z0-9]/g, '') === w) return +id;
+  return null;
+}
+function scParse(code) {
+  const lines = String(code || '').split('\n').map((t, i) => [i + 1, t.replace(/#.*$/, '').trim()]).filter(l => l[1]), prog = { click: null, touch: null, start: null, timers: [], cd: .6, once: false };
+  let i = 0; const bad = (n, m) => { throw new Error(`Line ${n}: ${m}`); }, num = (n, w, lo, hi) => { const v = w === undefined || w === '' ? NaN : Number(w); if (!isFinite(v) || v < lo || v > hi) bad(n, w === undefined ? `this command needs a number from ${lo} to ${hi}.` : `"${w}" must be a number from ${lo} to ${hi}.`); return v; };
+  function block(top) {
+    const ops = [];
+    while (i < lines.length) {
+      const [n, t] = lines[i], p = t.split(/\s+/), c = p[0].toLowerCase(), rest = t.slice(p[0].length).trim();
+      if (top && c === 'on') return ops; if (c === 'end' || c === 'else') { if (top) bad(n, `"${c}" without a matching "if" or "repeat".`); return ops; } i++;
+      switch (c) {
+        case 'say': case 'title': if (!rest) bad(n, `${c} needs some text.`); ops.push({ c, s: rest.slice(0, 100) }); break;
+        case 'give': { const k = scItem(p[1]); if (k === null || k === 0) bad(n, `Unknown item "${p[1] || ''}".`); ops.push({ c, k, n: p[2] ? num(n, p[2], 1, 64) : 1 }); break; }
+        case 'heal': case 'damage': ops.push({ c, n: num(n, p[1], 1, 20) }); break;
+        case 'tp': ops.push({ c, x: num(n, p[1], -5000, 5000), y: num(n, p[2], 1, 62), z: num(n, p[3], -5000, 5000) }); break;
+        case 'setblock': { const k = scItem(p.slice(4).join('')); if (k === null || typeof k !== 'number') bad(n, `Unknown block "${p.slice(4).join(' ')}".`); ops.push({ c, x: num(n, p[1], -5000, 5000), y: num(n, p[2], 0, 63), z: num(n, p[3], -5000, 5000), b: k }); break; }
+        case 'effect': { const e = SC_EFFECTS[String(p[1] || '').toLowerCase()]; if (!e) bad(n, 'effect must be speed, jump, regen, fire, strength, night or haste.'); ops.push({ c, e, s: p[2] ? num(n, p[2], 1, 300) : 30 }); break; }
+        case 'sound': if (!SC_SOUNDS.includes(String(p[1]).toLowerCase())) bad(n, 'sound must be ' + SC_SOUNDS.join(', ') + '.'); ops.push({ c, s: p[1].toLowerCase() }); break;
+        case 'wait': ops.push({ c, n: num(n, p[1], .05, 10) }); break;
+        case 'time': if (!['day', 'sunset', 'night'].includes(String(p[1]).toLowerCase())) bad(n, 'time must be day, sunset or night.'); ops.push({ c, s: p[1].toLowerCase() }); break;
+        case 'set': case 'add': if (!/^[a-z_][a-z0-9_]{0,15}$/i.test(p[1] || '')) bad(n, 'Give the variable a name, like coins.'); ops.push({ c, v: p[1].toLowerCase(), n: num(n, p[2], -100000, 100000) }); break;
+        case 'win': case 'lose': ops.push({ c, s: rest.slice(0, 80) }); break;
+        case 'cooldown': prog.cd = num(n, p[1], 0, 600); break;
+        case 'once': prog.once = true; break;
+        case 'repeat': { const cnt = num(n, p[1], 1, 20), body = block(false); if (i >= lines.length || !/^end$/i.test(lines[i][1])) bad(n, '"repeat" needs a matching "end".'); i++; ops.push({ c, n: cnt, a: body }); break; }
+        case 'if': {
+          if (!/^[a-z_][a-z0-9_]{0,15}$/i.test(p[1] || '') || !['==', '!=', '<', '<=', '>', '>='].includes(p[2])) bad(n, 'Use: if <variable> <==|!=|<|<=|>|>=> <number>'); const o = { c, v: p[1].toLowerCase(), op: p[2], n: num(n, p[3], -100000, 100000), a: block(false), b: null };
+          if (i < lines.length && /^else$/i.test(lines[i][1])) { i++; o.b = block(false); } if (i >= lines.length || !/^end$/i.test(lines[i][1])) bad(n, '"if" needs a matching "end".'); i++; ops.push(o); break;
+        }
+        default: bad(n, `Unknown command "${p[0]}". Open the command list for help.`);
+      }
+    }
+    return ops;
+  }
+  while (i < lines.length) {
+    const [n, t] = lines[i], p = t.split(/\s+/); if (p[0].toLowerCase() !== 'on') bad(n, 'Start with a trigger: on click, on touch, on start or on timer 10.'); const k = (p[1] || '').toLowerCase(); i++;
+    if (!['click', 'touch', 'start', 'timer'].includes(k)) bad(n, 'Trigger must be click, touch, start or timer.'); const ops = block(true);
+    if (k === 'timer') prog.timers.push({ n: num(n, p[2], 1, 3600), ops, t: 0 }); else prog[k] = (prog[k] || []).concat(ops);
+  }
+  return prog;
+}
+G.cgScripts = new Map(); G.cgEd = new Map(); G.cgRuns = []; G.cgVars = {};
+function scVal(v) { return v === 'hp' ? P.hp : v === 'kills' ? (G.kills || 0) : (G.cgVars[v] || 0); }
+function* scExec(ops, sc, st) {
+  for (const o of ops) {
+    if (++st.steps > 500) { toast('📜 Script stopped: too many steps.', 2500); return; }
+    switch (o.c) {
+      case 'say': chatSys('📜 ' + o.s); toast('📜 ' + o.s, 3000); break;
+      case 'title': setBig(o.s); setTimeout(() => setBig(''), 2500); break;
+      case 'give': if (G.finite) giveItem(o.k, o.n); else if (!G.hot.includes(o.k)) { const i = G.hot.indexOf(null); G.hot[i < 0 ? G.slot : i] = o.k; refreshHotbar(); } toast(`🎁 +${G.finite ? o.n + ' ' : ''}${typeof o.k === 'number' ? BNAMES[o.k] : ITEMS[o.k].n}`, 1500); sfx('coin'); break;
+      case 'heal': P.hp = Math.min(20, P.hp + o.n); refreshHud(); break;
+      case 'damage': hurtPlayer(o.n); break;
+      case 'tp': try { loadAround(o.x, o.z, 2, 2); } catch (e) {} P.pos.set(o.x + .5, o.y, o.z + .5); P.vel.set(0, 0, 0); break;
+      case 'setblock': if (Math.abs(o.x - sc.x) <= 64 && Math.abs(o.z - sc.z) <= 64 && Math.abs(o.y - sc.y) <= 64) { if ((G.scSet = (G.scSet || 0) + 1) < 400) setBlock(o.x, o.y, o.z, o.b); } break;
+      case 'effect': if (!G.fx) G.fx = {}; G.fx[o.e] = o.s; if (o.e === 'night') setDaylight(G.dayB == null ? 1 : G.dayB); toast('✨ Effect: ' + o.e + ' ' + o.s + 's', 1500); break;
+      case 'sound': sfx(o.s); break;
+      case 'time': G.lockA = CG_TIME[o.s]; G.skyA = G.lockA; setDaylight(clamp(0.62 + Math.sin(G.lockA) * 0.6, 0.25, 1)); break;
+      case 'wait': yield o.n; break;
+      case 'set': G.cgVars[o.v] = o.n; break;
+      case 'add': G.cgVars[o.v] = (G.cgVars[o.v] || 0) + o.n; break;
+      case 'win': if (!G.cgDone) { G.cgDone = true; endGame(true, o.s || '🏆 You won!'); } return;
+      case 'lose': if (!G.cgDone) { G.cgDone = true; endGame(false, o.s || 'You lost.'); } return;
+      case 'repeat': for (let r = 0; r < o.n; r++) yield* scExec(o.a, sc, st); break;
+      case 'if': { const a = scVal(o.v), ok = { '==': a === o.n, '!=': a !== o.n, '<': a < o.n, '<=': a <= o.n, '>': a > o.n, '>=': a >= o.n }[o.op]; if (ok) yield* scExec(o.a, sc, st); else if (o.b) yield* scExec(o.b, sc, st); break; }
+    }
+  }
+}
+function scFire(sc, kind) {
+  if (!sc.prog || !sc.prog[kind] || G.cgBuild || G.state !== 'playing') return; const now = performance.now() / 1000;
+  if (sc.prog.once && sc.fired) return; if (now < (sc.cdUntil || 0)) return; sc.cdUntil = now + sc.prog.cd; sc.fired = true;
+  if (G.cgRuns.length < 24) G.cgRuns.push({ gen: scExec(sc.prog[kind], sc, { steps: 0 }), w: 0 });
+}
+function scTick(dt) {
+  G.scSet = Math.max(0, (G.scSet || 0) - dt * 300);
+  for (const r of G.cgRuns.slice()) { r.w -= dt; if (r.w <= 0) { let s; try { s = r.gen.next(); } catch (e) { s = { done: true }; } if (s.done) G.cgRuns.splice(G.cgRuns.indexOf(r), 1); else r.w = s.value; } }
+  if (!G.cgScripts.size || G.cgBuild || G.state !== 'playing') return;
+  for (const sc of G.cgScripts.values()) {
+    if (!sc.prog) continue;
+    if (sc.prog.start && !sc.started) { sc.started = G.scT > 1.2 ? 1 : 0; if (sc.started) scFire(sc, 'start'); }
+    sc.prog.timers.forEach(tm => { tm.t += dt; if (tm.t >= tm.n) { tm.t = 0; if (G.cgRuns.length < 24) G.cgRuns.push({ gen: scExec(tm.ops, sc, { steps: 0 }), w: 0 }); } });
+    if (sc.prog.touch) { const near = Math.abs(P.pos.x - (sc.x + .5)) < .92 && Math.abs(P.pos.z - (sc.z + .5)) < .92 && P.pos.y > sc.y - 1.7 && P.pos.y < sc.y + 1.15; if (near && !sc.inside) scFire(sc, 'touch'); sc.inside = near; }
+  }
+  G.scT = (G.scT || 0) + dt;
+}
+function scLoad(world) { // called when a custom game starts
+  G.cgScripts = new Map(); G.cgEd = new Map(); G.cgRuns = []; G.cgVars = {}; G.scT = 0; G.cgShow = !!(world && world.show);
+  if (!world) return; if (world.edits) for (let i = 0; i + 3 < world.edits.length; i += 4) { const [x, y, z, id] = world.edits.slice(i, i + 4), k = ckey(x >> 4, z >> 4); G.cgEd.set(scKey(x, y, z), id); if (!pending.has(k)) pending.set(k, []); pending.get(k).push([x & 15, y, z & 15, id]); }
+  (world.scripts || []).forEach(s => { let prog = null; try { prog = scParse(s.code); } catch (e) {} G.cgScripts.set(scKey(s.x, s.y, s.z), { x: s.x, y: s.y, z: s.z, code: s.code || '', prog }); });
+}
+/* ---- recording world changes while building ---- */
+function scRecord(x, y, z, b, old) {
+  if (!G.cgBuild) return; const k = scKey(x, y, z); G.cgEd.set(k, b);
+  if (old === 97 && b !== 97) G.cgScripts.delete(k);
+  if (b === 97 && old !== 97) scOpen(x, y, z, true);
+}
+/* ---- editor ---- */
+const scEd = document.createElement('div'); scEd.id = 'scriptEd'; scEd.className = 'hidden';
+scEd.innerHTML = `<div class="se-box"><h3>📜 <span id="seTitle">Script Block</span></h3><textarea id="seCode" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea><pre id="seErr"></pre>
+<label id="seShowRow"><input type="checkbox" id="seShow"> Let other players see this code</label><details><summary>📖 Commands &amp; example</summary><pre id="seHelp"></pre></details>
+<div class="se-btns"><button id="seSave" class="btn ok">💾 Save</button><button id="seDel" class="btn no">🗑 Remove script</button><button id="seCancel" class="btn">Close</button></div></div>`;
+document.body.appendChild(scEd); $('#seHelp').textContent = SCRIPT_HELP;
+let scCur = null;
+function scOpen(x, y, z, isNew) {
+  const k = scKey(x, y, z); let sc = G.cgScripts.get(k); if (!sc && !G.cgBuild) return;
+  if (!sc) { sc = { x, y, z, code: 'on click\nsay Hello from my Script Block!', prog: null }; G.cgScripts.set(k, sc); }
+  scCur = sc; const ro = !G.cgBuild; $('#seCode').value = sc.code; $('#seCode').readOnly = ro; $('#seTitle').textContent = `Script Block (${x}, ${y}, ${z})${ro ? ' — read only' : ''}`; $('#seErr').textContent = '';
+  $('#seSave').style.display = $('#seDel').style.display = $('#seShowRow').style.display = ro ? 'none' : ''; $('#seShow').checked = !!G.cgShow;
+  scEd.classList.remove('hidden'); G.scriptOpen = true; G.paused = true; mouse.left = mouse.right = false; if (!IS_TOUCH) document.exitPointerLock(); setTimeout(() => $('#seCode').focus(), 50);
+}
+function scClose() { scEd.classList.add('hidden'); G.scriptOpen = false; G.paused = false; scCur = null; if (!IS_TOUCH && G.state === 'playing') { try { const r = canvas.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (e) {} } }
+$('#seCancel').onclick = () => { if (scCur && G.cgBuild && !scCur.prog && !scCur.saved) { const k = scKey(scCur.x, scCur.y, scCur.z); /* keep the default script */ } scClose(); };
+$('#seSave').onclick = () => {
+  if (!scCur) return; const code = $('#seCode').value.slice(0, 2400);
+  try { scCur.prog = scParse(code); } catch (e) { $('#seErr').textContent = '⚠️ ' + e.message; return; }
+  scCur.code = code; scCur.saved = true; G.cgShow = $('#seShow').checked; toast('📜 Script saved. Remember to 💾 Save build in the pause menu.', 3500); scClose();
+};
+$('#seDel').onclick = () => { if (scCur) { setBlock(scCur.x, scCur.y, scCur.z, 0); G.cgScripts.delete(scKey(scCur.x, scCur.y, scCur.z)); } scClose(); };
+scEd.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') scClose(); });
+scEd.addEventListener('keyup', e => e.stopPropagation());
+function scUse(h) { // right-click on a script block
+  const sc = G.cgScripts.get(scKey(h.x, h.y, h.z));
+  if (G.cgBuild) { if (P.crouch || !sc) scOpen(h.x, h.y, h.z); else toast('📜 Crouch + right-click to edit this script', 1800); return; }
+  if (P.crouch) { if (sc && (G.cgShow || G.cgOwner) && sc.code) scOpen(h.x, h.y, h.z); else toast('🔒 The creator turned off code viewing for this game.', 2500); return; }
+  if (sc) scFire(sc, 'click'); else toast('📜 This Script Block is empty.', 1500);
+}
+function scSaveBuild() {
+  const d = G.cgDef, g = d && cgMine().find(x => x.id === d.id); if (!g) { toast('Could not find this game in My Games.', 2500); return; }
+  if (G.cgEd.size > 5000) { toast('⚠️ Too many changed blocks (limit 5000). Remove some builds first.', 4000); return; }
+  const edits = []; G.cgEd.forEach((id, k) => { const [x, y, z] = k.split(',').map(Number); edits.push(x, y, z, id); });
+  const scripts = []; G.cgScripts.forEach(s => { if (getB(s.x, s.y, s.z) === 97) scripts.push({ x: s.x, y: s.y, z: s.z, code: s.code }); });
+  g.world = { seed: SEED, show: !!G.cgShow, edits, scripts }; persist(); toast(`💾 Build saved: ${G.cgEd.size} changed blocks, ${scripts.length} script${scripts.length === 1 ? '' : 's'}.`, 3500);
+}
+
+
+/* ---------------- Parties + friends backup ---------------- */
+MP.party = null;
+const partyBanner = document.createElement('div'); partyBanner.id = 'partyBanner'; document.body.appendChild(partyBanner);
+const amLeader = () => !!(MP.party && nameKey(MP.party.leader) === nameKey(MP.joinedName || save.name));
+function pbAdd(html, buttons, ms) {
+  const d = document.createElement('div'); d.className = 'pb'; d.innerHTML = `<span>${html}</span>`;
+  buttons.forEach(([label, cls, fn]) => { const b = document.createElement('button'); b.className = 'btn sm ' + cls; b.textContent = label; b.onclick = () => { d.remove(); fn(); }; d.appendChild(b); });
+  partyBanner.appendChild(d); if (ms) setTimeout(() => d.remove(), ms); while (partyBanner.children.length > 3) partyBanner.firstChild.remove();
+}
+function renderParty() {
+  const el = $('#partyBox'); if (!el || MP.modal !== 'friends') return; const p = MP.party;
+  if (!p) { el.innerHTML = '<b>🎉 Party</b><div class="fr-row"><span class="nm" style="opacity:.7">Not in a party. Press “Invite” next to an online friend to start one — then play together!</span></div>'; return; }
+  el.innerHTML = `<b>🎉 Party (${p.members.length}/${p.max || 4})</b>` + p.members.map(m => `<div class="fr-row"><i class="dot ${m.online ? 'on' : ''}"></i><span class="nm">${nameHtml(m.name, m.ranks)}${nameKey(m.name) === nameKey(p.leader) ? ' 👑' : ''}</span><span class="st">${m.mode ? esc(modeName(m.mode)) : 'Menu'}</span>${amLeader() && nameKey(m.name) !== nameKey(save.name) ? `<button class="btn sm no" data-pk="${esc(m.name)}">Kick</button>` : ''}</div>`).join('')
+    + `<div class="fr-row"><span class="nm" style="opacity:.75">${amLeader() ? 'You are the leader: when you press Play, your party gets a Join button.' : 'Wait for the leader to pick a game — you will get a Join button.'} Chat with your party: /p hello</span><button class="btn sm no" id="partyLeave">Leave</button></div>`;
+  $('#partyLeave').onclick = () => mpSend({ t: 'party_leave' }); el.querySelectorAll('[data-pk]').forEach(b => b.onclick = () => mpSend({ t: 'party_kick', name: b.dataset.pk }));
+}
+function partyNet(m) {
+  if (m.t === 'party') { const had = !!MP.party; MP.party = m.none ? null : m; if (m.none && had && m.why && m.why !== 'disconnected') toast('🎉 ' + m.why, 3000); renderParty(); renderFriends(); }
+  else if (m.t === 'party_inv') { sfx('coin'); pbAdd(`🎉 <b>${esc(m.from)}</b> invited you to a party`, [['Accept', 'ok', () => mpSend({ t: 'party_accept', name: m.from })], ['No', 'no', () => mpSend({ t: 'party_decline', name: m.from })]], 120000); }
+  else if (m.t === 'party_go') { sfx('coin'); pbAdd(`🎮 <b>${esc(m.from)}</b> is starting <b>${esc(modeName(m.mode))}</b>`, [['Join', 'ok', () => joinFriend(m.mode)], ['Later', 'no', () => {}]], 45000); }
+  else if (m.t === 'party_err') { toast('🎉 ' + m.reason, 3000); frMsg(m.reason); }
+  else if (m.t === 'party_info') { toast('🎉 ' + m.text, 2500); if (G.state === 'playing') chatSys('🎉 ' + m.text); }
+}
+// friends backup kept on this device, used to rebuild the friend list if the server ever loses its data
+function friendsBackup(list) {
+  const fb = new Set(save.fb || []); (list || []).forEach(f => fb.add(f.name)); save.fb = [...fb].slice(-150); persist();
+  const have = new Set((list || []).map(f => nameKey(f.name)));
+  if (save.fb.some(n => !have.has(nameKey(n)) && nameKey(n) !== nameKey(save.name)) && !MP.restoreSent) { MP.restoreSent = true; mpSend({ t: 'friends_restore', list: save.fb }); }
+}
+
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
@@ -3538,7 +3753,7 @@ function frame(now) {
     updatePlayer(dt); interact(dt);
     for (const e of ents) if (!e.dead) updateEnt(e, dt);
     for (let i = ents.length - 1; i >= 0; i--) if (ents[i].dead) ents.splice(i, 1);
-    if (G.state === 'playing') { modeLogic(dt); cgTick(dt); mpTick(dt); fluidTick(dt); lavaTick(dt); infernoTick(dt); petFollow(dt); fxTick(dt); }
+    if (G.state === 'playing') { modeLogic(dt); cgTick(dt); mpTick(dt); fluidTick(dt); lavaTick(dt); infernoTick(dt); petFollow(dt); fxTick(dt); scTick(dt); }
     weatherTick(dt);
     updateCook(dt);
     if (!G.fixed) { streamChunks(P.pos.x, P.pos.z, IS_TOUCH ? 1 : 2); if ((G.unT -= dt) <= 0) { G.unT = 2; unloadFar(P.pos.x, P.pos.z); } }
