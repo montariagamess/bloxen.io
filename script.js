@@ -84,13 +84,15 @@ function applyLang() {
 
 /* ---------------- Game modes + picture icons ---------------- */
 const MODES = [
-  { id: 'stealpet', name: 'Steal a Pet', icon: '🎄', desc: 'Christmas! Buy pets, earn coins, steal from rivals.' },
+  { id: 'nights', name: '99 Nights', icon: '🔥', desc: 'Survive 99 nights in the forest. Feed the fire and save the kids.' },
   { id: 'survival', name: 'Survival', icon: '⛏️', desc: 'Explore, mine, cook, survive the night.' },
   { id: 'peaceful', name: 'Peaceful', icon: '🌼', desc: 'Build and explore, no monsters.' },
   { id: 'creative', name: 'Creative', icon: '🎨', desc: 'Unlimited blocks and flying.' },
   { id: 'infection', name: 'Infection', icon: '☣️', desc: 'Survive the horde on 3 maps.' },
   { id: 'skywars', name: 'Skywars', icon: '🏝️', desc: 'Real players on floating islands. 5 maps. Last one wins.' },
   { id: 'bedwars', name: 'Bedwars', icon: '🛏️', desc: 'Guard your bed, break theirs.' },
+  { id: 'bedwars_duos', name: 'Bedwars Duos', icon: '🛏️', desc: 'You + 1 ally bot vs 4 enemy bots.', base: 'bedwars', size: 2 },
+  { id: 'bedwars_trios', name: 'Bedwars Trios', icon: '🛏️', desc: 'You + 2 ally bots vs 5 enemy bots.', base: 'bedwars', size: 3 },
   { id: 'hideseek', name: 'Hide & Seek', icon: '👀', desc: 'Hide or hunt. Find them all.' },
   { id: 'parkour', name: 'Parkour', icon: '🏃', desc: '14 stages, each harder.' },
   { id: 'oneblock', name: 'One Block', icon: '🧊', desc: 'One block, endless possibilities.' },
@@ -505,8 +507,9 @@ const NEWS_ART = {
   chat: `<rect width="160" height="100" fill="#1f2a44"/>${rc(0, 82, 160, 18, '#2c3a5a')}${fig('vampire', 44, 58, 1.35, {})}${fig('frost', 116, 58, 1.35, { flip: 1 })}<rect x="66" y="12" width="52" height="22" rx="6" fill="#fff"/><polygon points="76,34 84,34 74,44" fill="#fff"/>${rc(72, 19, 36, 3, '#9ab')}${rc(72, 26, 24, 3, '#9ab')}`,
   furnace: `<rect width="160" height="100" fill="#5a5a66"/>${rc(0, 78, 160, 22, '#3a3a44')}${rc(98, 40, 40, 40, '#8a8a90')}${rc(108, 56, 20, 16, '#222')}${rc(112, 60, 12, 8, '#ff8a1a')}${rc(20, 30, 8, 8, '#3df0f0')}${rc(60, 20, 8, 8, '#ffd83a')}${rc(40, 40, 8, 8, '#d8a878')}${fig('lava', 56, 56, 1.35, { ra: -100, w: 'pick' })}`
 };
-MODE_ART.stealpet = `<rect width="160" height="100" fill="#1d2a52"/>${rc(0, 74, 160, 26, '#f4f8ff')}${rc(8, 40, 6, 36, '#3a5a2a')}${rc(2, 52, 18, 12, '#2f7d32')}${rc(4, 40, 14, 12, '#3a9a40')}${rc(8, 32, 6, 8, '#3a9a40')}<text x="7" y="32" font-size="12" fill="#ffd23a">★</text>${fig('neko', 58, 62, 1.3, {})}${fig('frost', 112, 62, 1.3, { flip: 1, ra: -120 })}${rc(78, 56, 14, 10, '#ffb0c0')}${rc(88, 52, 8, 8, '#ffb0c0')}<text x="30" y="20" font-size="9" fill="#fff">❄</text><text x="120" y="24" font-size="9" fill="#fff">❄</text><text x="84" y="14" font-size="9" fill="#fff">❄</text>`;
+MODE_ART.nights = `<rect width="160" height="100" fill="#0d1030"/>${rc(0, 74, 160, 26, '#1f4a2a')}${rc(8, 36, 8, 40, '#4a3220')}${rc(0, 22, 24, 22, '#1f6a2a')}${rc(136, 40, 8, 36, '#4a3220')}${rc(128, 26, 24, 20, '#1f6a2a')}${rc(72, 60, 16, 14, '#ff7a1a')}${rc(76, 52, 8, 12, '#ffc83a')}${rc(100, 34, 20, 20, '#1c1416')}${rc(102, 40, 4, 3, '#ff2a2a')}<text x="20" y="14" font-size="10" fill="#fff">★</text>`;
 NEWS_ART.xmas = `<rect width="160" height="100" fill="#14224a"/>${rc(0, 76, 160, 24, '#f4f8ff')}${rc(70, 44, 8, 34, '#6b4a2b')}${rc(54, 56, 40, 12, '#2f7d32')}${rc(58, 42, 32, 14, '#3a9a40')}${rc(64, 30, 20, 12, '#48b050')}${rc(70, 22, 8, 8, '#48b050')}<text x="69" y="24" font-size="13" fill="#ffd23a">★</text>${rc(20, 66, 14, 12, '#e0302f')}${rc(26, 66, 2, 12, '#ffd23a')}${rc(112, 62, 16, 16, '#3a7be0')}${rc(119, 62, 2, 16, '#fff')}${fig('neko', 40, 76, .9, {})}${fig('frost', 130, 76, .9, { flip: 1 })}<text x="12" y="20" font-size="10" fill="#fff">❄</text><text x="132" y="18" font-size="10" fill="#fff">❄</text><text x="100" y="30" font-size="8" fill="#fff">❄</text><text x="40" y="38" font-size="8" fill="#fff">❄</text><rect x="0" y="94" width="160" height="6" fill="#ff6a1a" opacity=".55"/>`;
+NEWS_ART.nights = `<rect width="160" height="100" fill="#0d1030"/>${rc(0, 76, 160, 24, '#1f4a2a')}${rc(10, 40, 8, 38, '#4a3220')}${rc(0, 24, 28, 22, '#1f6a2a')}${rc(140, 44, 8, 34, '#4a3220')}${rc(130, 30, 26, 20, '#1f6a2a')}${rc(70, 62, 20, 14, '#ff7a1a')}${rc(75, 52, 10, 14, '#ffc83a')}${rc(104, 30, 24, 24, '#1c1416')}${rc(108, 38, 4, 3, '#ff2a2a')}${rc(120, 38, 4, 3, '#ff2a2a')}${rc(100, 18, 3, 14, '#d8d0b0')}${rc(128, 18, 3, 14, '#d8d0b0')}${rc(40, 60, 8, 16, '#ffd23a')}<text x="20" y="14" font-size="9" fill="#fff">★ ★ ★</text>`;
 NEWS_ART.potions = `<rect width="160" height="100" fill="#1a1440"/>${rc(0, 80, 160, 20, '#2a2a5a')}${[[28, '#46d8ff'], [58, '#ff3a4a'], [88, '#7dff5a'], [118, '#ffd23a']].map(([x, c]) => rc(x, 38, 16, 8, '#d8e8f0') + rc(x + 4, 28, 8, 12, '#8a6a3a') + rc(x - 4, 46, 24, 30, '#d8e8f0') + rc(x - 1, 54, 18, 20, c) + rc(x + 1, 56, 3, 14, '#fff')).join('')}<text x="20" y="22" font-size="10" fill="#fff">✨</text><text x="130" y="20" font-size="10" fill="#fff">✨</text>`;
 NEWS_ART.script = `<rect width="160" height="100" fill="#0d1420"/>${rc(0, 78, 160, 22, '#1d2a3e')}${rc(52, 28, 56, 50, '#141c2a')}${rc(52, 28, 56, 3, '#1f8a50')}${rc(52, 75, 56, 3, '#1f8a50')}${rc(52, 28, 3, 50, '#1f8a50')}${rc(105, 28, 3, 50, '#1f8a50')}<text x="58" y="62" font-size="34" font-family="monospace" font-weight="bold" fill="#6dff9a">&lt;/&gt;</text><text x="10" y="24" font-size="10" fill="#6dff9a" font-family="monospace">on click</text><text x="112" y="90" font-size="9" fill="#6dff9a" font-family="monospace">say Hi!</text>${fig('neko', 24, 80, .9, {})}${fig('wizard', 136, 80, .9, { flip: 1 })}`;
 const nart = k => `<div class="news-img"><svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice">${NEWS_ART[k] || MODE_ART[k] || MODE_ART.lobby}</svg></div>`;
@@ -989,28 +992,35 @@ function generateFixed(name, opt) {
     const M = swGen(opt | 0); D.sw = M; D.spawn = M.slots[0].slice(); D.day = M.day; D.mapName = M.name;
   } else if (name === 'bedwars') {
     bwGen(opt | 0, D);
-  } else if (name === 'stealpet') {
-    makeFixed(4, 4); D.day = .65; D.mapName = 'Christmas Village'; D.spawn = [32.5, 11.01, 56.5];
-    fill(0, 9, 0, 63, 9, 63, 3); fill(0, 10, 0, 63, 10, 63, 9);
-    fill(30, 10, 12, 34, 10, 50, 69); fill(31, 10, 12, 33, 10, 50, 10); // red conveyor with candy-cane edges
-    for (const [za, zb] of [[12, 15], [47, 50]]) { // entrance and exit gate houses: pets travel through one and out of the other
-      for (const x of [29, 35]) for (const z of [za, zb]) { fill(x, 11, z, x, 13, z, 72); rawSet(x, 14, z, 93); }
-      fill(29, 14, za, 35, 14, zb, 10); rawSet(32, 15, za, 12); rawSet(32, 15, zb, 12); fill(29, 15, za, 35, 15, za, 69); fill(29, 15, zb, 35, 15, zb, 69);
-    }
-    const BASES = [[20, 54, 44, 62, 'z-', 11], [3, 20, 11, 44, 'x+', 71], [53, 20, 61, 44, 'x-', 70], [20, 2, 44, 10, 'z+', 82]];
-    for (const [x1, z1, x2, z2, front, fl] of BASES) {
-      fill(x1, 10, z1, x2, 10, z2, fl); const mx = (x1 + x2) / 2, mz = (z1 + z2) / 2;
-      for (let x = x1; x <= x2; x++) for (let z = z1; z <= z2; z++) {
-        if (!(x === x1 || x === x2 || z === z1 || z === z2)) continue;
-        const gap = (front === 'z-' && z === z1 && Math.abs(x - mx) <= 4) || (front === 'z+' && z === z2 && Math.abs(x - mx) <= 4) || (front === 'x-' && x === x1 && Math.abs(z - mz) <= 4) || (front === 'x+' && x === x2 && Math.abs(z - mz) <= 4);
-        if (!gap) { rawSet(x, 11, z, 72); rawSet(x, 12, z, (x + z) % 2 ? 69 : 72); }
+  } else if (name === 'nights') {
+    makeFixed(6, 6); groundFill(1); D.day = 1; D.mapName = 'The Forest'; D.spawn = [48.5, 11.01, 52.5]; D.yaw = 0;
+    const cx = 48, cz = 48, R2 = rng(2026);
+    fill(0, 11, 0, 95, 22, 1, 3); fill(0, 11, 94, 95, 22, 95, 3); fill(0, 11, 0, 1, 22, 95, 3); fill(94, 11, 0, 95, 22, 95, 3);
+    for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) if (dx || dz) rawSet(cx + dx, 11, cz + dz, 57);
+    rawSet(cx, 10, cz, 57);
+    const HUTS = [[74, 30, 3, 4, 7], [70, 72, 3, 4, 60], [24, 70, 3, 4, 9], [20, 26, 4, 4, 3], [48, 14, 2, 3, 19], [48, 82, 3, 0, 57]];
+    D.kids = HUTS.map(h => [h[0], h[1]]);
+    for (const [hx, hz, half, ht, mat] of HUTS) {
+      if (ht) {
+        shell(hx - half, 10, hz - half, hx + half, 10 + ht, hz + half, mat);
+        if (Math.abs(cx - hx) > Math.abs(cz - hz)) fill(hx + Math.sign(cx - hx) * half, 11, hz, hx + Math.sign(cx - hx) * half, 12, hz, 0);
+        else fill(hx, 11, hz + Math.sign(cz - hz) * half, hx, 12, hz + Math.sign(cz - hz) * half, 0);
+        rawSet(hx, 11, hz - half + 1, 58);
+      } else {
+        for (const [ox, oz] of [[-half, -half], [half, -half], [-half, half], [half, half], [0, -half], [0, half], [-half, 0], [half, 0]]) fill(hx + ox, 11, hz + oz, hx + ox, 12 + ((ox + oz) & 1), hz + oz, mat);
       }
-      for (const [x, z] of [[x1, z1], [x2, z1], [x1, z2], [x2, z2]]) { fill(x, 11, z, x, 14, z, 92); rawSet(x, 15, z, 93); }
     }
-    SP_BASES.forEach(b => b.slots.forEach(s => { fill(s[0] - 1, 10, s[1] - 1, s[0] + 1, 10, s[1] + 1, 72); rawSet(s[0], 10, s[1], 54); }));
-    for (const [x, z] of [[6, 6], [58, 6], [6, 58], [58, 58], [14, 34], [50, 34], [16, 14], [48, 14], [16, 50], [48, 50]]) { fill(x, 11, z, x, 14, z, 92); fill(x - 1, 13, z - 1, x + 1, 14, z + 1, 19); fill(x, 15, z, x, 15, z, 19); rawSet(x, 16, z, 78); }
-    for (const [x, z, p] of [[22, 52, 66], [42, 52, 67], [14, 56, 68], [50, 56, 66], [24, 30, 68], [40, 30, 66]]) rawSet(x, 11, z, p);
-    for (const [x, z] of [[27, 20], [37, 20], [27, 44], [37, 44]]) { rawSet(x, 11, z, 92); rawSet(x, 12, z, 93); }
+    const near = (x, z, list, d) => list.some(p => Math.hypot(p[0] - x, p[1] - z) < d), trees = [];
+    for (let i = 0; i < 700 && trees.length < 190; i++) {
+      const x = 4 + Math.floor(R2() * 88), z = 4 + Math.floor(R2() * 88), h = 4 + Math.floor(R2() * 3), lf = R2() < .5 ? 19 : 5;
+      if (Math.hypot(x - cx, z - cz) < 9 || near(x, z, D.kids, 6) || near(x, z, trees, 2.4)) continue;
+      trees.push([x, z]); fill(x, 11, z, x, 10 + h, z, 4);
+      for (const dy of [-2, -1, 0, 1]) { const rad = dy < 0 ? 2 : dy === 0 ? 1 : 0; for (let ax = -rad; ax <= rad; ax++) for (let az = -rad; az <= rad; az++) { if (rad === 2 && Math.abs(ax) === 2 && Math.abs(az) === 2) continue; if (!(ax === 0 && az === 0 && dy < 1)) rawSet(x + ax, 10 + h + dy, z + az, lf); } }
+    }
+    for (let i = 0; i < 40; i++) { // stone outcrops with coal to mine
+      const x = 5 + Math.floor(R2() * 86), z = 5 + Math.floor(R2() * 86); if (Math.hypot(x - cx, z - cz) < 8 || near(x, z, D.kids, 6)) continue;
+      fill(x, 11, z, x + 1, 12, z + 1, 3); rawSet(x + Math.floor(R2() * 2), 11 + Math.floor(R2() * 2), z + Math.floor(R2() * 2), 24); rawSet(x, 12, z, 24);
+    }
   } else if (name === 'lobby') {
     makeFixed(4, 4);
     for (let x = -26; x <= 26; x++) for (let z = -26; z <= 26; z++) {
@@ -1294,7 +1304,16 @@ const MOBS = {
   sheep: { hp: 8, speed: 1.5, w: .8, h: 1.2, r: .75, cy: .6, drops: [['rawmutton', 1, 2]] },
   chicken: { hp: 4, speed: 1.4, w: .4, h: .8, r: .4, cy: .4, drops: [['rawchicken', 1, 1], ['egg', 0, 2]] },
   salmon: { fish: 1, hp: 3, speed: 1.8, w: .4, h: .4, r: .5, cy: .2, drops: [['rawsalmon', 1, 1]] },
-  tropical: { fish: 1, hp: 3, speed: 1.6, w: .3, h: .3, r: .4, cy: .15, drops: [['rawfish', 1, 1]] }
+  tropical: { fish: 1, hp: 3, speed: 1.6, w: .3, h: .3, r: .4, cy: .15, drops: [['rawfish', 1, 1]] },
+  rabbit: { hp: 4, speed: 2.2, w: .4, h: .5, r: .4, cy: .3, drops: [['rawchicken', 1, 1]] },
+  deer: { hp: 12, speed: 1.8, w: .7, h: 1.9, r: .8, cy: 1.0, drops: [['rawbeef', 1, 2]] },
+  fox: { hp: 8, speed: 2.0, w: .5, h: .8, r: .5, cy: .45, drops: [['rawpork', 0, 1]] },
+  horse: { hp: 16, speed: 2.0, w: .9, h: 1.7, r: .9, cy: .95, drops: [['rawbeef', 1, 3]] },
+  penguin: { hp: 6, speed: 1.2, w: .45, h: .95, r: .45, cy: .5, drops: [['rawfish', 1, 1]] },
+  polarbear: { hp: 20, speed: 1.4, w: 1.0, h: 1.5, r: 1.0, cy: .85, drops: [['rawbeef', 2, 3], ['rawfish', 0, 1]] },
+  frog: { hp: 3, speed: 1.4, w: .4, h: .35, r: .4, cy: .2, drops: [] },
+  panda: { hp: 14, speed: 1.3, w: .9, h: 1.4, r: .9, cy: .75, drops: [['stick', 0, 2]] },
+  mdeer: { hp: 40, speed: 3.2, w: 1.1, h: 2.6, r: 1.3, cy: 1.4, drops: [] }
 };
 function buildMob(type) {
   const g = new THREE.Group(), L = { legs: [] };
@@ -1323,10 +1342,53 @@ function buildMob(type) {
     box(.3, .34, .95, '#e8765a', 0, .17, 0); box(.28, .12, .9, '#f6b6a0', 0, .06, 0); box(.26, .3, .25, '#cf5a42', 0, .17, -.55);
     [-1, 1].forEach(s => box(.04, .06, .06, '#111', s * .14, .22, -.6)); box(.04, .14, .3, '#cf5a42', 0, .4, 0);
     const tail = new THREE.Group(); tail.position.set(0, .17, .5); g.add(tail); box(.05, .4, .3, '#cf5a42', 0, 0, .14, tail); L.tail = tail;
-  } else {
+  } else if (type === 'tropical') {
     box(.22, .3, .55, '#ff8a1f', 0, .15, 0); box(.24, .3, .08, '#ffffff', 0, .15, -.08); box(.24, .3, .06, '#ffffff', 0, .15, .12);
     box(.06, .16, .2, '#ff8a1f', 0, .36, 0); [-1, 1].forEach(s => box(.03, .05, .05, '#111', s * .12, .2, -.26));
     const tail = new THREE.Group(); tail.position.set(0, .15, .28); g.add(tail); box(.04, .26, .18, '#ffb347', 0, 0, .09, tail); L.tail = tail;
+  } else if (type === 'rabbit') {
+    box(.34, .3, .5, '#c9b79c', 0, .3, 0); box(.26, .26, .26, '#c9b79c', 0, .5, -.32); [-1, 1].forEach(s => { box(.07, .3, .06, '#c9b79c', s * .07, .78, -.3); box(.04, .04, .03, '#111', s * .08, .56, -.46); });
+    box(.12, .12, .12, '#fff', 0, .36, .3); box(.08, .06, .04, '#e9a0a0', 0, .47, -.46);
+    [[-.12, -.14, .1, .2], [.12, -.14, .1, .2], [-.12, .14, .12, .24], [.12, .14, .12, .24]].forEach(p => leg(p[0], p[3], p[1], p[2], p[3], '#b5a285'));
+  } else if (type === 'deer') {
+    box(.6, .6, 1.2, '#a8703a', 0, 1.25, .05); box(.5, .1, 1.0, '#f1e3c8', 0, .97, .05); box(.12, .18, .1, '#fff', 0, 1.45, .68);
+    box(.26, .62, .28, '#a8703a', 0, 1.7, -.62); box(.3, .3, .45, '#b98048', 0, 2.05, -.85); box(.2, .18, .15, '#3a2a20', 0, 1.98, -1.12);
+    [-1, 1].forEach(s => { box(.05, .05, .03, '#111', s * .14, 2.12, -1.08); box(.12, .06, .2, '#a8703a', s * .2, 2.22, -.78); box(.05, .42, .05, '#e8e0c8', s * .12, 2.42, -.8); box(.22, .05, .05, '#e8e0c8', s * .2, 2.52, -.8); box(.05, .22, .05, '#e8e0c8', s * .3, 2.64, -.8); });
+    [[-.2, -.42], [.2, -.42], [-.2, .55], [.2, .55]].forEach(p => leg(p[0], .95, p[1], .14, .95, '#8a5a2c'));
+  } else if (type === 'mdeer') {
+    box(.7, .7, 1.3, '#1c1416', 0, 1.3, .05); [-.3, 0, .3].forEach(z => box(.74, .05, .05, '#d8d0b0', 0, 1.4, z)); box(.12, .22, .1, '#2a1c1e', 0, 1.55, .72);
+    box(.3, .7, .3, '#1c1416', 0, 1.8, -.68); box(.34, .34, .5, '#2a1c1e', 0, 2.2, -.92); box(.22, .2, .2, '#e8e0c8', 0, 2.1, -1.22);
+    [-1, 1].forEach(s => {
+      box(.09, .09, .05, '#ff2a2a', s * .15, 2.3, -1.16); box(.12, .06, .2, '#1c1416', s * .22, 2.4, -.84);
+      box(.07, .8, .07, '#d8d0b0', s * .14, 2.78, -.86); box(.34, .07, .07, '#d8d0b0', s * .3, 2.95, -.86); box(.07, .4, .07, '#d8d0b0', s * .46, 3.12, -.86); box(.3, .07, .07, '#d8d0b0', s * .3, 2.62, -.86); box(.07, .32, .07, '#d8d0b0', s * .46, 2.78, -.86);
+    });
+    [[-.22, -.46], [.22, -.46], [-.22, .6], [.22, .6]].forEach(p => leg(p[0], 1.0, p[1], .15, 1.0, '#120c0e'));
+  } else if (type === 'fox') {
+    box(.4, .34, .8, '#e0701e', 0, .5, 0); box(.3, .26, .34, '#e0701e', 0, .62, -.52); box(.14, .12, .16, '#fff', 0, .56, -.74); box(.05, .05, .04, '#111', 0, .6, -.82);
+    [-1, 1].forEach(s => { box(.1, .16, .06, '#e0701e', s * .11, .84, -.5); box(.04, .04, .03, '#111', s * .1, .68, -.68); });
+    box(.2, .2, .5, '#e0701e', 0, .52, .62); box(.2, .2, .18, '#fff', 0, .52, .96); box(.34, .14, .6, '#f4e4cc', 0, .36, 0);
+    [[-.14, -.28], [.14, -.28], [-.14, .3], [.14, .3]].forEach(p => leg(p[0], .34, p[1], .1, .34, '#3a2a20'));
+  } else if (type === 'horse') {
+    box(.7, .75, 1.5, '#8a5a32', 0, 1.25, 0); box(.72, .08, .5, '#6a2a1a', 0, 1.66, 0); box(.3, .8, .35, '#8a5a32', 0, 1.8, -.75); box(.34, .4, .6, '#7a4a28', 0, 2.25, -1.0);
+    box(.2, .2, .1, '#3a2418', 0, 2.2, -1.32); box(.1, .7, .12, '#2a1a10', 0, 1.9, -.55); box(.12, .6, .12, '#2a1a10', 0, 1.12, .82);
+    [-1, 1].forEach(s => { box(.05, .05, .04, '#111', s * .18, 2.38, -1.06); box(.1, .18, .06, '#7a4a28', s * .12, 2.6, -.9); });
+    [[-.22, -.6], [.22, -.6], [-.22, .6], [.22, .6]].forEach(p => leg(p[0], .9, p[1], .18, .9, '#6a4220'));
+  } else if (type === 'penguin') {
+    box(.45, .7, .35, '#1c1c24', 0, .55, 0); box(.36, .55, .04, '#f4f4f8', 0, .52, -.18); box(.32, .3, .3, '#1c1c24', 0, 1.1, 0);
+    box(.12, .06, .14, '#ff9a1a', 0, 1.06, -.2); [-1, 1].forEach(s => { box(.04, .04, .03, '#fff', s * .09, 1.16, -.16); box(.06, .4, .2, '#1c1c24', s * .27, .6, 0); });
+    leg(-.1, .12, 0, .13, .12, '#ff9a1a'); leg(.1, .12, 0, .13, .12, '#ff9a1a');
+  } else if (type === 'polarbear') {
+    box(1.0, .9, 1.6, '#f4f6fa', 0, 1.1, 0); box(.7, .6, .6, '#f4f6fa', 0, 1.3, -1.0); box(.35, .25, .3, '#e6eaf0', 0, 1.18, -1.4); box(.12, .08, .06, '#222', 0, 1.28, -1.56);
+    [-1, 1].forEach(s => { box(.18, .18, .1, '#f4f6fa', s * .28, 1.7, -.9); box(.07, .07, .04, '#111', s * .2, 1.42, -1.3); });
+    [[-.32, -.55], [.32, -.55], [-.32, .6], [.32, .6]].forEach(p => leg(p[0], .7, p[1], .32, .7, '#e8ecf2'));
+  } else if (type === 'frog') {
+    box(.5, .28, .55, '#3f9a3a', 0, .3, 0); box(.4, .12, .2, '#cfe8a0', 0, .2, -.14);
+    [-1, 1].forEach(s => { box(.14, .14, .14, '#e8e84a', s * .16, .52, -.2); box(.06, .06, .04, '#111', s * .16, .54, -.28); });
+    [[-.22, -.2], [.22, -.2], [-.22, .22], [.22, .22]].forEach(p => leg(p[0], .18, p[1], .12, .18, '#2f7a2c'));
+  } else if (type === 'panda') {
+    box(.9, .8, 1.3, '#f4f4f4', 0, 1.0, 0); box(.94, .5, .4, '#1a1a1a', 0, 1.1, -.4); box(.65, .55, .55, '#f4f4f4', 0, 1.3, -.85); box(.2, .14, .1, '#111', 0, 1.2, -1.14);
+    [-1, 1].forEach(s => { box(.2, .2, .1, '#111', s * .26, 1.66, -.85); box(.16, .14, .04, '#111', s * .17, 1.36, -1.12); box(.04, .04, .03, '#fff', s * .17, 1.36, -1.14); });
+    [[-.3, -.42], [.3, -.42], [-.3, .45], [.3, .45]].forEach(p => leg(p[0], .6, p[1], .3, .6, '#1a1a1a'));
   }
   g.userData.limbs = L; return g;
 }
@@ -1473,17 +1535,18 @@ function refreshHotbar() {
 }
 const BIOME_NAMES = { plains: '🌿 Plains', desert: '🏜️ Desert', snow: '❄️ Snowy Tundra', jungle: '🌴 Jungle' };
 function refreshHud() {
-  const m = G.mode, mi = modeInfo(m), alive = ents.filter(e => !e.dead && (e.kind === 'zombie' || e.kind === 'bot'));
+  const m = G.mode, mi = modeInfo(m), alive = ents.filter(e => !e.dead && (e.kind === 'zombie' || (e.kind === 'bot' && !e.ally)));
   let txt = G.cg ? '🎮 ' + G.cg.name : mi.icon + ' ' + mi.name;
   if (!G.fixed) { const Tn = terrain(Math.floor(P.pos.x), Math.floor(P.pos.z)); txt += ' • ' + (Tn.h < SEA - 1 ? '🌊 Ocean' : BIOME_NAMES[Tn.biome]); }
   if (m === 'survival') txt += ` • ${G.label} • Kills ${G.kills}`;
   if (m === 'infection') txt += ` • ${G.mapName} • Survive ${Math.max(0, Math.ceil(G.timer))}s • Infected ${alive.length}`;
   if (m === 'skywars') txt += G.sw ? ` • ${G.mapName || 'Online match'} • Kills ${G.kills}` : ' • Practice island';
-  if (m === 'bedwars') txt += ` • Your bed ${G.redBed ? '✅' : '❌'} • Enemy bed ${G.blueBed ? '✅' : '❌'}`;
+  if (m === 'bedwars') txt += (G.bwSize > 1 ? (G.bwSize === 2 ? ' Duos' : ' Trios') : '') + ` • Your bed ${G.redBed ? '✅' : '❌'} • Enemy bed ${G.blueBed ? '✅' : '❌'}`;
   if (m === 'creative' && !IS_TOUCH) txt += ' • Double-tap Space to fly';
   if (m === 'lobby') txt += ` • 👥 ${G.lobby.players}/12 • ${modeInfo(G.next).icon} ${modeInfo(G.next).name} starts in ${Math.max(0, Math.ceil(G.lobby.t))}s`;
   if (m === 'parkour') txt += ` • Stage ${G.pk.stage}/14 • ⏱ ${fmt(G.pk.t)} • 💀 ${G.pk.deaths}`;
-  if (m === 'oneblock') txt += ` • ${OB[Math.min(4, Math.floor(G.ob.n / 40))].n} • Blocks ${G.ob.n}/200`;
+  if (m === 'nights' && NT.on) txt += ` • Night ${Math.min(NT.night, NT_GOAL)}/${NT_GOAL} • Kids ${NT.rescued}/4`;
+  if (m === 'oneblock') txt += ` • ${obPhase(G.ob.n).n} • Blocks ${G.ob.n}/${OB_WIN}`;
   if (m === 'hideseek') { const S = G.hs; txt += ` • You: ${S.role === 'hider' ? '🙈 Hider' : '🔦 Seeker'} • ${S.phase === 'hide' ? 'Hiding' : 'Seeking'} ${Math.max(0, Math.ceil(S.t))}s • Found ${S.found}/${S.total}`; }
   if (m === 'war' && !G.practice) txt += ` • Kills ${G.kills}`;
   if (G.cg) txt += cgHud();
@@ -1656,7 +1719,7 @@ function fireGun(k, gun, eye, dir) {
 }
 function warHud() {
   const el = $('#warhud');
-  if (G.mode === 'stealpet' && G.state === 'playing' && SP.on) { el.classList.remove('hidden'); el.innerHTML = spHud(); return; }
+  if (G.mode === 'nights' && G.state === 'playing' && NT.on) { el.classList.remove('hidden'); el.innerHTML = ntHud(); return; }
   if (G.mode === 'skywars' && G.state === 'playing') {
     el.classList.remove('hidden'); const S = G.sw; let t;
     if (!S) t = '🏝️ Practice island — real-player matches need the online server';
@@ -1723,6 +1786,7 @@ function spawnZombieFixed(minD) {
     for (let y = 14; y >= 1; y--) if (solid(x, y, z) && !solid(x, y + 1, z) && !solid(x, y + 2, z)) { spawnEnt('zombie', x + .5, y + 1.05, z + .5, getSkin('zombie'), { speed: 2.6 + Math.random() * 1.2, hp: 8, sight: 60, dmg: 3 }); return; }
   }
 }
+function spawnAlly(i) { const e = spawnEnt('bot', 30.5 + (i || 0) * 2 + Math.random(), 11.05, 13.5, getSkin('red'), { hp: 14, speed: 3.1, sight: 0, dmg: 3, team: 'red', ally: true }); e.group.add(label('Ally', [], '#ff9a9a')); return e; }
 function spawnBlue() { spawnEnt('bot', 32.5 + (Math.random() - .5) * 4, 11.05, 49.5 + Math.random() * 2, getSkin('blue'), { hp: 10, speed: 3, sight: 14, dmg: 3, team: 'blue' }); }
 function spawnAnimalNear(initial) {
   const a = Math.random() * 6.283, dist = initial ? (8 + Math.random() * 34) : (24 + Math.random() * 24);
@@ -1737,7 +1801,7 @@ function spawnAnimalNear(initial) {
     const Tn = terrain(x, z); if (Tn.h <= SEA + 1 || Tn.biome === 'desert') return;
     const y = topBlock(x, z), b = getB(x, y, z); if (b !== 1 && b !== 17 && b !== 23) return;
     const a1 = getB(x, y + 1, z); if (!(a1 === 0 || isPlant(a1)) || getB(x, y + 2, z) !== 0) return;
-    const pool = Tn.biome === 'snow' ? ['sheep', 'sheep', 'cow'] : Tn.biome === 'jungle' ? ['pig', 'chicken', 'chicken', 'cow'] : ['cow', 'cow', 'pig', 'pig', 'sheep', 'chicken', 'chicken'];
+    const pool = Tn.biome === 'snow' ? ['sheep', 'cow', 'penguin', 'penguin', 'polarbear', 'rabbit', 'fox'] : Tn.biome === 'jungle' ? ['pig', 'chicken', 'cow', 'frog', 'frog', 'panda', 'panda'] : ['cow', 'cow', 'pig', 'pig', 'sheep', 'chicken', 'chicken', 'deer', 'deer', 'rabbit', 'rabbit', 'fox', 'horse'];
     spawnMob(pool[Math.floor(Math.random() * pool.length)], x + .5, y + 1.01, z + .5);
   }
 }
@@ -1750,20 +1814,23 @@ function killEnt(e, by) {
     sfx('death');
     if (e.kind === 'animal' || e.kind === 'fish') { G.earned += 1; if (!e.baby) MOBS[e.type].drops.forEach(d => pickup(d[0], d[1] + Math.floor(Math.random() * (d[2] - d[1] + 1)))); }
     else if (e.kind === 'hider') { G.hs.found++; G.earned += 3; toast(`🔦 Found one! ${G.hs.found}/${G.hs.total}`, 1200); sfx('coin'); }
-    else { G.kills++; G.earned += 2; toast('+2 🪙', 900); sfx('coin'); }
+    else if (e.kind === 'mdeer') { ntCoin(6); NT.deerKills++; pickup('coal', 3); toast('🦌 The Monster Deer fled into the dark! +6 🪙', 2500); sfx('coin'); }
+    else if (by !== 'ally') { G.kills++; G.earned += 2; toast('+2 🪙', 900); sfx('coin'); }
   } else scene.remove(e.group);
-  if (G.mode === 'bedwars' && e.kind === 'bot' && G.blueBed && by) G.respawn.push(6);
+  if (G.mode === 'bedwars' && e.ally) { if (G.allyResp && G.redBed) G.allyResp.push(8); }
+  else if (G.mode === 'bedwars' && e.kind === 'bot' && G.blueBed && by) G.respawn.push(6);
 }
-function hurtEnt(e, dmg) {
+function hurtEnt(e, dmg, src) {
+  if (e.ally && src !== 'bot') return;
   e.hp -= dmg;
   const dx = e.pos.x - P.pos.x, dz = e.pos.z - P.pos.z, l = Math.hypot(dx, dz) || 1;
   e.kb.set(dx / l * 9, 0, dz / l * 9); if (e.onGround) e.vel.y = 5;
   if (e.kind === 'animal' || e.kind === 'fish') { e.panic = 5; sfx(e.type === 'cow' || e.type === 'pig' || e.type === 'sheep' || e.type === 'chicken' ? e.type : 'hit'); }
   burst(e.pos.x, e.pos.y + .9, e.pos.z, '#ff3b3b', 5, 3, .09);
   setFlash(e.group, true); e.flashing = true; e.fl = .18;
-  if (e.hp <= 0) killEnt(e, true);
+  if (e.hp <= 0) killEnt(e, src === 'ally' ? 'ally' : src === 'bot' ? false : true);
 }
-const BREED_FOOD = { cow: 'wheat', sheep: 'wheat', chicken: 'wheat', pig: 'carrot' }, BABY_NAME = { cow: 'calf', sheep: 'lamb', chicken: 'chick', pig: 'piglet' };
+const BREED_FOOD = { cow: 'wheat', sheep: 'wheat', chicken: 'wheat', pig: 'carrot', rabbit: 'carrot', deer: 'wheat', horse: 'apple', penguin: 'rawfish', polarbear: 'rawfish', fox: 'rawchicken', panda: 'wheat' }, BABY_NAME = { cow: 'calf', sheep: 'lamb', chicken: 'chick', pig: 'piglet', rabbit: 'kit', deer: 'fawn', horse: 'foal', penguin: 'chick', polarbear: 'cub', fox: 'cub', panda: 'cub' };
 function feedAnimal(e, k) {
   if (e.baby) { toast('Too young to breed', 1200); return false; }
   if (e.love > 0) { toast('Already in love 💕', 1000); return false; }
@@ -1826,7 +1893,26 @@ function canSee(e, range) {
   if (d > range) return false; if (d < 1) return true;
   const h = raycast(new V3(e.pos.x, e.pos.y + 1.4, e.pos.z), new V3(dx / d, dy / d, dz / d), d); return !h || h.t >= d - .6;
 }
+function updateAlly(e, dt) {
+  e.cd -= dt; e.bcd -= dt; e.fl -= dt; if (e.flashing && e.fl <= 0) { setFlash(e.group, false); e.flashing = false; }
+  let tgt = null, td = 22; ents.forEach(o => { if (!o.dead && o.kind === 'bot' && !o.ally) { const d = Math.hypot(o.pos.x - e.pos.x, o.pos.z - e.pos.z); if (d < td) { td = d; tgt = o; } } });
+  let chase = false, tx = 0, tz = 0;
+  if (tgt) { chase = true; tx = tgt.pos.x; tz = tgt.pos.z; } else { const d = Math.hypot(P.pos.x - e.pos.x, P.pos.z - e.pos.z); if (d > 3.5) { chase = true; tx = P.pos.x; tz = P.pos.z; } if (d > 32) { e.pos.set(P.pos.x + 1, P.pos.y + .2, P.pos.z + 1); e.vel.set(0, 0, 0); } }
+  let dx = 0, dz = 0, vx = 0, vz = 0;
+  if (chase) { dx = tx - e.pos.x; dz = tz - e.pos.z; const d = Math.hypot(dx, dz) || 1; dx /= d; dz /= d; vx = dx * e.speed; vz = dz * e.speed; if (d < .9) vx = vz = 0; }
+  if ((vx || vz) && e.onGround) { const ax = Math.floor(e.pos.x + dx * .8), az = Math.floor(e.pos.z + dz * .8), ay = Math.floor(e.pos.y - .5); if (!solid(ax, ay, az)) { if (e.bcd <= 0 && ay >= 0 && ay < H) { setBlock(ax, ay, az, 7); e.bcd = .5; } else vx = vz = 0; } }
+  e.vel.x = vx + e.kb.x; e.vel.z = vz + e.kb.z; e.kb.multiplyScalar(Math.max(0, 1 - 6 * dt));
+  moveBody(e, dt);
+  if (e.hitH && e.onGround && (vx || vz)) e.vel.y = 8.4;
+  if (vx || vz) e.group.rotation.y = Math.atan2(-vx, -vz);
+  const sp = Math.hypot(vx, vz); e.walk += sp * dt * 2.2; animateLimbs(e.L, e.walk, sp, false);
+  e.group.position.copy(e.pos);
+  if (tgt && td < 1.6 && e.cd <= 0) { e.cd = 1; hurtEnt(tgt, e.dmg, 'ally'); }
+  if (e.pos.y < -15) killEnt(e, false);
+}
 function updateEnt(e, dt) {
+  if (e.ally) return updateAlly(e, dt);
+  if (e.kind === 'mdeer') return updateMDeer(e, dt);
   if (e.kind === 'animal') return updateAnimal(e, dt);
   if (e.kind === 'fish') return updateFish(e, dt);
   e.cd -= dt; e.bcd -= dt; e.fl -= dt;
@@ -1840,6 +1926,7 @@ function updateEnt(e, dt) {
       else { patrol = true; if (!e.wp || Math.hypot(e.wp[0] - e.pos.x, e.wp[1] - e.pos.z) < 1.5 || (e.wt -= dt) <= 0) { const sp = G.D.spots[Math.floor(Math.random() * G.D.spots.length)]; e.wp = sp; e.wt = 8; } tx = e.wp[0]; tz = e.wp[1]; }
     }
   } else if (!P.dead && pd < e.sight) { chase = true; tx = P.pos.x; tz = P.pos.z; }
+  else if (G.mode === 'bedwars' && e.team === 'blue' && (e.tg = ents.find(o => o.ally && !o.dead && Math.hypot(o.pos.x - e.pos.x, o.pos.z - e.pos.z) < 9))) { chase = true; tx = e.tg.pos.x; tz = e.tg.pos.z; }
   else if (G.mode === 'bedwars' && e.kind === 'bot' && G.redBed) { chase = true; tx = G.bedRed.x + .5; tz = G.bedRed.z + .5; }
   let dx = 0, dz = 0, vx = 0, vz = 0;
   if (chase || patrol) { dx = tx - e.pos.x; dz = tz - e.pos.z; const d = Math.hypot(dx, dz) || 1; dx /= d; dz /= d; vx = dx * e.speed; vz = dz * e.speed; if (d < 0.9) vx = vz = 0; }
@@ -1860,6 +1947,7 @@ function updateEnt(e, dt) {
   e.group.position.copy(e.pos);
   if (e.kind === 'zombie' && (e.snd -= dt) <= 0) { e.snd = 5 + Math.random() * 8; if (pd < 20) sfx('zombie'); }
   if (e.kind === 'seeker') { if (chase && pd < 1.4 && Math.abs(P.pos.y - e.pos.y) < 1.5 && G.state === 'playing') endGame(false, '🔦 A seeker found you!'); }
+  else if (e.tg && e.cd <= 0 && Math.hypot(e.tg.pos.x - e.pos.x, e.tg.pos.z - e.pos.z) < 1.4 && Math.abs(e.tg.pos.y - e.pos.y) < 1.5) { e.cd = 1.1; hurtEnt(e.tg, e.dmg, 'bot'); }
   else if (chase && !P.dead && pd < 1.25 && Math.abs(P.pos.y - e.pos.y) < 1.5 && e.cd <= 0) { e.cd = 1.1; hurtPlayer(e.dmg, e.pos); }
   if (G.mode === 'bedwars' && e.kind === 'bot' && G.redBed) {
     const near = Math.hypot(G.bedRed.x + .5 - e.pos.x, G.bedRed.z + .5 - e.pos.z) < 2.6 && Math.abs(e.pos.y - G.bedRed.y) < 2.5;
@@ -1886,6 +1974,7 @@ function respawnPlayer() {
 function playerDie() {
   if (P.dead) return; const m = G.mode; sfx('death');
   if (m === 'infection') return endGame(false, 'You were infected by the horde!');
+  if (m === 'nights') return endGame(false, `🦌 The forest claimed you on night ${Math.min(NT.night, NT_GOAL)}.`);
   if (m === 'skywars' && G.sw && G.sw.stage === 'game') { P.dead = true; G.respawnT = 999; P.roll = 0; $('#hurt').classList.add('on'); mpSend({ t: 'swdead' }); const S0 = G.sw; setTimeout(() => { if (G.sw === S0) endGame(false, 'You were eliminated!'); }, 1500); return; }
   if (m === 'bedwars' && !G.redBed) return endGame(false, 'Your bed was gone and you fell. Final defeat!');
   toast('💀 You died — respawning…', 1500); P.dead = true; G.respawnT = 1.8; P.roll = 0; $('#hurt').classList.add('on');
@@ -1962,7 +2051,7 @@ function lookDir() { return new V3(-Math.sin(P.yaw) * Math.cos(P.pitch), Math.si
 function entInCrosshair(eye, dir, range) {
   let best = null, bt = range;
   for (const e of ents) {
-    if (e.dead) continue;
+    if (e.dead || e.ally) continue;
     const v = new V3(e.pos.x - eye.x, e.pos.y + e.cy - eye.y, e.pos.z - eye.z), tt = v.dot(dir);
     if (tt < 0 || tt > bt) continue;
     if (v.lengthSq() - tt * tt < e.r2) { best = e; bt = tt; }
@@ -1982,7 +2071,6 @@ function interact(dt) {
     if (!mouse.left) G.trig = false;
     else if (G.gunCd <= 0 && (gun.auto || !G.trig)) { G.trig = true; fireGun(kk, gun, eye, dir); }
   } else if (mouse.left) {
-    if (SP.on && G.atkCd <= 0 && spHit(eye, dir)) { G.atkCd = .5; P.swing = 1; sfx('hit'); }
     const e = entInCrosshair(eye, dir, 3.6), sp = G.sw && G.sw.stage === 'game' && !P.dead ? swCrosshair(eye, dir, 3.6, hit) : null;
     if (sp !== null) { if (G.atkCd <= 0) { mpSend({ t: 'swhit', target: sp, dmg: Math.max(2, Math.round(((held && held.sword) || 2) / 2)) }); hitMarker(false); sfx('hit'); P.swing = 1; G.atkCd = .4; } }
     else if (e) { if (G.atkCd <= 0) { hurtEnt(e, G.mode === 'creative' ? 20 : Math.ceil(((held && held.sword) || 4) * (fxOn('str') ? 1.6 : 1))); G.atkCd = .4; P.swing = 1; sfx('hit'); } }
@@ -1990,6 +2078,7 @@ function interact(dt) {
     else if (G.atkCd <= 0) { P.swing = 1; G.atkCd = .4; sfx('swing'); }
   }
   if (!mining) { G.mine = null; crack.visible = false; if (G.cracking) { G.cracking = false; mpSend({ t: 'crack', stop: 1 }); } }
+  if (mouse.right && G.placeCd <= 0 && NT.on && ntUse(eye, dir)) { G.placeCd = .3; mouse.right = false; }
   if (mouse.right && G.placeCd <= 0 && hit && getB(hit.x, hit.y, hit.z) === 97) { G.placeCd = .4; mouse.right = false; scUse(hit); }
   if (mouse.right && G.placeCd <= 0 && !gun) {
     const k = G.hot[G.slot];
@@ -2166,17 +2255,22 @@ function placeBlock(h, sel) {
 
 /* ---------------- One Block ---------------- */
 const OB = [
-  { n: '🌿 Plains', b: [1, 1, 2, 4, 5, 6, 2], mob: ['cow', 'pig', 'chicken', 'sheep'] },
-  { n: '⛏️ Caves', b: [3, 3, 3, 24, 25, 2, 3], mob: ['cow', 'chicken'] },
-  { n: '🏜️ Wasteland', b: [6, 18, 9, 15, 16, 6, 18], mob: ['sheep', 'cow'] },
-  { n: '🌴 Jungle', b: [23, 4, 22, 24, 25, 5, 4], mob: ['pig', 'chicken'] },
-  { n: '💎 Treasure', b: [26, 27, 25, 12, 8, 29, 3], mob: ['cow', 'pig'] }
-];
-function obBroken() { G.ob.n++; G.ob.t = .12; if (G.ob.n >= 200) { endGame(true, 'You broke 200 blocks from a single block!'); return; } if (G.ob.n % 40 === 0) { toast('🌍 New phase: ' + OB[Math.min(4, G.ob.n / 40)].n, 3000); sfx('check'); } }
+  { n: '🌿 Plains', b: [1, 1, 2, 4, 5, 6, 2], mob: ['cow', 'pig', 'chicken', 'sheep', 'rabbit'] },
+  { n: '⛏️ Caves', b: [3, 3, 3, 24, 25, 2, 3], mob: ['cow', 'chicken', 'frog'] },
+  { n: '🏜️ Wasteland', b: [6, 18, 9, 15, 16, 6, 18], mob: ['sheep', 'cow', 'fox'] },
+  { n: '🌴 Jungle', b: [23, 4, 22, 24, 25, 5, 4], mob: ['pig', 'chicken', 'panda', 'frog'] },
+  { n: '💎 Treasure', b: [26, 27, 25, 12, 8, 29, 3], mob: ['cow', 'pig'] },
+  { n: '❄️ Tundra', b: [9, 72, 15, 19, 9, 3, 90], mob: ['penguin', 'rabbit', 'fox'] },
+  { n: '🍬 Candy Land', b: [69, 73, 81, 82, 70, 66, 67, 68], mob: ['rabbit', 'sheep'] },
+  { n: '🏰 Castle', b: [8, 57, 3, 53, 63, 58, 7, 29], mob: ['horse', 'deer', 'fox'] },
+  { n: '🔥 Inferno', b: [86, 85, 83, 84, 88, 59, 87], mob: [] },
+  { n: '🌌 Obsidian Void', b: [59, 38, 12, 55, 54, 27, 56], mob: [] }
+], OB_PH = 35, OB_WIN = OB.length * OB_PH, obPhase = n => OB[Math.min(OB.length - 1, Math.floor(n / OB_PH))];
+function obBroken() { G.ob.n++; G.ob.t = .12; if (G.ob.n >= OB_WIN) { endGame(true, `You broke ${OB_WIN} blocks from a single block!`); return; } if (G.ob.n % OB_PH === 0) { toast('🌍 New phase: ' + obPhase(G.ob.n).n, 3000); sfx('check'); } }
 function obPlace() {
-  const ph = OB[Math.min(4, Math.floor(G.ob.n / 40))];
+  const ph = obPhase(G.ob.n);
   setBlock(32, 11, 32, ph.b[Math.floor(Math.random() * ph.b.length)]);
-  if (Math.random() < .14 && ents.filter(e => !e.dead).length < 6) spawnMob(ph.mob[Math.floor(Math.random() * ph.mob.length)], 32.5, 12.05, 32.5);
+  if (ph.mob.length && Math.random() < .14 && ents.filter(e => !e.dead).length < 6) spawnMob(ph.mob[Math.floor(Math.random() * ph.mob.length)], 32.5, 12.05, 32.5);
 }
 
 /* ---------------- Mode logic ---------------- */
@@ -2208,7 +2302,8 @@ function swCrosshair(eye, dir, reach, wh) {
   return best;
 }
 function modeLogic(dt) {
-  const m = G.mode, alive = ents.filter(e => !e.dead && (e.kind === 'zombie' || e.kind === 'bot'));
+  const m = G.mode, alive = ents.filter(e => !e.dead && (e.kind === 'zombie' || (e.kind === 'bot' && !e.ally)));
+  if (m === 'nights') ntTick(dt);
   if (m === 'war' && G.practice) { G.wbT -= dt; if (G.wbT <= 0 && alive.length < 4) { G.wbT = 3; spawnEnt('bot', 10.5 + Math.random() * 44, 11.05, 52.5, BOT_SKINS[Math.floor(Math.random() * BOT_SKINS.length)], { hp: 10, speed: 2.6, sight: 60, dmg: 2 }); } }
   if (m === 'survival' || m === 'peaceful' || m === 'creative') {
     G.spawnT -= dt;
@@ -2237,6 +2332,7 @@ function modeLogic(dt) {
   } else if (m === 'bedwars') {
     if (!G.blueBed) G.respawn.length = 0;
     G.respawn = G.respawn.map(x => x - dt);
+    if (G.allyResp) { G.allyResp = G.allyResp.map(x => x - dt); while (G.allyResp.length && G.allyResp[0] <= 0) { G.allyResp.shift(); if (G.redBed) spawnAlly(0); } }
     while (G.respawn.length && G.respawn[0] <= 0) { G.respawn.shift(); spawnBlue(); }
     if (!G.blueBed && alive.length === 0 && G.respawn.length === 0) endGame(true, 'Enemy bed destroyed and team eliminated!');
   } else if (m === 'oneblock') {
@@ -2409,7 +2505,7 @@ function startGameNow(m, multi, cg) {
   clearEnts(); resetWorld(); closeAllPanels(); $('#chatlog').innerHTML = '';
   if (G.fuses) G.fuses.forEach(f => scene.remove(f.m)); if (G.orbs) G.orbs.forEach(o => scene.remove(o.m)); $('#hud').classList.remove('nohud'); if (G.boatM) G.boatM.visible = false;
   G.mode = m; G.multi = !!multi; G.fixed = !['survival', 'peaceful', 'creative'].includes(m);
-  G.build = !['parkour', 'lobby', 'hideseek', 'war', 'stealpet'].includes(m); G.tools = ['survival', 'peaceful', 'oneblock'].includes(m);
+  G.build = !['parkour', 'lobby', 'hideseek', 'war'].includes(m); G.tools = ['survival', 'peaceful', 'oneblock', 'nights'].includes(m);
   Object.assign(G, { state: 'playing', paused: false, invOpen: false, furnOpen: false, chestOpen: false, practice: false, kills: 0, chests: {}, fuses: [], orbs: [], orbCd: 0, hideUI: false, wSprint: false, boat: null, boatOut: 0, boost: 0, cg: null, cgT: 0, cgDone: false, spMul: 1, lockA: null, gunCd: 0, trig: false, zoom: false, time: 0, slot: 0, third: false, earned: 0, kills: 0, blueBed: true, redBed: true, respawn: [], spawnCd: 0, spawnT: 0, timer: 120, infTick: 6, won: false, label: '', under: false, unT: 2, skyA: 1.2, mine: null, fuel: 0, freeze: false, dayFixed: 1, hs: null, ob: null, pk: null, lobby: null, D: null, mapName: '', amb: 3 });
   $('#underwater').classList.remove('on'); $('#blind').classList.remove('on'); setBig('');
   P.vel.set(0, 0, 0); P.gmul = 1; P.crouch = false; P.crouchT = 0; P.sprint = false; P.yaw = 0; P.pitch = 0; P.hp = 20; P.food = 20; P.dead = false; P.flying = false; P.hurtCd = 0; P.roll = 0; P.swing = 0; $('#hurt').classList.remove('on');
@@ -2417,6 +2513,7 @@ function startGameNow(m, multi, cg) {
   if (m === 'creative') { G.finite = false; G.hot = [7, 3, 2, 1, 4, 5, 28, 8, 12]; }
   else if (m === 'survival' || m === 'peaceful' || m === 'oneblock') { G.finite = true; G.inv = { 7: 24, bread: 2, pick1: 1 }; G.hot[0] = 'pick1'; G.hot[1] = 7; G.hot[2] = 'bread'; }
   else if (m === 'war') { G.finite = false; G.hot = ['pistol', 'smg', 'rifle', 'shotgun', 'sniper', null, null, null, null]; }
+  else if (m === 'nights') { G.finite = true; G.inv = { ironsword: 1, pick2: 1, 4: 8, coal: 5, 7: 16, apple: 3 }; G.hot = ['ironsword', 'pick2', 4, 'coal', 7, 'apple', null, null, null]; }
   else if (m === 'skywars') { G.finite = true; }
   else if (m === 'bedwars' || m === 'infection') { G.finite = true;[7, 3, 2, 8, 6, 10, 11, 12, 4].forEach((b, i) => { G.inv[b] = 64; G.hot[i] = b; }); }
   else G.finite = true;
@@ -2433,7 +2530,7 @@ function startGameNow(m, multi, cg) {
     }
     setDaylight(D.day != null ? D.day : m === 'infection' ? (name === 'yard' ? .3 : .5) : 1); G.skyA = m === 'infection' ? .25 : 1.2;
     if (m === 'skywars') { if (!swOn) skywarsLoot(); // real players only: no bots
-    } else if (m === 'bedwars') { G.bedRed = { x: 32, y: 11, z: 9 }; for (let i = 0; i < 3; i++) spawnBlue(); }
+    } else if (m === 'bedwars') { G.bedRed = { x: 32, y: 11, z: 9 }; G.bwSize = BW_SIZE; G.allyResp = []; for (let i = 0; i < BW_SIZE - 1; i++) spawnAlly(i); for (let i = 0; i < BW_SIZE + 2; i++) spawnBlue(); }
     else if (m === 'oneblock') G.ob = { n: 0, t: 0 };
     else if (m === 'parkour') { G.pk = { stage: 1, cp: 0, t: 0, deaths: 0 }; }
     else if (m === 'lobby') G.lobby = { t: G.lobbyT || 60, players: 1, note: false, lastC: 0 };
@@ -2443,7 +2540,7 @@ function startGameNow(m, multi, cg) {
       if (role === 'seeker') { G.freeze = true; $('#blind').classList.add('on'); for (let i = 0; i < 4; i++) { const s = spots[i]; spawnEnt('hider', s[0], 11.05, s[1], pool[Math.floor(Math.random() * pool.length)], { hp: 1 }); } }
       else for (let i = 0; i < 2; i++) spawnEnt('seeker', 30 + i * 4 + .5, 11.05, 28.5, getSkin('seeker'), { speed: 3.3, hp: 20 });
     }
-    if (m === 'stealpet') spStart();
+    if (m === 'nights') ntStart();
     if (m === 'infection') for (let i = 0; i < 3; i++) spawnZombieFixed(10);
   } else {
     SEED = cg && cg.world ? cg.world.seed : multi ? 20261201 : Math.floor(Math.random() * 1e6); scLoad(cg && cg.world);
@@ -2465,7 +2562,7 @@ function startGameNow(m, multi, cg) {
 
 /* ---------------- Loading screen (one per game mode) ---------------- */
 const LOAD_TIPS = {
-  stealpet: ['Right-click a pet on the belt to buy it.', 'Hold right-click on a rival\'s pet for 2.5s to steal it.', 'Run to your base (south) with the stolen pet!', 'Left-click a thief to make them drop the pet.'],
+  nights: ['Right-click the campfire with logs or coal to feed it.', 'A bigger fire keeps the Monster Deer away.', 'Follow the arrow to find the lost kids.', 'Each saved kid makes the fire burn 12% slower.', 'Cobweb of trees? Chop logs for fuel.'],
   survival: ['Feed two cows wheat (or pigs carrots) to breed a baby.', 'Craft a Furnace from 8 stone to cook raw meat.', 'Zombies come out at night — build a shelter!', 'Better pickaxes mine rarer ores.'],
   peaceful: ['No monsters here — relax and build.', 'Right-click animals… with your sword, not your hand!', 'Jungles hide lots of apples and mangoes.'],
   creative: ['Double-tap Space to fly.', 'Every block is unlimited here.', 'Build something amazing for your friends.'],
@@ -2474,7 +2571,7 @@ const LOAD_TIPS = {
   bedwars: ['5 different maps — each match is a surprise.', 'Protect your bed — you cannot respawn without it.', 'Break the blue bed to win.', 'Wool and bricks make strong defences.'],
   hideseek: ['Hiders get 20 seconds to find a spot.', 'Seekers: check inside the houses.', 'Hedges and crates make great cover.'],
   parkour: ['14 stages — each one is harder than the last.', 'Hold Shift to sprint-jump long gaps.', 'You respawn at your last checkpoint.'],
-  oneblock: ['Break the block — it regenerates forever.', 'Phases change every 40 blocks.', 'Reach 200 blocks to win.'],
+  oneblock: ['Break the block — it regenerates forever.', '10 phases — every 35 blocks the world changes.', 'Reach 350 blocks to win.'],
   war: ['Red vs Blue: the team with the most kills when the clock ends wins.', 'Bloxen War only starts when real players are on both teams.', 'Press 1-5 to switch guns. Hold right-click to zoom with the sniper.', 'Headshots do 50% more damage.'],
   lobby: ['Waiting for other players to join…', 'Press Enter or T to chat.', 'The match starts when the timer reaches zero.']
 };
@@ -2498,7 +2595,7 @@ function startGame(m, multi, cg) {
   }, 90);
 }
 function clearEnts() {
-  spCleanup();
+  ntCleanup();
   ents.forEach(e => scene.remove(e.group)); ents.length = 0;
   corpses.forEach(c => scene.remove(c.g)); corpses.length = 0; parts.forEach(p => scene.remove(p.m)); parts.length = 0;
   mpLeave();
@@ -2730,9 +2827,18 @@ const SCENES3 = {
     ch3('wizard', 0, .9, .1, { ra: -1.6, w: 'wand', la: .3, rl: .2, ll: -.2 }); bx(-.7, 1.9, .2, .18, .18, .18, '#ffe14d', { glow: 1 }); bx(.8, 2.1, .1, .14, .14, .14, '#ff7ab8', { glow: 1 }); }, ['#2a2f55', '#6a5a9a']),
   lobby: T3(() => { plat(0, 0, 8, 4.5, '#5fae3b', '#7a5233'); bx(-.8, 0, -1.4, 1.6, 1.4, .8, '#8a8a90'); bx(0, 0, -1.4, .8, 2.2, .8, '#3aa0e0'); tree3(3.6, -1.4, .9); tree3(-3.6, -1.4, .9);
     ch3('neko', -2.2, .7, .5, { ra: -2.4, la: .2 }, 1); ch3('ninja', -.8, .9, .15, { ra: -.3 }); ch3('galaxy', .7, .9, -.15, { la: -.3 }); ch3('pirate', 2.1, .7, -.5, { la: -2.4, ra: .2 }); }, ['#7ec8ff', '#e0f4ff'], { dist: 10.4 }),
-  stealpet: T3(() => { plat(0, 0, 8, 4.8, '#f4f8ff', '#9fb4d0'); xtree3(-3.5, -1.4, 1.1); xtree3(3.6, -1.6, .9); present3(-2.4, .5, '#e0302f'); present3(2.5, .7, '#3a7be0', .7); present3(1.9, -.4, '#58b030', .5); bx(-.9, 0, -1.4, 2.0, .12, .9, '#d02a2a');
-    ch3('neko', -1.0, .8, .5, { ra: -.4, la: -1.6, rl: .2, ll: -.2 }); ch3('frost', 1.0, .7, -.45, { la: -.3, ra: -1.2 }); pet3(-.05, 1.5, '#ffb0c0', '#ff8aa0', 1.2, .3); pet3(.5, -1.4, '#f0f6ff', '#cfdcec', 1, -.2); }, ['#1b2a5a', '#5a7ac0']),
+  nights: T3(() => {
+    plat(0, 0, 8, 4.8, '#2f6a3a', '#1f4a2a'); tree3(-3.6, -1.3, 1.3); tree3(3.8, -1.5, 1.1); tree3(-2.4, -2.1, .9); tree3(1.2, -2.3, 1);
+    bx(-.2, 0, .2, .8, .14, .14, '#5a3a1c', { rots: [['y', .6]] }); bx(.2, 0, .2, .8, .14, .14, '#4a2f16', { rots: [['y', -.6]] });
+    bx(0, .1, .2, .5, .9, .5, '#ff7a1a', { glow: 1 }); bx(0, .2, .2, .3, .9, .3, '#ffc83a', { glow: 1 }); bx(0, .35, .2, .14, .6, .14, '#fff2a0', { glow: 1 });
+    bx(2.5, .9, -.8, 1.3, .7, .6, '#1c1416'); [[-.5, -.2], [-.5, .2], [.5, -.2], [.5, .2]].forEach(p => bx(2.5 + p[0], 0, -.8 + p[1], .16, .9, .16, '#120c0e'));
+    bx(1.7, 1.4, -.8, .5, .7, .34, '#1c1416'); bx(1.45, 1.9, -.8, .44, .4, .34, '#2a1c1e'); bx(1.3, 1.95, -.9, .08, .08, .08, '#ff2a2a', { glow: 1 }); bx(1.3, 1.95, -.7, .08, .08, .08, '#ff2a2a', { glow: 1 });
+    bx(1.5, 2.2, -.95, .07, .9, .07, '#d8d0b0'); bx(1.5, 2.2, -.65, .07, .9, .07, '#d8d0b0'); bx(1.5, 2.9, -.95, .07, .5, .07, '#d8d0b0');
+    ch3('rookie', -1.3, .9, .5, { ra: -.5, la: -1.4, rl: .2, ll: -.2 }, .8); ch3('neko', .9, 1.2, -.3, { la: -.4, ra: -1.2 }, .8);
+  }, ['#0a0d28', '#2a2f6a'], { yaw: .35 }),
 };
+SCENES3.bedwars_duos = Object.assign({}, SCENES3.bedwars, { build: () => { SCENES3.bedwars.build(); ch3('red', -2.2, 1.4, .5, { ra: -.4, la: -1.3 }, .8); } });
+SCENES3.bedwars_trios = Object.assign({}, SCENES3.bedwars, { build: () => { SCENES3.bedwars.build(); ch3('red', -2.2, 1.4, .5, { ra: -.4, la: -1.3 }, .8); ch3('red', -.8, 1.9, .2, { la: -.6, ra: -1.0 }, .8); } });
 const t3Cache = {};
 function t3Make(id, yawAdd = 0, w = 320, h = 200) { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const sc = SCENES3[id] || SCENES3.lobby; try { t3Render(cv, sc, yawAdd); } catch (e) { return null; } return cv; }
 function t3Mount(cv, id) {
@@ -2770,12 +2876,14 @@ function commitName() {
   if (MULTIPLAYER_URL && changed && (n !== MP.joinedName || k !== MP.joinedKey || MP.denied)) { MP.pending = null; netConnect(true); }
   return true;
 }
+let BW_SIZE = 1;
 function playMode(mode) {
   if (!commitName()) return false; audio();
+  { const V = MODES.find(m => m.id === mode && m.base); BW_SIZE = V ? V.size : 1; if (V) mode = V.base; }
   if (mode === 'war') {
     show('#teams'); refreshStatusUi(); if (MULTIPLAYER_URL && !MP.joined && !MP.denied) netConnect(); return true;
   }
-  if (mode === 'stealpet') { if (!IS_TOUCH) canvas.requestPointerLock(); startGame('stealpet', false); return true; }
+  if (mode === 'nights') { if (!IS_TOUCH) canvas.requestPointerLock(); startGame('nights', false); return true; }
   if (mode === 'skywars' && MULTIPLAYER_URL && !MP.joined && !MP.denied) netConnect();
   if (!IS_TOUCH) canvas.requestPointerLock();
   if (mode === 'bedwars') { enterLobby('bedwars', 10); return true; }
@@ -2820,6 +2928,7 @@ function openModal(key) {
   else if (key === 'wheel') { buildWheel(body); }
   else if (key === 'news') {
     body.innerHTML = `
+      <div class="news-item">${nart('nights')}<b>🔥 99 Nights, Bedwars Duos &amp; Trios, new mobs and a Christmas menu</b><br><small>Dec 18, 2026</small><p>New mode <b>99 Nights</b> replaces Steal a Pet: wake up by a campfire in the forest, feed it logs and coal to keep it big, survive the Monster Deer each night and find the 4 missing kids. <b>Bedwars Duos</b> and <b>Trios</b> give you ally bots. 8 new animals: rabbit, deer, fox, horse, penguin, polar bear, frog and panda. One Block now has 10 phases (Tundra, Candy Land, Castle, Inferno and Obsidian Void are new). The title screen is Christmas themed with falling snow.</p></div>
       <div class="news-item">${nart('script')}<b>📜 Script Blocks, Parties &amp; account fix</b><br><small>Dec 18, 2026</small><p><b>Script Block</b> (new block): code your custom games! In My Games press <b>🛠️ Build</b>, place a Script Block, and Crouch + right-click it to write a script — say messages, give items, teleport, set blocks, add potion effects, count points, win the game… You can let other players see your code, or turn that off. <b>Parties:</b> invite a friend from the Friends menu (🎉 Invite), and when the leader starts a game everyone in the party gets a Join button. Chat privately with /p. <b>Account fix:</b> friends are now backed up on your device and rebuilt automatically if the server ever loses its data.</p></div>
       <div class="news-item">${nart('potions')}<b>🧪 Potions, Steal a Pet bases &amp; 3D thumbnails</b><br><small>Dec 16, 2026</small><p><b>8 potions</b> you can drink: Speed, Jump Boost, Regeneration, Healing, Fire Resistance (swim in lava!), Strength, Night Vision and Haste. Craft them, or find them in chests. <b>Steal a Pet</b> now has real bases with walls and coloured floors, plus a <b>red conveyor</b> that pets ride through an entrance gate and out of an exit gate. The game-mode pictures are now <b>3D</b> — hover over one to see it turn.</p></div>
       <div class="news-item">${nart('xmas')}<b>🎄 THE CHRISTMAS UPDATE — our biggest ever!</b><br><small>Dec 16, 2026</small><p><b>Steal a Pet</b> (new mode): buy pets from the belt, earn coins every second, and steal pets from the rival bases — but they will steal yours too! <b>Pets:</b> 23 collectable pets in 6 rarities (Kitty to Inferno Hound); equip one to follow you. <b>Spin the Wheel:</b> watch 2 ads for a spin — BloxenCoins and rare pets. <b>Snow &amp; rain</b> in Survival, Creative and Peaceful. <b>31 new blocks</b> (presents, candy canes, ice bricks, Christmas trees and more). <b>Flowing water &amp; lava</b>, water and lava buckets, and <b>THE INFERNO</b> — dig straight down to find a huge lava cavern full of treasure!</p></div>
@@ -3350,7 +3459,7 @@ function rollPet(minR) {
 }
 function grantPet(id) { const fresh = !save.pets[id]; save.pets[id] = (save.pets[id] || 0) + 1; persist(); return fresh; }
 /* companion that follows you around */
-let petG = null, petId = null; const PET_NO = ['stealpet', 'war', 'skywars', 'bedwars', 'hideseek', 'infection', 'parkour'];
+let petG = null, petId = null; const PET_NO = ['war', 'skywars', 'bedwars', 'hideseek', 'infection', 'parkour'];
 function petFollow(dt) {
   const want = G.state === 'playing' && !PET_NO.includes(G.mode) && save.pet && save.pets[save.pet] ? save.pet : null;
   if (want !== petId) { if (petG) { scene.remove(petG); petG = null; } petId = want; if (want) { petG = petModel(petById(want)); petG.scale.setScalar(.7); petG.position.set(P.pos.x + 1, P.pos.y, P.pos.z + 1); scene.add(petG); } }
@@ -3406,109 +3515,140 @@ function buildWheel(body) {
 }
 
 
-/* ---------------- Steal a Pet ---------------- */
-const SP_BASES = [
-  { name: 'You', skin: null, face: 0, slots: [[24, 58], [28, 58], [32, 58], [36, 58], [40, 58]] },
-  { name: 'Frosty', skin: 'frost', face: -Math.PI / 2, slots: [[7, 24], [7, 28], [7, 32], [7, 36], [7, 40]] },
-  { name: 'Blitzen', skin: 'pirate', face: Math.PI / 2, slots: [[57, 24], [57, 28], [57, 32], [57, 36], [57, 40]] },
-  { name: 'Tinsel', skin: 'neko', face: Math.PI, slots: [[24, 6], [28, 6], [32, 6], [36, 6], [40, 6]] }
-];
-const SP = { on: false, pets: [], bots: [], coins: 0, total: 0 }, RAR_ORD = ['common', 'uncommon', 'rare', 'epic', 'legendary', 'mythic'];
-function mkTag(l1, c1, l2) {
-  const c = document.createElement('canvas'); c.width = 256; c.height = 96; const g = c.getContext('2d'); g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(0, 4, 256, 88); g.textAlign = 'center';
-  g.font = 'bold 34px sans-serif'; g.fillStyle = c1; g.fillText(l1, 128, 42); g.font = 'bold 30px sans-serif'; g.fillStyle = '#ffe27a'; g.fillText(l2, 128, 80);
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false })); s.scale.set(1.7, .64, 1); s.position.y = 1.75; return s;
+/* ---------------- 99 Nights in the Forest ---------------- */
+const NT = { on: false, kids: [], fuel: 0 }, NT_CAMP = { x: 48, z: 48 }, NT_CYCLE = 75, NT_GOAL = 99, NT_KIDS = ['Timmy', 'Lily', 'Sam', 'Mia'], NT_SKINS = ['rookie', 'neko', 'frost', 'wizard'];
+const NT_FUEL = { 4: 18, 7: 7, 5: 2, 19: 2, 22: 2, stick: 3, coal: 30 };
+let ntFire = null;
+const ntRadius = () => NT.fuel > 0 ? 3.5 + NT.fuel * .09 : 0;
+const ntCoin = n => { const k = Math.min(n, 300 - G.earned); if (k > 0) G.earned += k; };
+function ntBuildFire() {
+  const g = new THREE.Group(); g.position.set(NT_CAMP.x + .5, 11, NT_CAMP.z + .5);
+  const mk = (w, h, d, c, x, y, z, ry, tr) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial(tr ? { color: c, transparent: true, opacity: .55 } : { color: c })); m.position.set(x, y, z); if (ry) m.rotation.y = ry; g.add(m); return m; };
+  mk(1.1, .18, .18, '#5a3a1c', 0, .09, 0, .6); mk(1.1, .18, .18, '#4a2f16', 0, .09, 0, -.6); mk(1.1, .18, .18, '#5a3a1c', 0, .27, 0, 0);
+  g.userData.fl = [mk(.5, .8, .5, '#ff7a1a', 0, .55, 0), mk(.32, .7, .32, '#ffc83a', 0, .65, 0), mk(.16, .5, .16, '#fff2a0', 0, .7, 0)];
+  g.userData.ring = [mk(1, .04, .16, '#ffb347', 0, -.95, 0, 0, 1), mk(1, .04, .16, '#ffb347', 0, -.95, 0, 0, 1), mk(1, .04, .16, '#ffb347', 0, -.95, 0, Math.PI / 2, 1), mk(1, .04, .16, '#ffb347', 0, -.95, 0, Math.PI / 2, 1)];
+  return g;
 }
-function spTag(p) {
-  if (p.tag) p.g.remove(p.tag); const R = PET_RAR[p.def.r]; p.tag = mkTag(p.def.n, R.c, p.state === 'belt' ? '🪙 ' + p.price : '+' + p.inc + '/s'); p.g.add(p.tag);
-}
-function spMake(def) { const g = petModel(def); scene.add(g); const R = PET_RAR[def.r], p = { def, g, owner: -1, slot: -1, state: 'belt', price: R.inc * 25, inc: R.inc, tag: null }; SP.pets.push(p); return p; }
-function spPlace(p, bi, si) {
-  p.owner = bi; p.slot = si; p.state = 'home'; const s = SP_BASES[bi].slots[si]; p.g.scale.setScalar(1); p.g.position.set(s[0] + .5, 11, s[1] + .5); p.g.rotation.y = SP_BASES[bi].face; spTag(p);
-}
-const spFree = bi => { for (let i = 0; i < 5; i++) if (!SP.pets.some(p => p.owner === bi && p.slot === i)) return i; return -1; };
-function spReturn(p) { p.state = 'home'; spPlace(p, p.owner, p.slot); }
-function spRemove(p) { scene.remove(p.g); SP.pets.splice(SP.pets.indexOf(p), 1); }
-function spStart() {
-  spCleanup(); Object.assign(SP, { on: true, coins: 120, total: 0, spawnT: 1.5, carry: null, hold: 0, holdT: null, rWas: false, stolen: 0, hudT: 0, bought: 0, pets: [], bots: [], msg: '' });
-  SP.bots = SP_BASES.slice(1).map((b, i) => {
-    const g = buildCharacter(getSkin(b.skin)); g.add(label(b.name, [])); scene.add(g); const s2 = b.slots[2];
-    const bt = { b, bi: i + 1, g, x: s2[0] + (i === 0 ? 4 : i === 1 ? -4 : 0), z: s2[1] + (i === 2 ? 4 : 0), state: 'idle', t: 2 + i, coins: 80, stun: 0, alert: 0, raidT: 25 + i * 12, carry: null, tp: null, grab: 0, walk: 0, wx: 0, wz: 0 };
-    g.position.set(bt.x, 11.01, bt.z); return bt;
+function ntSetLabel(k, text, col) { if (k.lbl) k.g.remove(k.lbl); k.lbl = label(text, [], col || '#ffd23a'); k.g.add(k.lbl); }
+function ntStart() {
+  ntCleanup();
+  Object.assign(NT, { on: true, fuel: 60, night: 1, done: 0, t: 0, phase: 'day', rescued: 0, burn: 1, outT: 0, warnT: 0, hudT: 0, lastB: -1, kids: [], deerKills: 0, tick: 0 });
+  ntFire = ntBuildFire(); scene.add(ntFire);
+  const spots = (G.D.kids || []).slice(); for (let i = spots.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [spots[i], spots[j]] = [spots[j], spots[i]]; }
+  spots.slice(0, 4).forEach((s, i) => {
+    const g = buildCharacter(getSkin(NT_SKINS[i])); g.scale.setScalar(.72); g.position.set(s[0] + .5, 11.01, s[1] + .5); scene.add(g);
+    const k = { g, name: NT_KIDS[i], state: 'lost', bob: Math.random() * 6, L: g.userData.limbs, i }; ntSetLabel(k, 'Lost: ' + k.name); NT.kids.push(k);
   });
-  SP.bots.forEach(bt => { for (let i = 0; i < 2; i++) spPlace(spMake(rollPet('common')), bt.bi, i); });
-  spPlace(spMake(petById('kitty')), 0, 0);
-  G.freeze = false; toast('🎄 Steal a Pet! Buy pets from the belt, earn coins, steal from rivals.', 4500);
+  G.freeze = false; setDaylight(1);
+  toast('🔥 99 Nights: feed the fire with logs and coal. Find the 4 missing kids!', 5000);
 }
-function spCleanup() { SP.pets.forEach(p => scene.remove(p.g)); SP.bots.forEach(b => scene.remove(b.g)); SP.pets = []; SP.bots = []; SP.on = false; SP.carry = null; }
-const spInc = bi => SP.pets.reduce((s, p) => s + (p.owner === bi && p.state !== 'belt' ? p.inc : 0), 0);
-function spMove(bt, tx, tz, sp, dt) {
-  const dx = tx - bt.x, dz = tz - bt.z, d = Math.hypot(dx, dz); if (d < .05) return d;
-  const k = Math.min(d, sp * dt) / d; bt.x += dx * k; bt.z += dz * k; bt.g.position.set(bt.x, 11.01, bt.z); bt.g.rotation.y = Math.atan2(-dx, -dz); bt.walk += sp * dt * 2.2; animateLimbs(bt.g.userData.limbs, bt.walk, sp, false); return d - Math.min(d, sp * dt);
+function ntCleanup() {
+  if (ntFire) { scene.remove(ntFire); ntFire = null; }
+  NT.kids.forEach(k => scene.remove(k.g)); NT.kids = []; NT.on = false;
 }
-function spHit(eye, dir) {
-  let best = null, bt = 3.6; SP.bots.forEach(b => { const v = new V3(b.x - eye.x, 11.9 - eye.y, b.z - eye.z), t = v.dot(dir); if (t > 0 && t < bt && v.lengthSq() - t * t < .8) { bt = t; best = b; } });
-  if (!best) return false; best.stun = 2; best.x += dir.x * 1.6; best.z += dir.z * 1.6; best.g.position.set(best.x, 11.01, best.z); best.alert = 0; best.raidT = 35 + Math.random() * 25;
-  if (best.carry) { const p = best.carry; best.carry = null; spReturn(p); toast(`💥 ${best.b.name} dropped the ${p.def.n}!`, 1800); } else toast('💥 Bonk!', 700); best.state = 'idle'; return true;
+function ntUse(eye, dir) {
+  const k = G.hot[G.slot], f = NT_FUEL[k]; if (!f || (G.finite && !(G.inv[k] > 0))) return false;
+  const fx = NT_CAMP.x + .5 - eye.x, fy = 11.4 - eye.y, fz = NT_CAMP.z + .5 - eye.z, d = Math.hypot(fx, fy, fz) || 1;
+  if (d > 6 || (fx * dir.x + fy * dir.y + fz * dir.z) / d < .8) return false;
+  if (NT.fuel >= 99) { toast('🔥 The fire is already roaring!', 1000); return true; }
+  if (G.finite) takeItem(k);
+  NT.fuel = Math.min(100, NT.fuel + f); NT.outT = 0; P.swing = 1; sfx('pop');
+  burst(NT_CAMP.x + .5, 11.6, NT_CAMP.z + .5, '#ffa31a', 8, 2.2, .12); burst(NT_CAMP.x + .5, 11.8, NT_CAMP.z + .5, '#ffe27a', 4, 1.6, .09);
+  return true;
 }
-function spBot(bt, dt) {
-  bt.coins += spInc(bt.bi) * dt; bt.g.rotation.x = 0;
-  if (bt.stun > 0) { bt.stun -= dt; bt.g.rotation.z = Math.sin(G.time * 30) * .08; return; } bt.g.rotation.z = 0;
-  if (bt.carry) { bt.carry.g.position.set(bt.x, 13.1, bt.z); }
-  if (bt.alert > 0) {
-    bt.alert -= dt; const d = spMove(bt, P.pos.x, P.pos.z, 4.1, dt);
-    if (d < 1.6 && SP.carry) { const p = SP.carry; SP.carry = null; spReturn(p); bt.alert = 0; bt.stun = 1; P.vel.y = 4; hurtPlayer(2, { x: bt.x, z: bt.z }); toast(`🚨 ${bt.b.name} took the ${p.def.n} back!`, 2200); }
-    return;
-  }
-  bt.raidT -= dt;
-  if (bt.state === 'idle') {
-    bt.t -= dt; const hx = bt.b.slots[2][0], hz = bt.b.slots[2][1];
-    if (bt.t <= 0) {
-      bt.t = 2 + Math.random() * 3; bt.wx = hx + (Math.random() * 10 - 5) * (bt.bi === 3 ? 1 : .5); bt.wz = hz + (Math.random() * 10 - 5) * (bt.bi === 3 ? .5 : 1);
-      if (bt.raidT <= 0) { const targets = SP.pets.filter(p => p.state === 'home' && p.owner !== bt.bi), mine = targets.filter(p => p.owner === 0); const pool = mine.length && Math.random() < .7 ? mine : targets; if (pool.length) { bt.tp = pool[Math.floor(Math.random() * pool.length)]; bt.state = 'raid'; bt.grab = 0; } else bt.raidT = 10; }
-      else { const aff = SP.pets.filter(p => p.state === 'belt' && p.price <= bt.coins).sort((a, b) => b.price - a.price)[0]; if (aff && spFree(bt.bi) >= 0) { bt.tp = aff; bt.state = 'shop'; } }
+function ntSpawnDeer() {
+  const n = NT.night, count = n >= 30 ? 3 : n >= 10 ? 2 : 1;
+  for (let i = 0; i < count; i++) {
+    for (let tries = 0; tries < 12; tries++) {
+      const ang = Math.random() * 6.283, x = Math.max(6, Math.min(89, NT_CAMP.x + Math.cos(ang) * 38)), z = Math.max(6, Math.min(89, NT_CAMP.z + Math.sin(ang) * 38));
+      if (solid(Math.floor(x), 11, Math.floor(z)) || solid(Math.floor(x), 12, Math.floor(z))) continue;
+      const e = spawnMob('mdeer', x, 11.01, z); e.kind = 'mdeer'; e.hp = Math.min(220, 30 + n * 3); e.speed = Math.min(4.6, 3.2 + n * .02); e.dmg = Math.min(8, 3 + Math.floor(n / 8)); e.cd = 2; e.group.scale.setScalar(1.35); break;
     }
-    spMove(bt, bt.wx || hx, bt.wz || hz, 1.5, dt);
-  } else if (bt.state === 'shop') {
-    const p = bt.tp; if (!p || p.state !== 'belt' || p.price > bt.coins || spFree(bt.bi) < 0) { bt.state = 'idle'; return; }
-    if (spMove(bt, p.g.position.x + (bt.bi === 2 ? 1.8 : -1.8), p.g.position.z, 3.2, dt) < .6) { bt.coins -= p.price; spPlace(p, bt.bi, spFree(bt.bi)); bt.state = 'idle'; }
-  } else if (bt.state === 'raid') {
-    const p = bt.tp; if (!p || p.state !== 'home' || p.owner === bt.bi) { bt.state = 'idle'; return; }
-    const d = spMove(bt, p.g.position.x, p.g.position.z + (bt.bi === 3 ? 1.5 : -1.2), 3.1, dt);
-    if (d < .9) { bt.grab += dt; if (bt.grab >= 2.2) { p.state = 'carried'; bt.carry = p; bt.state = 'flee'; p.g.scale.setScalar(.6); if (p.owner === 0) toast(`🚨 ${bt.b.name} stole your ${p.def.n}! Chase them and hit them (left-click)!`, 3500); } }
-  } else if (bt.state === 'flee') {
-    const p = bt.carry, fi = spFree(bt.bi); if (!p) { bt.state = 'idle'; return; } const s2 = bt.b.slots[fi < 0 ? 2 : fi];
-    if (spMove(bt, s2[0], s2[1] + (bt.bi === 3 ? 2 : -1.5), 4.4, dt) < .8) { if (fi >= 0) { spPlace(p, bt.bi, fi); } else spReturn(p); bt.carry = null; bt.state = 'idle'; bt.raidT = 40 + Math.random() * 30; }
   }
 }
-function spTarget(eye, dir) {
-  let best = null, bt = 5; SP.pets.forEach(p => { if (p.state === 'carried') return; const v = new V3(p.g.position.x - eye.x, p.g.position.y + .55 - eye.y, p.g.position.z - eye.z), t = v.dot(dir); if (t > 0 && t < bt && v.lengthSq() - t * t < .5) { bt = t; best = p; } }); return best;
+function updateMDeer(e, dt) {
+  e.fl -= dt; e.cd -= dt; if (e.flashing && e.fl <= 0) { setFlash(e.group, false); e.flashing = false; }
+  const R = ntRadius(), cx = NT_CAMP.x + .5, cz = NT_CAMP.z + .5, cd = Math.hypot(e.pos.x - cx, e.pos.z - cz), pd = Math.hypot(P.pos.x - e.pos.x, P.pos.z - e.pos.z), pc = Math.hypot(P.pos.x - cx, P.pos.z - cz);
+  let tx, tz, spd = e.speed, chase = false;
+  if (NT.phase === 'day' || NT.phase === 'dawn') { tx = e.pos.x + (e.pos.x - cx); tz = e.pos.z + (e.pos.z - cz); spd *= 1.2; }
+  else if (!P.dead && (R < .5 || (pc > R && pd < 36))) { tx = P.pos.x; tz = P.pos.z; chase = true; }
+  else if (cd < R + 1.2) { tx = e.pos.x + (e.pos.x - cx); tz = e.pos.z + (e.pos.z - cz); spd *= 1.4; }
+  else { if (e.orb === undefined) e.orb = Math.atan2(e.pos.z - cz, e.pos.x - cx); e.orb += dt * .35; const rr = R + 2.6; tx = cx + Math.cos(e.orb) * rr; tz = cz + Math.sin(e.orb) * rr; }
+  let dx = tx - e.pos.x, dz = tz - e.pos.z; const d = Math.hypot(dx, dz) || 1; dx /= d; dz /= d;
+  if (e.sx === undefined) { e.sx = e.pos.x; e.sz = e.pos.z; e.stT = 0; e.det = 0; e.dir = 1; }
+  if ((e.stT += dt) > .6) { if (Math.hypot(e.pos.x - e.sx, e.pos.z - e.sz) < .4 && !(chase && d < 1.5)) { e.det = 1.4; e.dir = Math.random() < .5 ? 1 : -1; } e.sx = e.pos.x; e.sz = e.pos.z; e.stT = 0; }
+  if (e.det > 0) { e.det -= dt; const a = e.dir * 1.25, c = Math.cos(a), sn = Math.sin(a), rx = dx * c - dz * sn; dz = dx * sn + dz * c; dx = rx; }
+  let vx = dx * spd, vz = dz * spd; if (chase && d < 1.3) vx = vz = 0;
+  e.vel.x = vx + e.kb.x; e.vel.z = vz + e.kb.z; e.kb.multiplyScalar(Math.max(0, 1 - 6 * dt));
+  moveBody(e, dt, true); if (e.hitH && e.onGround && (vx || vz)) e.vel.y = 8.4;
+  if (vx || vz) e.group.rotation.y = Math.atan2(-vx, -vz);
+  const sp = Math.hypot(vx, vz); e.walk += sp * dt * 2.4; const sw = Math.sin(e.walk) * .6 * Math.min(1, sp / 2);
+  e.L.legs.forEach((l, i) => l.rotation.x = (i === 0 || i === 3 ? 1 : -1) * sw);
+  e.group.position.copy(e.pos);
+  if (pd < 2.2 && Math.abs(P.pos.y - e.pos.y) < 2 && e.cd <= 0 && !P.dead && NT.phase !== 'day') { e.cd = 1.2; hurtPlayer(e.dmg, e.pos); sfx('zombie'); }
+  if (e.pos.y < -15) killEnt(e, false);
 }
-function spTick(dt) {
-  if (!SP.on) return; SP.t = (SP.t || 0) + dt;
-  const inc = spInc(0); SP.coins += inc * dt; SP.total += inc * dt; G.earned = Math.min(300, Math.floor(SP.total / 40));
-  if ((SP.spawnT -= dt) <= 0) { SP.spawnT = 5.5; if (SP.pets.filter(p => p.state === 'belt').length < 7) { const p = spMake(rollPet()); p.g.position.set(32, 11, 12.6); p.g.rotation.y = Math.PI; spTag(p); } }
-  SP.pets.forEach(p => { if (p.state === 'belt') { p.g.position.z += 1.4 * dt; if (p.g.position.z > 50.6) { spRemove(p); } } });
-  const eye = camera.position, dir = lookDir(), tg = spTarget(eye, dir); let prompt = '';
-  if (SP.carry) { SP.carry.g.position.set(P.pos.x, P.pos.y + 2.2, P.pos.z); SP.carry.g.rotation.y = P.yaw; if (P.pos.z > 51 && Math.abs(P.pos.x - 32) < 14) { const fi = spFree(0); if (fi >= 0) { const p = SP.carry; SP.carry = null; spPlace(p, 0, fi); SP.stolen++; const fresh = grantPet(p.def.id); G.earned = Math.min(300, G.earned + 4 * (RAR_ORD.indexOf(p.def.r) + 1)); sfx('win'); toast(`🎉 You stole a ${p.def.n}!${fresh ? ' NEW pet unlocked in your collection!' : ''}`, 3200); } else prompt = '⚠️ Your base is full! Sell a pet (hold right-click on it).'; } else prompt = '🏃 Run to YOUR base (south) with the pet!'; }
-  const down = mouse.right, press = down && !SP.rWas; SP.rWas = down;
-  if (tg && !SP.carry && tg.state === 'belt') { prompt = `Right-click to BUY ${tg.def.n} (🪙 ${tg.price})`; if (press) { if (SP.coins < tg.price) toast('Not enough coins', 1000); else if (spFree(0) < 0) toast('Your base is full — sell a pet first', 1600); else { SP.coins -= tg.price; spPlace(tg, 0, spFree(0)); SP.bought++; sfx('coin'); toast(`✅ Bought ${tg.def.n}!`, 1200); } } SP.holdT = null; }
-  else if (tg && tg.state === 'home' && tg.owner !== 0 && !SP.carry) {
-    prompt = `Hold right-click to STEAL ${tg.def.n} from ${SP_BASES[tg.owner].name}`;
-    if (down) { if (SP.holdT !== tg) { SP.holdT = tg; SP.hold = 0; } SP.hold += dt; prompt = `😈 Stealing ${tg.def.n}… ${Math.round(Math.min(1, SP.hold / 2.5) * 100)}%`; if (SP.hold >= 2.5) { SP.holdT = null; tg.state = 'carried'; tg.g.scale.setScalar(.6); if (tg.tag) tg.g.remove(tg.tag), tg.tag = null; SP.carry = tg; const bt = SP.bots[tg.owner - 1]; if (bt) bt.alert = 14; toast(`🚨 ${SP_BASES[tg.owner].name} noticed! RUN to your base!`, 2500); } } else SP.holdT = null;
-  } else if (tg && tg.state === 'home' && tg.owner === 0 && !SP.carry) {
-    prompt = 'Hold right-click to SELL (🪙 ' + Math.round(tg.price * .6) + ')';
-    if (down) { if (SP.holdT !== tg) { SP.holdT = tg; SP.hold = 0; } SP.hold += dt; if (SP.hold >= 1.2) { SP.holdT = null; SP.coins += Math.round(tg.price * .6); sfx('coin'); toast(`Sold ${tg.def.n}`, 1000); spRemove(tg); } } else SP.holdT = null;
-  } else SP.holdT = null;
-  SP.bots.forEach(b => spBot(b, dt));
-  SP.pets.forEach(p => { if (p.state === 'home' || p.state === 'belt') p.g.position.y = (p.state === 'belt' ? 11 : 11) + Math.abs(Math.sin(G.time * 2 + p.g.position.x)) * .06; });
-  SP.prompt = prompt; if ((SP.hudT -= dt) <= 0) { SP.hudT = .2; warHud(); }
+function ntTick(dt) {
+  if (!NT.on || G.state !== 'playing') return;
+  NT.t += dt; const c = NT.t % NT_CYCLE, cyc = Math.floor(NT.t / NT_CYCLE);
+  let b, ph;
+  if (c < 45) { ph = 'day'; b = 1; } else if (c < 50) { ph = 'dusk'; b = 1 - .72 * (c - 45) / 5; } else if (c < 70) { ph = 'night'; b = .28; } else { ph = 'dawn'; b = .28 + .72 * (c - 70) / 5; }
+  if (ph !== NT.phase) {
+    const old = NT.phase; NT.phase = ph;
+    if (ph === 'dusk') { NT.night = cyc + 1; ntSpawnDeer(); toast(`🌙 Night ${NT.night} — the Monster Deer is coming! Keep the fire big.`, 4000); sfx('zombie'); }
+    if (ph === 'dawn') ents.forEach(e => { if (e.kind === 'mdeer' && !e.dead) killEnt(e, false); });
+    if (ph === 'day' && old === 'dawn') {
+      NT.done = cyc; ntCoin(4); toast(`☀️ Night ${NT.done} survived! +4 🪙`, 3000); sfx('check');
+      if (NT.done >= NT_GOAL) { endGame(true, `You survived all ${NT_GOAL} nights!`); return; }
+    }
+  }
+  if (Math.abs(b - NT.lastB) > .015) { NT.lastB = b; setDaylight(b); }
+  const esc = 1 + Math.min(1, NT.night / NT_GOAL) * .8, rate = (ph === 'night' || ph === 'dusk' ? 1.0 : .55) * NT.burn * esc;
+  NT.fuel = Math.max(0, NT.fuel - rate * dt);
+  if (NT.fuel <= 0) { NT.outT += dt; if (NT.outT > 15) { endGame(false, `🔥 The fire went out on night ${NT.night}…`); return; } } else NT.outT = 0;
+  if (NT.fuel < 20 && (NT.warnT -= dt) <= 0) { NT.warnT = 12; toast(NT.fuel <= 0 ? '🔥 THE FIRE IS OUT! Feed it now!' : '🔥 The fire is getting low! Feed it logs or coal.', 2500); }
+  const cx = NT_CAMP.x + .5, cz = NT_CAMP.z + .5, R = ntRadius();
+  if (!P.dead && P.hp < 20 && Math.hypot(P.pos.x - cx, P.pos.z - cz) < R * .7) P.hp = Math.min(20, P.hp + dt * .6);
+  // flames and safe-radius outline
+  NT.tick += dt; const s = NT.fuel > 0 ? .5 + NT.fuel / 100 * 1.3 : .12;
+  ntFire.userData.fl.forEach((m, i) => { m.visible = NT.fuel > 0 || i === 0; m.scale.set(s * (1 + .12 * Math.sin(NT.tick * 9 + i)), s * (1 + .18 * Math.sin(NT.tick * 13 + i * 2)), s * (1 + .12 * Math.cos(NT.tick * 8 + i))); m.position.y = .2 + .4 * m.scale.y * (.8 + i * .12); });
+  const rg = ntFire.userData.ring, o = [[0, -R], [0, R], [-R, 0], [R, 0]]; rg.forEach((m, i) => { m.visible = R > 0; m.scale.x = Math.max(.01, 2 * R); m.position.x = o[i][0]; m.position.z = o[i][1]; });
+  // kids
+  NT.kids.forEach(k => {
+    k.bob += dt * 6; const gp = k.g.position;
+    if (k.state === 'lost') {
+      const d = Math.hypot(P.pos.x - gp.x, P.pos.z - gp.z);
+      if (d < 2.4 && Math.abs(P.pos.y - gp.y) < 3 && !P.dead) { k.state = 'follow'; ntSetLabel(k, k.name + ' — follow me!', '#7dff9a'); toast(`👧 You found ${k.name}! Lead them back to the campfire.`, 3200); sfx('coin'); }
+    } else if (k.state === 'follow') {
+      const tx = P.pos.x + Math.sin(P.yaw) * 1.6 + Math.cos(P.yaw) * (k.i % 2 ? .9 : -.9), tz = P.pos.z + Math.cos(P.yaw) * 1.6 - Math.sin(P.yaw) * (k.i % 2 ? .9 : -.9), dx = tx - gp.x, dz = tz - gp.z, d = Math.hypot(dx, dz);
+      if (d > 14) gp.set(P.pos.x, P.pos.y, P.pos.z); else if (d > .3) { const st = Math.min(d, Math.min(6.5, d * 3) * dt) / d; gp.x += dx * st; gp.z += dz * st; k.g.rotation.y = Math.atan2(-dx, -dz); animateLimbs(k.L, k.bob * 1.6, 3, false); }
+      gp.y += (P.pos.y - gp.y) * Math.min(1, dt * 8);
+      if (Math.hypot(gp.x - cx, gp.z - cz) < 5.5) {
+        k.state = 'safe'; NT.rescued++; NT.burn = 1 - .12 * NT.rescued; ntSetLabel(k, k.name + ' ✔ safe', '#7dff9a'); ntCoin(20); sfx('win');
+        toast(`🏕️ ${k.name} is safe at the camp! ${NT.rescued}/4 • The fire burns slower. +20 🪙`, 3500);
+        if (NT.rescued === 4) { ntCoin(40); setBig('👧 All 4 kids saved!'); setTimeout(() => setBig(''), 2500); toast('🎉 All kids saved! +40 🪙', 3500); }
+      }
+    } else {
+      const a = k.i * 1.57 + .8, tx = cx + Math.cos(a) * 3.2, tz = cz + Math.sin(a) * 3.2, dx = tx - gp.x, dz = tz - gp.z, d = Math.hypot(dx, dz);
+      if (d > .15) { const st = Math.min(d, 3 * dt) / d; gp.x += dx * st; gp.z += dz * st; animateLimbs(k.L, k.bob * 1.6, 3, false); }
+      else { k.g.rotation.y = Math.atan2(-(cx - gp.x), -(cz - gp.z)); gp.y = 11.01 + Math.abs(Math.sin(k.bob * .5)) * .12; }
+    }
+  });
+  if ((NT.hudT -= dt) <= 0) { NT.hudT = .25; warHud(); }
 }
-function spHud() {
-  const rv = SP.bots.map(b => `${b.b.name} 🪙${Math.floor(b.coins)}`).join(' • ');
-  return `<div class="wscore"><span>🪙 ${Math.floor(SP.coins)} (+${spInc(0)}/s) • 🐾 ${SP.pets.filter(p => p.owner === 0).length}/5 • Stolen ${SP.stolen}</span></div><div class="wscore sm"><span>${rv}</span></div>${SP.prompt ? `<div class="wscore warn"><span>${SP.prompt}</span></div>` : ''}`;
+function ntHud() {
+  const ph = { day: '☀️ Day', dusk: '🌅 Dusk', night: '🌙 Night', dawn: '🌄 Dawn' }[NT.phase] || '';
+  let hint = '';
+  const lost = NT.kids.filter(k => k.state === 'lost');
+  if (lost.length) {
+    let best = null, bd = 1e9; lost.forEach(k => { const d = Math.hypot(k.g.position.x - P.pos.x, k.g.position.z - P.pos.z); if (d < bd) { bd = d; best = k; } });
+    const dx = best.g.position.x - P.pos.x, dz = best.g.position.z - P.pos.z, sy = Math.sin(P.yaw), cy = Math.cos(P.yaw), ang = Math.atan2(dx * cy - dz * sy, -dx * sy - dz * cy);
+    hint = `👧 Nearest lost kid: ${['⬆️', '↗️', '➡️', '↘️', '⬇️', '↙️', '⬅️', '↖️'][((Math.round(ang / (Math.PI / 4)) % 8) + 8) % 8]} ${Math.round(bd)}m`;
+  } else if (NT.kids.some(k => k.state === 'follow')) hint = '🏕️ Bring the kids to the campfire!';
+  else hint = NT.rescued >= 4 ? '🎉 All kids are safe — keep the fire alive!' : '';
+  const f = Math.round(NT.fuel);
+  return `<div class="wscore"><span>${ph} • Night ${Math.min(NT.night, NT_GOAL)}/${NT_GOAL}</span><span>👧 ${NT.rescued}/4</span></div><div class="ntbar"><i style="width:${f}%;background:${f < 20 ? '#ff3b3b' : '#ffa31a'}"></i><em>🔥 Fire ${f}%</em></div><div class="wteam">${hint}</div>`;
 }
-
 
 /* ---------------- Potions ---------------- */
 const POTS = {
@@ -3773,6 +3913,22 @@ function frame(now) {
     const L = pModel.userData.limbs; L.armL.rotation.x = s; L.armR.rotation.x = -s; pRenderer.render(pScene, pCam);
   }
 }
+
+/* ---------------- Christmas title screen: falling snow ---------------- */
+(function () {
+  const cv = $('#snowCv'), menu = $('#menu'); if (!cv) return; const cx = cv.getContext('2d'); let W = 0, Hh = 0; const fl = [];
+  const size = () => { W = cv.width = innerWidth; Hh = cv.height = innerHeight; };
+  size(); addEventListener('resize', size);
+  for (let i = 0; i < 90; i++) fl.push({ x: Math.random() * 1000, y: Math.random() * 1000, r: 1 + Math.random() * 3, v: 20 + Math.random() * 45, ph: Math.random() * 6 });
+  let last = 0;
+  const step = t => {
+    requestAnimationFrame(step); const dt = Math.min(.05, (t - last) / 1000); last = t;
+    if (menu.classList.contains('hidden')) return;
+    cx.clearRect(0, 0, W, Hh); cx.fillStyle = 'rgba(255,255,255,.85)';
+    fl.forEach(f => { f.y += f.v * dt; f.ph += dt; f.x += Math.sin(f.ph) * 12 * dt; if (f.y > Hh + 5) { f.y = -5; f.x = Math.random() * W; } if (f.x > W) f.x = 0; cx.beginPath(); cx.arc(f.x % W, f.y, f.r, 0, 6.283); cx.fill(); });
+  };
+  requestAnimationFrame(step);
+})();
 
 /* ---------------- Boot ---------------- */
 hand.visible = false;
