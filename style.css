@@ -367,3 +367,25 @@ table.keys td:first-child { white-space: nowrap; font-weight: bold; color: #6bff
 .party-box { background: rgba(255,255,255,.07); border: 2px solid #7aa2ff55; border-radius: 12px; padding: 8px; margin-bottom: 10px; }
 .party-box .fr-row { padding: 3px 0; }
 .party-box .nm { white-space: normal; }
+
+/* ---------- Christmas title screen ---------- */
+#menu { background: radial-gradient(ellipse at 50% 0%, rgba(40,90,70,.35), transparent 60%), linear-gradient(180deg, rgba(8,18,52,.78), rgba(14,44,40,.88)); }
+.snowcv { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+.garland { position: fixed; top: 0; left: 0; right: 0; height: 34px; z-index: 4; pointer-events: none;
+  background: radial-gradient(circle at 50% 0, transparent 0 14px, #1d5a2a 15px 17px, transparent 18px) 0 -8px / 60px 34px repeat-x; }
+.garland::before, .garland::after { content: ''; position: absolute; inset: 14px 0 0 0; background-repeat: repeat-x; background-size: 60px 20px; }
+.garland::before { background-image: radial-gradient(circle at 10px 10px, #ff3b3b 5px, transparent 6px), radial-gradient(circle at 40px 10px, #ffd23a 5px, transparent 6px); animation: twA 1.4s ease-in-out infinite; filter: drop-shadow(0 0 6px #ff6a6a); }
+.garland::after { background-image: radial-gradient(circle at 25px 12px, #3bff7a 5px, transparent 6px), radial-gradient(circle at 55px 12px, #4aa8ff 5px, transparent 6px); animation: twB 1.4s ease-in-out infinite; filter: drop-shadow(0 0 6px #6aff9a); }
+@keyframes twA { 0%,100% { opacity: 1; } 50% { opacity: .35; } } @keyframes twB { 0%,100% { opacity: .35; } 50% { opacity: 1; } }
+.snowground { position: fixed; left: 0; right: 0; bottom: 0; height: 46px; z-index: 2; pointer-events: none; background: radial-gradient(circle at 50% 100%, #f4f8ff 0 22px, transparent 23px) 0 100% / 56px 46px repeat-x, linear-gradient(0deg, #f4f8ff 0 14px, transparent 15px); opacity: .92; }
+.menu-card { position: relative; z-index: 5; border: 3px solid transparent; border-radius: 18px; background: linear-gradient(#0d1530, #0d1530) padding-box, repeating-linear-gradient(45deg, #d62a2a 0 14px, #ffffff 14px 28px) border-box; box-shadow: 0 0 30px rgba(255,60,60,.22), 0 12px 40px rgba(0,0,0,.5); }
+.xmas-banner { text-align: center; font-weight: 700; letter-spacing: .5px; padding: 6px 12px; margin: 0 auto 6px; width: fit-content; max-width: 100%; border-radius: 999px; background: linear-gradient(90deg, #b3202a, #1f7a3a); color: #fff; font-size: 16px; text-shadow: 0 1px 2px rgba(0,0,0,.5); box-shadow: 0 2px 10px rgba(0,0,0,.4); }
+.logo-wrap { position: relative; }
+.logo-wrap .hat { position: absolute; top: -4px; left: calc(50% - min(262px, 44vw)); font-size: 44px; line-height: 1; transform: rotate(-20deg); filter: drop-shadow(0 3px 4px rgba(0,0,0,.5)); z-index: 2; pointer-events: none; }
+.mode { border: 2px solid rgba(255,90,90,.35); }
+.mode:hover, .mode.sel { border-color: #5be37f; box-shadow: 0 0 16px rgba(80,230,120,.45); }
+.btn.big.play { background: linear-gradient(180deg, #e0343a, #a3141f); border: 2px solid #fff; box-shadow: 0 0 20px rgba(255,70,70,.5); }
+.btn.big.play:hover { background: linear-gradient(180deg, #f04a50, #b81c28); }
+.ntbar { position: relative; width: min(340px, 80vw); height: 18px; margin: 6px auto 0; border-radius: 9px; background: rgba(0,0,0,.6); border: 2px solid #5a3a1c; overflow: hidden; }
+.ntbar i { position: absolute; left: 0; top: 0; bottom: 0; transition: width .25s; }
+.ntbar em { position: absolute; inset: 0; text-align: center; font-style: normal; font-size: 13px; line-height: 14px; font-weight: 700; text-shadow: 0 1px 2px #000; }
