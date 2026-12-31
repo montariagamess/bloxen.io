@@ -18,7 +18,8 @@ const fmt = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + '
 
 /* ---------------- Save data ---------------- */
 const SAVE_KEY = 'bloxen_save_v1';
-let save = Object.assign({ joined: Date.now(), bio: '', coins: 500, owned: ['rookie'], skin: 'rookie', lang: 'en', mute: false, key: '', tokens: {}, name: 'Player' + Math.floor(Math.random() * 9000 + 1000) }, JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'));
+let save = Object.assign({ joined: Date.now(), bio: '', coins: 500, owned: ['rookie', 'hoodie'], skin: 'hoodie', lang: 'en', mute: false, key: '', tokens: {}, name: 'Player' + Math.floor(Math.random() * 9000 + 1000) }, JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'));
+if (!save.owned.includes('hoodie')) save.owned.push('hoodie');
 const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} };
 
 /* ---------------- Usernames & ranks ---------------- */
@@ -90,9 +91,7 @@ const MODES = [
   { id: 'creative', name: 'Creative', icon: '🎨', desc: 'Unlimited blocks and flying.' },
   { id: 'infection', name: 'Infection', icon: '☣️', desc: 'Survive the horde on 3 maps.' },
   { id: 'skywars', name: 'Skywars', icon: '🏝️', desc: 'Real players on floating islands. 5 maps. Last one wins.' },
-  { id: 'bedwars', name: 'Bedwars', icon: '🛏️', desc: 'Guard your bed, break theirs.' },
-  { id: 'bedwars_duos', name: 'Bedwars Duos', icon: '🛏️', desc: 'You + 1 ally bot vs 4 enemy bots.', base: 'bedwars', size: 2 },
-  { id: 'bedwars_trios', name: 'Bedwars Trios', icon: '🛏️', desc: 'You + 2 ally bots vs 5 enemy bots.', base: 'bedwars', size: 3 },
+  { id: 'bedwars', name: 'Bedwars', icon: '🛏️', desc: 'Guard your bed, break theirs. Solo, Duos or Trios.' },
   { id: 'hideseek', name: 'Hide & Seek', icon: '👀', desc: 'Hide or hunt. Find them all.' },
   { id: 'parkour', name: 'Parkour', icon: '🏃', desc: '14 stages, each harder.' },
   { id: 'oneblock', name: 'One Block', icon: '🧊', desc: 'One block, endless possibilities.' },
@@ -186,7 +185,7 @@ function nbTexel(id, face, tu, tv) {
     case 'script': { const edge = tu === 0 || tu === 7 || tv === 0 || tv === 7; if (edge) return '#1f8a50'; const g = [[3, 2], [2, 3], [2, 4], [3, 5], [4, 2], [5, 3], [5, 4], [4, 5]]; return g.some(q => q[0] === tu && q[1] === tv) ? a : (tu + tv) % 2 ? '#101826' : '#141c2a'; }
     case 'wreath': return d > 3.9 ? '#14301a' : d > 1.6 ? (r < .12 ? a : shadeHex(base, .8 + r * .4)) : (tv === 6 && cx < 1.5 ? a : '#14301a');
   }
-  return n();
+  return nbTexelNew(id, face, tu, tv, B, base, a, r, top, edge, cx, cy, d, n);
 }
 
 const SIDE = { 1: '#76603a', 17: '#bdb6aa', 23: '#6a5a34', 4: '#5a3d22', 28: '#44444a', 46: '#6b4a2b', 47: '#6b4a2b', 48: '#6b4a2b', 49: '#6e4a20', 50: '#8a9098', 51: '#b89020', 52: '#20b8b8', 53: '#7a4a22', 65: '#a82820' };
@@ -194,7 +193,7 @@ for (const k in SIDE) COLS[k] = toRGB(SIDE[k]);
 const PL = { 30: toRGB('#e0302f'), 31: toRGB('#ffd23a'), 32: toRGB('#58b030'), 33: toRGB('#8a6a3a'), 34: toRGB('#3a7be0'), 35: toRGB('#ff7bd5') };
 const STEM = toRGB('#3f8a2a'), WCOL = toRGB('#3a78e8');
 const isPlant = b => b >= 30 && b <= 35;
-const isSolid = b => b !== 0 && b !== 14 && b !== 89 && !(b >= 30 && b <= 35) && !(b >= 42 && b <= 45);
+const isSolid = b => b !== 0 && b !== 14 && b !== 89 && !(b >= 139 && b <= 142) && !(b >= 30 && b <= 35) && !(b >= 42 && b <= 45);
 const BNAMES = { 1: 'Grass', 2: 'Dirt', 3: 'Stone', 4: 'Log', 5: 'Leaves', 6: 'Sand', 7: 'Planks', 8: 'Bricks', 9: 'Snow', 10: 'Red Wool', 11: 'Blue Wool', 12: 'Glow Block', 15: 'Ice', 16: 'Cactus', 18: 'Sandstone', 19: 'Spruce Leaves', 22: 'Jungle Leaves', 23: 'Jungle Grass', 24: 'Coal Ore', 25: 'Iron Ore', 26: 'Gold Ore', 27: 'Diamond Ore', 28: 'Furnace', 29: 'Metal', 38: 'Purple Block', 39: 'Orange Block', 40: 'Pink Block', 41: 'Teal Block', 42: 'Red Carpet', 43: 'Blue Carpet', 44: 'Green Carpet', 45: 'White Carpet', 46: 'Red Bed', 47: 'Blue Bed', 48: 'Green Bed', 49: 'Wooden Chest', 50: 'Iron Chest', 51: 'Gold Chest', 52: 'Diamond Chest', 53: 'Bookshelf', 54: 'Gold Block', 55: 'Diamond Block', 56: 'Iron Block', 57: 'Cobblestone', 58: 'Lantern', 59: 'Obsidian', 60: 'Hay Bale', 61: 'Oak Slab', 62: 'Stone Slab', 63: 'Brick Slab', 64: 'Sandstone Slab', 65: 'Dynamite' };
 const PLACEABLE = [7, 3, 2, 1, 4, 5, 6, 18, 8, 9, 15, 10, 11, 12, 16, 28, 29, 38, 39, 40, 41, 22, 23, 24, 25, 26, 27, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65];
 const HARD = { 1: .6, 2: .5, 3: 1.6, 4: 1.2, 5: .25, 6: .5, 7: 1, 8: 2, 9: .3, 10: .5, 11: .5, 12: .6, 15: .5, 16: .4, 17: .6, 18: 1, 19: .25, 20: .3, 21: .3, 22: .25, 23: .6, 24: 2.2, 25: 3, 26: 3.4, 27: 4.2, 28: 2, 29: 2.5, 36: 1.5, 37: 2, 38: .5, 39: .5, 40: .5, 41: .5, 42: .1, 43: .1, 44: .1, 45: .1, 46: .3, 47: .3, 48: .3, 49: 1.5, 50: 2, 51: 2, 52: 2.5, 53: 1, 54: 3, 55: 4, 56: 3, 57: 1.6, 58: .4, 59: 6, 60: .4, 61: 1, 62: 1.6, 63: 2, 64: 1, 65: .1 };
@@ -206,6 +205,65 @@ const ORE = { 24: ['coal', 0], 25: ['rawiron', 1], 26: ['rawgold', 3], 27: ['dia
 Object.assign(BNAMES, { 14: 'Water', 89: 'Lava' }); for (const k in NB) BNAMES[k] = NB[k].n;
 for (let k = 66; k <= 97; k++) { PLACEABLE.push(k); HARD[k] = k >= 83 && k <= 88 ? 2.2 : k === 89 ? 1 : .8; }
 PLACEABLE.push(14, 89); HARD[14] = HARD[89] = 1;
+/* ---- New Year update: 41 more blocks (ids 98-138) + rails (139-142) ---- */
+Object.assign(NB, {
+  98: { n: 'Firework Block', b: '#2a2a4a', p: 'sparks', a: '#ff5a5a', glow: 1 }, 99: { n: 'Confetti Block', b: '#fdfdfd', p: 'confetti', a: '#ff4a4a' }, 100: { n: 'Champagne Block', b: '#f0d890', p: 'bubbles', a: '#fff8d8' },
+  101: { n: 'Party Balloon', b: '#e03a8a', p: 'balloon', a: '#ffffff' }, 102: { n: 'Gold Glitter', b: '#e0b020', p: 'glitter', a: '#fff2a0', glow: 1 }, 103: { n: 'Silver Glitter', b: '#b8c0cc', p: 'glitter', a: '#ffffff' },
+  104: { n: 'Disco Ball', b: '#9aa4b4', p: 'disco', a: '#ffffff', glow: 1 }, 105: { n: 'Countdown Clock', b: '#1a1a2a', p: 'clock', a: '#ffd23a', glow: 1 }, 106: { n: 'Midnight Sky', b: '#10143a', p: 'stars', a: '#ffffff' },
+  107: { n: 'Streamer Wall', b: '#d83a6a', p: 'streamers', a: '#3ad8c0' }, 108: { n: 'Marble', b: '#eceaf0', p: 'marble', a: '#9a98a8' }, 109: { n: 'Marble Bricks', b: '#e6e4ea', p: 'bricks', a: '#a8a6b4' },
+  110: { n: 'Granite', b: '#9a5a48', p: 'rough', a: '#c88a70' }, 111: { n: 'Polished Granite', b: '#a86a54', p: 'polish', a: '#d09a80' }, 112: { n: 'Slate Tiles', b: '#4a5460', p: 'tiles', a: '#2a323c' },
+  113: { n: 'Terracotta', b: '#b86a48', p: 'plain', a: '#a05a3a' }, 114: { n: 'White Concrete', b: '#eef0f2', p: 'plain', a: '#fff' }, 115: { n: 'Black Concrete', b: '#16171b', p: 'plain', a: '#000' },
+  116: { n: 'Gray Concrete', b: '#6a6e76', p: 'plain', a: '#000' }, 117: { n: 'Red Concrete', b: '#b82a2a', p: 'plain', a: '#000' }, 118: { n: 'Blue Concrete', b: '#2a4ab8', p: 'plain', a: '#000' },
+  119: { n: 'Green Concrete', b: '#2a8a3a', p: 'plain', a: '#000' }, 120: { n: 'Yellow Concrete', b: '#e8c42a', p: 'plain', a: '#000' }, 121: { n: 'Purple Concrete', b: '#7a2ab8', p: 'plain', a: '#000' },
+  122: { n: 'Glass Block', b: '#cfe8f4', p: 'glass', a: '#ffffff' }, 123: { n: 'Tinted Glass', b: '#3a3a50', p: 'glass', a: '#8a8aa8' }, 124: { n: 'Mossy Cobblestone', b: '#707a70', p: 'moss', a: '#4a8a3a' },
+  125: { n: 'Cracked Bricks', b: '#9a4a3a', p: 'cracked', a: '#3a2a28' }, 126: { n: 'Prismarine', b: '#4aa89a', p: 'prism', a: '#8aeadc' }, 127: { n: 'Sea Lantern', b: '#cfeee8', p: 'lantern2', a: '#ffffff', glow: 1 },
+  128: { n: 'Basalt', b: '#3a3a44', p: 'columns', a: '#58586a' }, 129: { n: 'Copper Block', b: '#d07a4a', p: 'plates', a: '#f0a070' }, 130: { n: 'Oxidized Copper', b: '#4aa890', p: 'plates', a: '#78d0b8' },
+  131: { n: 'Emerald Block', b: '#2ec060', p: 'gem', a: '#a0ffc0' }, 132: { n: 'Lapis Block', b: '#2a4ab0', p: 'speckle', a: '#e8f0ff' }, 133: { n: 'Amethyst Block', b: '#9a5ad0', p: 'gem', a: '#e0b8ff' },
+  134: { n: 'Redstone Lamp', b: '#c8782a', p: 'lamp', a: '#ffe08a', glow: 1 }, 135: { n: 'Bookshelf', b: '#8a6a3a', p: 'books', a: '#a02a2a' }, 136: { n: 'Crafting Bench', b: '#8a5a2a', p: 'bench', a: '#d8c8a0' },
+  137: { n: 'Barrel', b: '#7a5a32', p: 'barrel', a: '#4a3220' }, 138: { n: 'Dark Oak Planks', b: '#4a3220', p: 'planks', a: '#2e1e12' },
+  139: { n: 'Rail', b: '#6a5a4a', p: 'rail', a: '#c8ccd4', ax: 'z' }, 140: { n: 'Rail', b: '#6a5a4a', p: 'rail', a: '#c8ccd4', ax: 'x' },
+  141: { n: 'Powered Rail', b: '#6a5a4a', p: 'rail', a: '#e8c030', ax: 'z', pow: 1 }, 142: { n: 'Powered Rail', b: '#6a5a4a', p: 'rail', a: '#e8c030', ax: 'x', pow: 1 }
+});
+for (let k = 98; k <= 142; k++) { BLOCKS[k] = NB[k].b; COL[k] = toRGB(NB[k].b); BNAMES[k] = NB[k].n; }
+const isRail = b => b >= 139 && b <= 142, isPowRail = b => b === 141 || b === 142, railVar = (b, xAxis) => isPowRail(b) ? (xAxis ? 142 : 141) : (xAxis ? 140 : 139);
+function nbTexelNew(id, face, tu, tv, B, base, a, r, top, edge, cx, cy, d, n) {
+  switch (B.p) {
+    case 'sparks': return ((tu + tv) % 4 === 0 && r < .55) ? a : (d < 1.4 ? '#ffd23a' : n(.05));
+    case 'confetti': return r < .3 ? ['#ff4a4a', '#ffd23a', '#4aa8ff', '#4aff7a', '#ff7bd5'][(tu * 3 + tv * 5) % 5] : n(.03);
+    case 'bubbles': return ((tu * 5 + tv * 3) % 7 === 0) ? a : n(.06);
+    case 'balloon': return top ? n(.05) : (d < 3.3 ? ((tu < 3 && tv < 3 && tu + tv < 4) ? '#fff' : shadeHex(base, 1.15 - d * .07)) : shadeHex(base, .7));
+    case 'glitter': return r < .22 ? a : n(.06);
+    case 'disco': return r < .12 ? a : (((tu % 2) ^ (tv % 2)) ? shadeHex(base, 1.15 + r * .2) : shadeHex(base, .8));
+    case 'clock': return edge ? '#3a3a4a' : d < 3.1 ? (((tu === 3 || tu === 4) && tv < 4) || ((tv === 3 || tv === 4) && tu > 3) ? a : '#0c0c14') : base;
+    case 'stars': return r < .1 ? a : r < .16 ? '#9aa8ff' : n(.05);
+    case 'streamers': return ((tu + tv * 2) % 5 < 1) ? a : (((tu * 2 + tv) % 7 === 0) ? '#ffd23a' : n(.06));
+    case 'marble': return ((tu * 2 + tv * 3) % 9 === 0 || ((tu - tv + 8) % 7 === 0 && r < .6)) ? a : n(.03);
+    case 'polish': return edge ? shadeHex(base, .85) : ((tu < 3 && tv < 3 && tu + tv < 4) ? a : n(.04));
+    case 'tiles': return (tu % 4 === 3 || tv % 4 === 3) ? a : n(.06);
+    case 'plain': return n(.025);
+    case 'glass': return edge ? shadeHex(base, .8) : ((tu + tv < 3 && (tu + tv) % 2 === 0) ? a : n(.03));
+    case 'moss': return r < .4 ? a : r < .55 ? shadeHex(base, .8) : n(.08);
+    case 'cracked': return ((tu + tv === 6 || tu + tv === 7) && r < .8) ? a : ((tv % 2 === 1 || (tu + ((tv >> 1) % 2 ? 2 : 0)) % 4 === 3) ? shadeHex(base, .75) : n(.07));
+    case 'prism': return ((tu + tv) % 3 === 0) ? a : n(.1);
+    case 'lantern2': return edge ? '#9ac8c0' : ((tu % 4 === 0 || tv % 4 === 0) ? '#bfe8e0' : a);
+    case 'columns': return r < .1 ? a : (tu % 2 === 1 ? shadeHex(base, .85) : n(.05));
+    case 'plates': return edge ? shadeHex(base, .75) : (((tu === 1 || tu === 6) && (tv === 1 || tv === 6)) ? a : n(.05));
+    case 'gem': return ((tu + tv) % 4 === 0) ? a : (d < 2 ? shadeHex(base, 1.2) : n(.06));
+    case 'lamp': return edge ? '#6a4a1a' : (d < 2.8 ? a : shadeHex(base, .8));
+    case 'books': return top ? n(.06) : (tv % 4 === 0 ? '#5a3a1c' : shadeHex(['#a02a2a', '#2a5aa0', '#2a8a3a', '#c8a02a', '#6a2a8a'][(tu + (tv >> 2)) % 5], .85 + r * .3));
+    case 'bench': return top ? ((tu % 4 === 0 || tv % 4 === 0) ? '#5a3a1c' : a) : (tv < 2 ? '#5a3a1c' : n(.08));
+    case 'barrel': return edge ? '#2a1a10' : ((tv === 2 || tv === 5) ? a : (tu % 2 ? shadeHex(base, .9) : base));
+    case 'rail': {
+      const u = B.ax === 'z' ? tu : tv, w = B.ax === 'z' ? tv : tu;
+      if (u === 1 || u === 6) return B.pow ? '#e8c030' : '#c8ccd4';
+      if (B.pow && (u === 3 || u === 4) && w % 2 === 1) return '#a02a2a';
+      if (w % 2 === 0) return shadeHex('#7a5a32', .9 + r * .2);
+      return shadeHex(base, .85 + r * .3);
+    }
+  }
+  return n();
+}
+for (let k = 98; k <= 139; k++) { PLACEABLE.push(k); HARD[k] = k >= 128 && k <= 131 ? 2 : 1; } PLACEABLE.push(141); for (const k of [139, 140, 141, 142]) { HARD[k] = .4; HGT[k] = .0625; }
 const ITEMS = {
   waterbucket: { n: 'Water Bucket', i: '🪣', bucket: 14 }, lavabucket: { n: 'Lava Bucket', i: '🪣', bucket: 89 },
   apple: { n: 'Apple', i: '🍎', f: 4 }, mango: { n: 'Mango', i: '🥭', f: 5 }, carrot: { n: 'Carrot', i: '🥕', f: 3 }, bread: { n: 'Bread', i: '🍞', f: 5 }, cake: { n: 'Cake', i: '🍰', f: 8 },
@@ -220,10 +278,11 @@ const ITEMS = {
   pick1: { n: 'Wooden Pickaxe', i: '⛏️', tier: 1, spd: 2 }, pick2: { n: 'Stone Pickaxe', i: '⛏️', tier: 2, spd: 3.5 }, pick3: { n: 'Iron Pickaxe', i: '⛏️', tier: 3, spd: 5.5 }, pick4: { n: 'Diamond Pickaxe', i: '⛏️', tier: 4, spd: 9 },
   boat: { n: 'Wooden Boat', i: '🛶', boat: 1.7 }, speedboat: { n: 'Speed Boat', i: '🚤', boat: 3 }, lighter: { n: 'Lighter', i: '🔥', lighter: 1 },
   energy: { n: 'Energy Drink', i: '🥤', energy: 20 }, compass: { n: 'Compass', i: '🧭', compass: 1 }, bandage: { n: 'Bandage', i: '🩹', heal: 6 },
-  warporb: { n: 'Warping Orb', i: '🔮', orb: 1 }, stick: { n: 'Stick', i: '🥢' }, gunpowder: { n: 'Gunpowder', i: '💥' }, feather: { n: 'Feather', i: '🪶' }, paper: { n: 'Paper', i: '📄' }
+  warporb: { n: 'Warping Orb', i: '🔮', orb: 1 }, stick: { n: 'Stick', i: '🥢' }, minecart: { n: 'Minecart', i: '🛒', cart: 1 }, gunpowder: { n: 'Gunpowder', i: '💥' }, feather: { n: 'Feather', i: '🪶' }, paper: { n: 'Paper', i: '📄' }
 };
 const PICKS = ['pick1', 'pick2', 'pick3', 'pick4'];
 const RECIPES = [
+  { out: 'minecart', n: 1, need: { ironingot: 5 } }, { out: 139, n: 16, need: { ironingot: 6, stick: 1 } }, { out: 141, n: 6, need: { goldingot: 6, stick: 1 } },
   { out: 7, n: 4, need: { 4: 1 } }, { out: 'bread', n: 1, need: { wheat: 3 } }, { out: 'cake', n: 1, need: { wheat: 3, egg: 2, apple: 1 } },
   { out: 28, n: 1, need: { 3: 8 } }, { out: 'pick1', n: 1, need: { 7: 5 } }, { out: 'pick2', n: 1, need: { 7: 2, 3: 3 } },
   { out: 'pick3', n: 1, need: { 7: 2, ironingot: 3 } }, { out: 'pick4', n: 1, need: { 7: 2, diamond: 3 } },
@@ -389,6 +448,7 @@ Object.assign(SPR, {
   paper: ({ P, R }) => { R(3, 2, 10, 12, '#f4f0e0'); R(3, 2, 10, 1, '#ffffff'); R(3, 2, 1, 12, '#fffaf0'); R(12, 2, 1, 12, '#d8d2c0'); R(5, 5, 6, 1, '#b8b0a0'); R(5, 8, 6, 1, '#b8b0a0'); R(5, 11, 4, 1, '#b8b0a0'); R(10, 12, 3, 2, '#d8d2c0'); },
   waterbucket: ({ P, R }) => { R(4, 5, 8, 9, '#9aa0a8'); R(4, 5, 8, 1, '#c8ced6'); R(5, 6, 6, 3, '#3a80e8'); R(4, 13, 8, 1, '#6a7078'); R(3, 4, 1, 3, '#6a7078'); R(12, 4, 1, 3, '#6a7078'); },
   lavabucket: ({ P, R }) => { R(4, 5, 8, 9, '#9aa0a8'); R(4, 5, 8, 1, '#c8ced6'); R(5, 6, 6, 3, '#ff6a1a'); R(6, 6, 2, 1, '#ffd23a'); R(4, 13, 8, 1, '#6a7078'); R(3, 4, 1, 3, '#6a7078'); R(12, 4, 1, 3, '#6a7078'); },
+  minecart: ({ P, R, D, E }) => { R(2, 5, 12, 1, '#b4bac4'); R(2, 6, 12, 6, '#7a7f88'); R(3, 7, 10, 4, '#2e3238'); R(2, 12, 12, 1, '#5a5f68'); D(5, 13, 2, '#2a2a2e'); D(11, 13, 2, '#2a2a2e'); P(5, 13, '#9a9ea8'); P(11, 13, '#9a9ea8'); },
   warporb: ({ P, R, D, E }) => { D(8, 8, 6, '#6a2ab8'); D(8, 8, 5, '#9a4ae8'); D(7, 7, 3, '#c07aff'); P(6, 5, '#f0d8ff'); P(7, 5, '#f0d8ff'); P(5, 6, '#f0d8ff'); R(5, 10, 6, 1, '#7a34c8'); P(11, 4, '#fff'); P(12, 5, '#d8b0ff'); P(3, 11, '#d8b0ff'); },
   ui_heart: heartSpr('full'), ui_heart_h: heartSpr('half'), ui_heart_0: heartSpr('empty'),
   ui_food: foodSpr('full'), ui_food_h: foodSpr('half'), ui_food_0: foodSpr('empty'),
@@ -416,6 +476,7 @@ const isFood = k => typeof k === 'string' && !!ITEMS[k] && ITEMS[k].f > 0;
 
 /* ---------------- Skins (premium, bought with BloxenCoin) ---------------- */
 const SKINS = [
+  { id: 'hoodie', name: 'Hoodie Kid', price: 0, desc: 'A chill red hoodie, big purple eyes and fresh sneakers.', head: '#e2b48c', hair: '#4a3226', torso: '#b8473f', arms: '#b8473f', legs: '#22384e', hand: '#e2b48c', boots: '#5a3a30', iris: '#7a5ad8', accent: '#7a2a2a', glow: '#fff', extras: ['hoodie', 'bigEyes'] },
   { id: 'rookie', name: 'Rookie', price: 0, desc: 'Everyone starts somewhere.', head: '#c68b59', hair: '#3b2a1a', torso: '#2e9bd6', arms: '#2e9bd6', legs: '#3b3fa8', hand: '#c68b59', accent: '#fff', glow: '#fff', extras: [] },
   { id: 'neko', name: 'Neon Neko', price: 400, desc: 'Pink cat ears, a swishy tail and glowing cyber stripes.', head: '#ffd6e0', hair: '#ff7bb5', torso: '#3a3a5a', arms: '#3a3a5a', legs: '#2a2a44', hand: '#ffd6e0', boots: '#ff7bb5', accent: '#ff7bb5', glow: '#ffe14d', extras: ['catears', 'tail', 'stripes'] },
   { id: 'ninja', name: 'Cyber Ninja', price: 300, desc: 'Stealth suit with neon circuitry, glowing visor and a flowing scarf.', head: '#15151c', torso: '#15151c', arms: '#15151c', legs: '#101015', hand: '#15151c', boots: '#222', accent: '#00e5ff', glow: '#00e5ff', extras: ['visor', 'stripes', 'scarf', 'antenna'] },
@@ -510,6 +571,7 @@ const NEWS_ART = {
 MODE_ART.nights = `<rect width="160" height="100" fill="#0d1030"/>${rc(0, 74, 160, 26, '#1f4a2a')}${rc(8, 36, 8, 40, '#4a3220')}${rc(0, 22, 24, 22, '#1f6a2a')}${rc(136, 40, 8, 36, '#4a3220')}${rc(128, 26, 24, 20, '#1f6a2a')}${rc(72, 60, 16, 14, '#ff7a1a')}${rc(76, 52, 8, 12, '#ffc83a')}${rc(100, 34, 20, 20, '#1c1416')}${rc(102, 40, 4, 3, '#ff2a2a')}<text x="20" y="14" font-size="10" fill="#fff">★</text>`;
 NEWS_ART.xmas = `<rect width="160" height="100" fill="#14224a"/>${rc(0, 76, 160, 24, '#f4f8ff')}${rc(70, 44, 8, 34, '#6b4a2b')}${rc(54, 56, 40, 12, '#2f7d32')}${rc(58, 42, 32, 14, '#3a9a40')}${rc(64, 30, 20, 12, '#48b050')}${rc(70, 22, 8, 8, '#48b050')}<text x="69" y="24" font-size="13" fill="#ffd23a">★</text>${rc(20, 66, 14, 12, '#e0302f')}${rc(26, 66, 2, 12, '#ffd23a')}${rc(112, 62, 16, 16, '#3a7be0')}${rc(119, 62, 2, 16, '#fff')}${fig('neko', 40, 76, .9, {})}${fig('frost', 130, 76, .9, { flip: 1 })}<text x="12" y="20" font-size="10" fill="#fff">❄</text><text x="132" y="18" font-size="10" fill="#fff">❄</text><text x="100" y="30" font-size="8" fill="#fff">❄</text><text x="40" y="38" font-size="8" fill="#fff">❄</text><rect x="0" y="94" width="160" height="6" fill="#ff6a1a" opacity=".55"/>`;
 NEWS_ART.nights = `<rect width="160" height="100" fill="#0d1030"/>${rc(0, 76, 160, 24, '#1f4a2a')}${rc(10, 40, 8, 38, '#4a3220')}${rc(0, 24, 28, 22, '#1f6a2a')}${rc(140, 44, 8, 34, '#4a3220')}${rc(130, 30, 26, 20, '#1f6a2a')}${rc(70, 62, 20, 14, '#ff7a1a')}${rc(75, 52, 10, 14, '#ffc83a')}${rc(104, 30, 24, 24, '#1c1416')}${rc(108, 38, 4, 3, '#ff2a2a')}${rc(120, 38, 4, 3, '#ff2a2a')}${rc(100, 18, 3, 14, '#d8d0b0')}${rc(128, 18, 3, 14, '#d8d0b0')}${rc(40, 60, 8, 16, '#ffd23a')}<text x="20" y="14" font-size="9" fill="#fff">★ ★ ★</text>`;
+NEWS_ART.newyear = `<rect width="160" height="100" fill="#0a0d28"/>${rc(0, 82, 160, 18, '#1f2a4a')}${rc(30, 20, 3, 3, '#ff5a5a')}${rc(36, 14, 3, 3, '#ffd23a')}${rc(24, 14, 3, 3, '#4aa8ff')}${rc(30, 8, 3, 3, '#4aff7a')}${rc(120, 30, 3, 3, '#ffd23a')}${rc(126, 24, 3, 3, '#ff7bd5')}${rc(114, 24, 3, 3, '#4aa8ff')}${rc(120, 18, 3, 3, '#ff5a5a')}${rc(58, 46, 44, 36, '#d8d0a0')}${rc(62, 50, 36, 28, '#1a1a2a')}${rc(78, 52, 4, 14, '#ffd23a')}${rc(80, 62, 10, 4, '#ffd23a')}${rc(10, 76, 40, 4, '#b4bac4')}${rc(12, 66, 24, 10, '#7a7f88')}${rc(14, 68, 20, 6, '#2e3238')}<text x="46" y="40" font-size="9" fill="#ffd23a">2027</text>`;
 NEWS_ART.potions = `<rect width="160" height="100" fill="#1a1440"/>${rc(0, 80, 160, 20, '#2a2a5a')}${[[28, '#46d8ff'], [58, '#ff3a4a'], [88, '#7dff5a'], [118, '#ffd23a']].map(([x, c]) => rc(x, 38, 16, 8, '#d8e8f0') + rc(x + 4, 28, 8, 12, '#8a6a3a') + rc(x - 4, 46, 24, 30, '#d8e8f0') + rc(x - 1, 54, 18, 20, c) + rc(x + 1, 56, 3, 14, '#fff')).join('')}<text x="20" y="22" font-size="10" fill="#fff">✨</text><text x="130" y="20" font-size="10" fill="#fff">✨</text>`;
 NEWS_ART.script = `<rect width="160" height="100" fill="#0d1420"/>${rc(0, 78, 160, 22, '#1d2a3e')}${rc(52, 28, 56, 50, '#141c2a')}${rc(52, 28, 56, 3, '#1f8a50')}${rc(52, 75, 56, 3, '#1f8a50')}${rc(52, 28, 3, 50, '#1f8a50')}${rc(105, 28, 3, 50, '#1f8a50')}<text x="58" y="62" font-size="34" font-family="monospace" font-weight="bold" fill="#6dff9a">&lt;/&gt;</text><text x="10" y="24" font-size="10" fill="#6dff9a" font-family="monospace">on click</text><text x="112" y="90" font-size="9" fill="#6dff9a" font-family="monospace">say Hi!</text>${fig('neko', 24, 80, .9, {})}${fig('wizard', 136, 80, .9, { flip: 1 })}`;
 const nart = k => `<div class="news-img"><svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice">${NEWS_ART[k] || MODE_ART[k] || MODE_ART.lobby}</svg></div>`;
@@ -1216,7 +1278,7 @@ function buildCharacter(s) {
   } else if (has('visor')) box(.52, .13, .1, s.glow, 0, .04, -.2, head, true);
   else [-1, 1].forEach(sx => {
     if (has('glowEyes')) box(.1, .08, .02, s.glow, sx * .12, .04, -.255, head, true);
-    else { box(.12, .08, .02, '#fff', sx * .12, .04, -.255, head); box(.06, .08, .02, '#2a3a8a', sx * .1, .04, -.262, head); }
+    else { const big = has('bigEyes'); box(big ? .17 : .12, big ? .12 : .08, .02, '#fff', sx * .12, .04, -.255, head); box(big ? .09 : .06, big ? .12 : .08, .02, s.iris || '#2a3a8a', sx * .1, .04, -.262, head); if (big) box(.04, .1, .02, '#101018', sx * .1, .04, -.266, head); }
   });
   if (s.hair) { box(.54, .12, .54, s.hair, 0, .27, 0, head); box(.54, .45, .1, s.hair, 0, -.02, .22, head); box(.54, .1, .1, s.hair, 0, .2, -.22, head); }
   if (has('hairlong')) box(.54, .9, .1, s.hair, 0, -.3, .22, head);
@@ -1246,6 +1308,7 @@ function buildCharacter(s) {
   if (has('wiz')) { box(.8, .05, .8, '#2a1f6a', 0, .27, 0, head); const c = new THREE.Mesh(new THREE.ConeGeometry(.3, .9, 8), mat('#3a2a8a')); c.position.set(0, .74, 0); c.rotation.z = .1; head.add(c); box(.5, .07, .5, s.glow, 0, .34, 0, head, true); }
   if (has('beard')) box(.44, .32, .06, '#eeeeee', 0, -.2, -.26, head);
   box(.5, .75, .25, s.torso, 0, 1.125, 0);
+  if (has('hoodie')) { box(.3, .14, .02, shadeHex(s.torso, .82), 0, .93, -.135); [-1, 1].forEach(sx => box(.04, .14, .02, '#8a2a2a', sx * .07, 1.34, -.135)); box(.42, .16, .12, shadeHex(s.torso, .9), 0, 1.47, .15); box(.52, .06, .27, shadeHex(s.torso, .8), 0, .77, 0); }
   if (has('stripes')) { [-1, 1].forEach(sx => box(.06, .7, .02, s.glow, sx * .13, 1.125, -.135, g, true)); box(.4, .05, .02, s.glow, 0, .86, -.135, g, true); }
   if (has('armor')) { box(.56, .42, .3, s.accent, 0, 1.25, 0); box(.54, .1, .28, '#222', 0, .84, 0); box(.14, .14, .02, s.glow, 0, 1.3, -.16, g, true); }
   if (has('gearchest')) { box(.22, .22, .02, s.glow, 0, 1.2, -.135, g, true); box(.34, .05, .02, s.accent, 0, .95, -.135); }
@@ -1313,6 +1376,7 @@ const MOBS = {
   polarbear: { hp: 20, speed: 1.4, w: 1.0, h: 1.5, r: 1.0, cy: .85, drops: [['rawbeef', 2, 3], ['rawfish', 0, 1]] },
   frog: { hp: 3, speed: 1.4, w: .4, h: .35, r: .4, cy: .2, drops: [] },
   panda: { hp: 14, speed: 1.3, w: .9, h: 1.4, r: .9, cy: .75, drops: [['stick', 0, 2]] },
+  cart: { hp: 99, speed: 0, w: .9, h: .7, r: .9, cy: .4, drops: [] },
   mdeer: { hp: 40, speed: 3.2, w: 1.1, h: 2.6, r: 1.3, cy: 1.4, drops: [] }
 };
 function buildMob(type) {
@@ -1389,6 +1453,8 @@ function buildMob(type) {
     box(.9, .8, 1.3, '#f4f4f4', 0, 1.0, 0); box(.94, .5, .4, '#1a1a1a', 0, 1.1, -.4); box(.65, .55, .55, '#f4f4f4', 0, 1.3, -.85); box(.2, .14, .1, '#111', 0, 1.2, -1.14);
     [-1, 1].forEach(s => { box(.2, .2, .1, '#111', s * .26, 1.66, -.85); box(.16, .14, .04, '#111', s * .17, 1.36, -1.12); box(.04, .04, .03, '#fff', s * .17, 1.36, -1.14); });
     [[-.3, -.42], [.3, -.42], [-.3, .45], [.3, .45]].forEach(p => leg(p[0], .6, p[1], .3, .6, '#1a1a1a'));
+  } else if (type === 'cart') {
+    box(.9, .1, 1.2, '#7a7f88', 0, .28, 0); box(.78, .06, 1.08, '#2e3238', 0, .34, 0); [-1, 1].forEach(sx => { box(.08, .36, 1.2, '#8a8f98', sx * .45, .46, 0); box(.1, .2, .2, '#2a2a2e', sx * .45, .16, -.4); box(.1, .2, .2, '#2a2a2e', sx * .45, .16, .4); }); [-1, 1].forEach(sz => box(.9, .36, .08, '#8a8f98', 0, .46, sz * .6));
   }
   g.userData.limbs = L; return g;
 }
@@ -1912,6 +1978,7 @@ function updateAlly(e, dt) {
 }
 function updateEnt(e, dt) {
   if (e.ally) return updateAlly(e, dt);
+  if (e.kind === 'cart') return updateCart(e, dt);
   if (e.kind === 'mdeer') return updateMDeer(e, dt);
   if (e.kind === 'animal') return updateAnimal(e, dt);
   if (e.kind === 'fish') return updateFish(e, dt);
@@ -2000,13 +2067,14 @@ function endGame(win, msg) {
 let lastSpace = 0, lastW = 0, wasWater = false;
 function toggleFly() { if (G.mode === 'creative') { P.flying = !P.flying; P.vel.y = 0; } }
 function updatePlayer(dt) {
+  if (G.cart && !P.dead) { P.pos.set(G.cart.pos.x, G.cart.pos.y + .35, G.cart.pos.z); P.vel.set(0, 0, 0); }
   P.hurtCd -= dt; P.crouchT = (P.crouchT || 0) + ((P.crouch ? 1 : 0) - (P.crouchT || 0)) * Math.min(1, dt * 12);
   let eye = new V3(P.pos.x, P.pos.y + 1.62 - .3 * P.crouchT, P.pos.z), roll = 0;
   if (P.dead) {
     G.respawnT -= dt; P.roll = Math.min(1.45, (P.roll || 0) + dt * 3); roll = P.roll; eye.y -= .9 * (P.roll / 1.45);
     if (G.respawnT <= 0) respawnPlayer();
   } else {
-    const fz = G.freeze ? 0 : 1;
+    const fz = G.freeze || G.cart ? 0 : 1;
     const fwd = clamp((keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0) - joy.y, -1, 1) * fz, str = clamp((keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0) + joy.x, -1, 1) * fz;
     const sy = Math.sin(P.yaw), cy = Math.cos(P.yaw);
     let wx = -sy * fwd + cy * str, wz = -cy * fwd - sy * str; const len = Math.hypot(wx, wz); if (len > 1) { wx /= len; wz /= len; }
@@ -2073,6 +2141,7 @@ function interact(dt) {
   } else if (mouse.left) {
     const e = entInCrosshair(eye, dir, 3.6), sp = G.sw && G.sw.stage === 'game' && !P.dead ? swCrosshair(eye, dir, 3.6, hit) : null;
     if (sp !== null) { if (G.atkCd <= 0) { mpSend({ t: 'swhit', target: sp, dmg: Math.max(2, Math.round(((held && held.sword) || 2) / 2)) }); hitMarker(false); sfx('hit'); P.swing = 1; G.atkCd = .4; } }
+    else if (e && e.kind === 'cart') { if (G.atkCd <= 0) { G.atkCd = .4; P.swing = 1; cartRemove(e); pickup('minecart', 1); sfx('pop'); } }
     else if (e) { if (G.atkCd <= 0) { hurtEnt(e, G.mode === 'creative' ? 20 : Math.ceil(((held && held.sword) || 4) * (fxOn('str') ? 1.6 : 1))); G.atkCd = .4; P.swing = 1; sfx('hit'); } }
     else if (hit && G.build) { mining = true; mineBlock(hit, dt); }
     else if (G.atkCd <= 0) { P.swing = 1; G.atkCd = .4; sfx('swing'); }
@@ -2082,6 +2151,9 @@ function interact(dt) {
   if (mouse.right && G.placeCd <= 0 && hit && getB(hit.x, hit.y, hit.z) === 97) { G.placeCd = .4; mouse.right = false; scUse(hit); }
   if (mouse.right && G.placeCd <= 0 && !gun) {
     const k = G.hot[G.slot];
+    if (G.cart) { cartLeave(); G.placeCd = .4; mouse.right = false; return; }
+    { const ce = entInCrosshair(eye, dir, 3.6); if (ce && ce.kind === 'cart' && !(held && held.cart)) { cartRide(ce); G.placeCd = .4; mouse.right = false; return; } }
+    if (held && held.cart) { placeCart(hit, k); G.placeCd = .4; mouse.right = false; return; }
     if (typeof k === 'string' && !gun) { const fe = entInCrosshair(eye, dir, 3.6); if (fe && fe.kind === 'animal' && BREED_FOOD[fe.type] === k) { feedAnimal(fe, k); G.placeCd = .5; mouse.right = false; return; } }
     if (hit && getB(hit.x, hit.y, hit.z) === 28) { mouse.right = false; openFurnace(); return; }
     if (hit && isChest(getB(hit.x, hit.y, hit.z)) && !(keys.ShiftLeft || keys.ShiftRight)) { mouse.right = false; openChest(hit); return; }
@@ -2120,6 +2192,7 @@ function breakBlock(h, noDrop) {
   else if (b === 1 || b === 17 || b === 23) drop = 2;
   else if (b === 5 || b === 19 || b === 22) { if (r < .2) drop = b; const q = Math.random(); if (q < .1) pickup('apple', 1); else if (q < .16) pickup('mango', 1); }
   else if (isPlant(b)) { if (b === 32) { if (r < .2) pickup('wheat', 1); else if (r < .27) pickup('carrot', 1); } }
+  else if (b === 140 || b === 142) drop = b - 1;
   else if (PLACEABLE.includes(b)) drop = b;
   if (drop != null) giveItem(drop, 1);
 }
@@ -2248,8 +2321,9 @@ function placeBlock(h, sel) {
   if (isPlant(getB(h.x, h.y, h.z))) { x = h.x; y = h.y; z = h.z; }
   if (y < 0 || y >= H || !getChunk(x >> 4, z >> 4)) return;
   const cur = getB(x, y, z); if (cur !== 0 && cur !== 14 && cur !== 89 && !isPlant(cur)) return;
-  if (P.pos.x - .3 < x + 1 && P.pos.x + .3 > x && P.pos.y < y + 1 && P.pos.y + 1.8 > y && P.pos.z - .3 < z + 1 && P.pos.z + .3 > z) return;
-  setBlock(x, y, z, sel); sfx('place'); if (G.finite) takeItem(sel);
+  if (!isRail(sel) && P.pos.x - .3 < x + 1 && P.pos.x + .3 > x && P.pos.y < y + 1 && P.pos.y + 1.8 > y && P.pos.z - .3 < z + 1 && P.pos.z + .3 > z) return;
+  let put = sel; if (isRail(sel)) { if (!isSolid(getB(x, y - 1, z))) { toast('Rails need a solid block underneath', 1600); return; } put = railVar(sel, Math.abs(Math.sin(P.yaw)) > Math.abs(Math.cos(P.yaw))); }
+  setBlock(x, y, z, put); sfx('place'); if (G.finite) takeItem(sel);
   G.placeCd = .2; P.swing = .6;
 }
 
@@ -2407,13 +2481,13 @@ function netConnect(force) {
   ws.onmessage = ev => { let m; try { m = JSON.parse(ev.data); } catch (e) { return; } netMsg(m, ws, nm, key); };
   ws.onclose = () => {
     clearTimeout(cto); mpClear(); if (MP.ws !== ws) return; if (!MP.joined && !MP.denied) MP.failed = true; MP.ws = null; MP.joined = false; MP.room = null; netNote();
-    if (!MP.denied) setTimeout(() => { if (!MP.ws) netConnect(); }, Math.min(4000, 700 + 500 * ++MP.retry));
+    if (!MP.denied || MP.maint) setTimeout(() => { if (!MP.ws) netConnect(); }, MP.maint ? 8000 : Math.min(4000, 700 + 500 * ++MP.retry));
   };
 }
 function netMsg(m, ws, nm, key) {
   if (m.t === 'hello') MP.id = m.id;
   else if (m.t === 'you') {
-    MP.joined = true; MP.joinedName = m.name; MP.joinedKey = key; MP.denied = ''; myRanks = m.ranks || []; save.name = m.name;
+    updBack(); MP.joined = true; MP.joinedName = m.name; MP.joinedKey = key; MP.denied = ''; myRanks = m.ranks || []; save.name = m.name;
     if (m.token) save.tokens[nameKey(m.name)] = m.token; persist(); nameIn.value = save.name; previewName();
     if (m.joined) { MP.joinedAt = m.joined; if (!save.joined || m.joined < save.joined) { save.joined = m.joined; } } if (m.bio) save.bio = m.bio; else if (save.bio) mpSend({ t: 'bio', text: save.bio });
     MP.providers = m.providers || {}; MP.links = m.links || {}; MP.party = null; MP.restoreSent = false; setFriends(m.friends); friendsBackup((m.friends || {}).friends); MP.max = m.max || 100; netNote();
@@ -2429,6 +2503,10 @@ function netMsg(m, ws, nm, key) {
   else if (m.t === 'crack') { const o = MP.others.get(m.id); if (o) { if (m.stop) { o.mine = null; o.crack.visible = false; } else { o.mine = { x: m.x, y: m.y, z: m.z, t: 1.2 }; o.crack.visible = true; o.crack.position.set(m.x + .5, m.y + .5, m.z + .5); o.crack.material.map = crackTex[Math.min(9, Math.floor(m.p * 10))]; } } }
   else if (m.t === 'rank') { if (m.id === MP.id) { myRanks = m.ranks || []; if (save.skin === 'vip' && !canVip()) save.skin = 'rookie'; persist(); } else { const o = MP.others.get(m.id); if (o) mpSetRanks(o, m.ranks); } }
   else if (m.t === 'chat') chatAdd(`${nameHtml(m.name, m.ranks)}: ${esc(m.text)}`);
+  else if (m.t === 'update_notice') updNotice(m.secs, m.text);
+  else if (m.t === 'update_cancel') updCancel();
+  else if (m.t === 'kicked') updKicked(m.text);
+  else if (m.t === 'maintenance') { MP.maint = true; $('#kickMsg').textContent = m.text || 'Bloxen.io is updating.'; $('#kickSub').textContent = 'Trying to reconnect automatically…'; kickScr.classList.remove('hidden'); }
   else if (m.t === 'sys') chatSys(m.text);
   else if (m.t === 'leave') { const o = MP.others.get(m.id); if (o) { chatSys(`${o.name} left.`); scene.remove(o.group); if (o.crack) scene.remove(o.crack); MP.others.delete(m.id); } }
   else if (m.t === 'sw') { if (G.sw) { Object.assign(G.sw, { phase: m.phase, left: m.left, n: m.n, alive: m.alive, total: m.total }); warHud(); } }
@@ -2595,7 +2673,7 @@ function startGame(m, multi, cg) {
   }, 90);
 }
 function clearEnts() {
-  ntCleanup();
+  ntCleanup(); G.cart = null;
   ents.forEach(e => scene.remove(e.group)); ents.length = 0;
   corpses.forEach(c => scene.remove(c.g)); corpses.length = 0; parts.forEach(p => scene.remove(p.m)); parts.length = 0;
   mpLeave();
@@ -2837,8 +2915,6 @@ const SCENES3 = {
     ch3('rookie', -1.3, .9, .5, { ra: -.5, la: -1.4, rl: .2, ll: -.2 }, .8); ch3('neko', .9, 1.2, -.3, { la: -.4, ra: -1.2 }, .8);
   }, ['#0a0d28', '#2a2f6a'], { yaw: .35 }),
 };
-SCENES3.bedwars_duos = Object.assign({}, SCENES3.bedwars, { build: () => { SCENES3.bedwars.build(); ch3('red', -2.2, 1.4, .5, { ra: -.4, la: -1.3 }, .8); } });
-SCENES3.bedwars_trios = Object.assign({}, SCENES3.bedwars, { build: () => { SCENES3.bedwars.build(); ch3('red', -2.2, 1.4, .5, { ra: -.4, la: -1.3 }, .8); ch3('red', -.8, 1.9, .2, { la: -.6, ra: -1.0 }, .8); } });
 const t3Cache = {};
 function t3Make(id, yawAdd = 0, w = 320, h = 200) { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const sc = SCENES3[id] || SCENES3.lobby; try { t3Render(cv, sc, yawAdd); } catch (e) { return null; } return cv; }
 function t3Mount(cv, id) {
@@ -2877,9 +2953,14 @@ function commitName() {
   return true;
 }
 let BW_SIZE = 1;
-function playMode(mode) {
+function bwPick() {
+  let o = $('#bwPick'); if (!o) { o = document.createElement('div'); o.id = 'bwPick'; document.body.appendChild(o); }
+  o.innerHTML = `<div class="bwbox"><h3>🛏️ Bedwars</h3><p>Choose your team size</p><div class="bwopts"><button class="btn" data-n="1">🧍 Solo<small>You vs 3 bots</small></button><button class="btn" data-n="2">👥 Duos<small>You + 1 ally vs 4 bots</small></button><button class="btn" data-n="3">👨‍👩‍👦 Trios<small>You + 2 allies vs 5 bots</small></button></div><button class="btn sm" id="bwCancel">Cancel</button></div>`; o.classList.remove('hidden');
+  o.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { o.classList.add('hidden'); playMode('bedwars', +b.dataset.n); }); $('#bwCancel').onclick = () => o.classList.add('hidden');
+}
+function playMode(mode, size) {
   if (!commitName()) return false; audio();
-  { const V = MODES.find(m => m.id === mode && m.base); BW_SIZE = V ? V.size : 1; if (V) mode = V.base; }
+  if (mode === 'bedwars') { if (size === undefined) { bwPick(); return false; } BW_SIZE = size; } else BW_SIZE = 1;
   if (mode === 'war') {
     show('#teams'); refreshStatusUi(); if (MULTIPLAYER_URL && !MP.joined && !MP.denied) netConnect(); return true;
   }
@@ -2897,7 +2978,7 @@ $('#teamRed').onclick = () => startWar('red'); $('#teamBlue').onclick = () => st
 $('#playBtn').onclick = () => playMode(G.selMode);
 $('#friendsBtn').onclick = () => openModal('friends');
 $('#petsBtn').onclick = () => openModal('pets'); $('#partyBtn').onclick = () => openModal('friends'); $('#pSaveBuild').onclick = () => scSaveBuild();
-$('#wheelBtn2').onclick = () => openModal('wheel');
+$('#wheelBtn2').onclick = () => openModal('wheel'); $('#nyBtn').onclick = () => openModal('newyear');
 $('#pFriends').onclick = () => openModal('friends');
 
 $('#settingsBtn').onclick = e => { e.stopPropagation(); $('#settingsMenu').classList.toggle('hidden'); };
@@ -2919,15 +3000,17 @@ function buildProfile(body) {
   $('#bioSave').onclick = () => { save.bio = $('#bioIn').value.replace(/[<>]/g, '').slice(0, 140); persist(); if (MP.joined) mpSend({ t: 'bio', text: save.bio }); $('#bioMsg').textContent = MP.joined ? '✅ Saved to your account' : '✅ Saved on this device (it syncs when you connect)'; };
 }
 function openModal(key) {
-  $('#modalTitle').textContent = key === 'controls' ? '⚙️ Settings & Controls' : key === 'profile' ? '👤 Your profile' : key === 'pets' ? '🐾 Your pets' : key === 'wheel' ? '🎡 Spin the Wheel' : t(key);
+  $('#modalTitle').textContent = key === 'controls' ? '⚙️ Settings & Controls' : key === 'profile' ? '👤 Your profile' : key === 'pets' ? '🐾 Your pets' : key === 'newyear' ? '🎆 New Year Rewards' : key === 'wheel' ? '🎡 Spin the Wheel' : t(key);
   const body = $('#modalBody'); MP.modal = key;
   if (key === 'friends') { buildFriends(body); }
   else if (key === 'account') { buildAccount(body); }
   else if (key === 'profile') { buildProfile(body); }
   else if (key === 'pets') { buildPets(body); }
   else if (key === 'wheel') { buildWheel(body); }
+  else if (key === 'newyear') { buildNewYear(body); }
   else if (key === 'news') {
     body.innerHTML = `
+      <div class="news-item">${nart('newyear')}<b>🎆 New Year Rewards, Minecarts, 41 blocks &amp; Bloxen AI</b><br><small>Dec 30, 2026</small><p>A new reward every day (Dec 26 – Jan 8): coins, AI points and pets. <b>Minecarts and rails</b>: ride them with W/S and use Powered Rails to speed up. 41 new blocks (party, marble, concrete, copper and more). <b>Bloxen AI</b> in Script Blocks writes, explains and fixes code (300 points each, can be turned off in Settings). Bedwars is back to one card with a Solo / Duos / Trios choice. New <b>Hoodie Kid</b> skin. During live updates you now get a one-minute warning before being kicked.</p></div>
       <div class="news-item">${nart('nights')}<b>🔥 99 Nights, Bedwars Duos &amp; Trios, new mobs and a Christmas menu</b><br><small>Dec 18, 2026</small><p>New mode <b>99 Nights</b> replaces Steal a Pet: wake up by a campfire in the forest, feed it logs and coal to keep it big, survive the Monster Deer each night and find the 4 missing kids. <b>Bedwars Duos</b> and <b>Trios</b> give you ally bots. 8 new animals: rabbit, deer, fox, horse, penguin, polar bear, frog and panda. One Block now has 10 phases (Tundra, Candy Land, Castle, Inferno and Obsidian Void are new). The title screen is Christmas themed with falling snow.</p></div>
       <div class="news-item">${nart('script')}<b>📜 Script Blocks, Parties &amp; account fix</b><br><small>Dec 18, 2026</small><p><b>Script Block</b> (new block): code your custom games! In My Games press <b>🛠️ Build</b>, place a Script Block, and Crouch + right-click it to write a script — say messages, give items, teleport, set blocks, add potion effects, count points, win the game… You can let other players see your code, or turn that off. <b>Parties:</b> invite a friend from the Friends menu (🎉 Invite), and when the leader starts a game everyone in the party gets a Join button. Chat privately with /p. <b>Account fix:</b> friends are now backed up on your device and rebuilt automatically if the server ever loses its data.</p></div>
       <div class="news-item">${nart('potions')}<b>🧪 Potions, Steal a Pet bases &amp; 3D thumbnails</b><br><small>Dec 16, 2026</small><p><b>8 potions</b> you can drink: Speed, Jump Boost, Regeneration, Healing, Fire Resistance (swim in lava!), Strength, Night Vision and Haste. Craft them, or find them in chests. <b>Steal a Pet</b> now has real bases with walls and coloured floors, plus a <b>red conveyor</b> that pets ride through an entrance gate and out of an exit gate. The game-mode pictures are now <b>3D</b> — hover over one to see it turn.</p></div>
@@ -2951,10 +3034,12 @@ function openModal(key) {
     body.innerHTML = `<div class="set-row"><span>Sound</span><button class="btn sm" id="setSnd"></button></div>
       <div class="set-row"><span>Mouse sensitivity <b id="sensV"></b></span><input type="range" id="setSens" min="3" max="20" step="1"></div>
       <div class="set-row"><span>Field of view <b id="fovV"></b></span><input type="range" id="setFov" min="60" max="110" step="5"></div>
+      <div class="set-row"><span>🤖 Bloxen AI helper in Script Blocks</span><button class="btn sm" id="setAI"></button></div>
       <h4>Keyboard controls</h4><table class="keys">${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>`;
     const snd = $('#setSnd'), sens = $('#setSens'), fov = $('#setFov'), upd = () => { snd.textContent = save.mute ? '🔇 Off' : '🔊 On'; $('#sensV').textContent = (save.sens || 1).toFixed(1) + 'x'; $('#fovV').textContent = (save.fov || 75) + '°'; };
     sens.value = Math.round((save.sens || 1) * 10); fov.value = save.fov || 75; upd();
     snd.onclick = () => { save.mute = !save.mute; persist(); showMute(); upd(); if (!save.mute) { audio(); sfx('coin'); } };
+    const aiB = $('#setAI'), aiUp = () => { aiB.textContent = save.aiOff ? '⛔ Off' : '✅ On'; }; aiUp(); aiB.onclick = () => { save.aiOff = !save.aiOff; persist(); aiUp(); };
     sens.oninput = () => { save.sens = +sens.value / 10; persist(); upd(); }; fov.oninput = () => { save.fov = +fov.value; persist(); upd(); };
   } else if (key === 'languages') {
     body.innerHTML = `<div class="lang-grid">${Object.entries(LANGS).map(([k, v]) => `<button class="btn" data-l="${k}">${k === save.lang ? '✅ ' : ''}${v}</button>`).join('')}</div>`;
@@ -3026,7 +3111,7 @@ function joinFriend(mode) {
   G.selMode = mode; selectMode(mode); hide('#pause'); hide('#modal');
   if (mode === 'war') { if (G.state === 'playing') quitToMenu(); playMode('war'); return; }
   if (G.state === 'playing') { if (!IS_TOUCH) canvas.requestPointerLock(); mpLeave(); mpPlay(mode); startGame(mode, true); }
-  else playMode(mode);
+  else playMode(mode, 1);
 }
 
 /* ---------------- v0.7: Custom Games (player-made games with thumbnails) ---------------- */
@@ -3515,6 +3600,230 @@ function buildWheel(body) {
 }
 
 
+/* ---------------- Minecarts and rails ---------------- */
+function placeCart(hit, k) {
+  if (!hit || !isRail(getB(hit.x, hit.y, hit.z))) { toast('🛒 Place the minecart on a rail', 1800); return; }
+  if (ents.some(e => e.kind === 'cart' && !e.dead && Math.floor(e.pos.x) === hit.x && Math.floor(e.pos.z) === hit.z)) { toast('There is already a minecart there', 1500); return; }
+  const e = spawnMob('cart', hit.x + .5, hit.y + .12, hit.z + .5); e.kind = 'cart'; e.rail = hit.y; e.dx = e.dz = 0; e.speed = 0; e.tgt = null;
+  if (G.finite) takeItem(k); sfx('place');
+}
+function cartKick(e, sp) { // push along the rail axis closest to where the player looks
+  const d = lookDir(), cx = Math.floor(e.pos.x), cz = Math.floor(e.pos.z); let best = null, bs = -9;
+  for (const [ax, az] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const has = [0, 1, -1].some(dy => isRail(getB(cx + ax, e.rail + dy, cz + az))); if (!has) continue; const sc = ax * d.x + az * d.z; if (sc > bs) { bs = sc; best = [ax, az]; } }
+  if (!best) return false; e.dx = best[0]; e.dz = best[1]; e.speed = Math.max(e.speed, sp); return true;
+}
+function cartChoose(e) {
+  const cx = Math.floor(e.pos.x), cz = Math.floor(e.pos.z);
+  for (const [ax, az] of [[e.dx, e.dz], [-e.dz, e.dx], [e.dz, -e.dx]]) {
+    if (!ax && !az) continue;
+    for (const dy of [0, 1, -1]) {
+      if (!isRail(getB(cx + ax, e.rail + dy, cz + az))) continue;
+      if (dy === -1 && isRail(getB(cx + ax, e.rail, cz + az))) continue;
+      if (ents.some(o => o !== e && o.kind === 'cart' && !o.dead && Math.floor(o.pos.x) === cx + ax && Math.floor(o.pos.z) === cz + az)) { e.speed = 0; return false; }
+      e.dx = ax; e.dz = az; e.tgt = { x: cx + ax + .5, z: cz + az + .5, y: e.rail + dy + .12, rail: e.rail + dy, dy }; return true;
+    }
+  }
+  return false;
+}
+function cartRide(e) { if (G.cart || P.dead) return; G.cart = e; e.rider = true; P.crouch = false; toast('🛒 W: push, S: brake, Shift or right-click: get off', 3500); }
+function cartLeave() { const e = G.cart; if (!e) return; G.cart = null; e.rider = false; P.pos.set(e.pos.x, e.pos.y + .7, e.pos.z); P.vel.set(0, 2, 0); }
+function cartRemove(e) { if (G.cart === e) G.cart = null; e.dead = true; scene.remove(e.group); const i = ents.indexOf(e); if (i >= 0) ents.splice(i, 1); }
+function updateCart(e, dt) {
+  const rider = G.cart === e;
+  if (!isRail(getB(Math.floor(e.pos.x), e.rail, Math.floor(e.pos.z))) && !e.tgt) { // the rail was broken or we left the track
+    const found = [e.rail - 1, e.rail + 1].find(y => isRail(getB(Math.floor(e.pos.x), y, Math.floor(e.pos.z))));
+    if (found !== undefined) e.rail = found; else { e.speed = 0; if (!solid(Math.floor(e.pos.x), Math.floor(e.pos.y - .15), Math.floor(e.pos.z)) && e.pos.y > -10) e.pos.y -= 8 * dt; e.group.position.copy(e.pos); if (e.pos.y < -10) cartRemove(e); return; }
+  }
+  if (rider) {
+    const w = keys.KeyW || joy.y < -.3, s = keys.KeyS || joy.y > .3;
+    if (w) { if (e.speed < .1 && !e.tgt) cartKick(e, 3.2); else e.speed = Math.min(6, e.speed + 4 * dt); }
+    if (s) e.speed = Math.max(0, e.speed - 7 * dt);
+    if (keys.ShiftLeft || keys.ShiftRight) { cartLeave(); }
+  }
+  let step = e.speed * dt, guard = 8;
+  while (step > 1e-4 && guard-- > 0) {
+    if (!e.tgt && !cartChoose(e)) { e.speed = 0; break; }
+    const dx = e.tgt.x - e.pos.x, dz = e.tgt.z - e.pos.z, dist = Math.hypot(dx, dz);
+    if (dist <= step) {
+      e.pos.x = e.tgt.x; e.pos.z = e.tgt.z; e.rail = e.tgt.rail; step -= dist; const dy = e.tgt.dy; e.tgt = null;
+      const b = getB(Math.floor(e.pos.x), e.rail, Math.floor(e.pos.z));
+      if (isPowRail(b)) e.speed = Math.min(9, e.speed + 5); else e.speed = Math.max(0, e.speed - .35);
+      if (dy > 0) e.speed = Math.max(0, e.speed - 1.2); else if (dy < 0) e.speed = Math.min(9, e.speed + .8);
+      if (e.speed < .15) { e.speed = 0; break; }
+    } else { e.pos.x += dx / dist * step; e.pos.z += dz / dist * step; step = 0; }
+  }
+  const ty = e.tgt ? e.tgt.y : e.rail + .12; e.pos.y += (ty - e.pos.y) * Math.min(1, dt * 10);
+  e.group.position.copy(e.pos); if (e.dx || e.dz) e.group.rotation.y = Math.atan2(-e.dx, -e.dz);
+  if (e.speed > 3 && Math.random() < dt * 8) burst(e.pos.x, e.pos.y, e.pos.z, '#e8e8f0', 1, 1.5, .05);
+  if (rider) { P.pos.set(e.pos.x, e.pos.y + .35, e.pos.z); P.vel.set(0, 0, 0); P.onGround = true; }
+}
+
+/* ---------------- New Year rewards ---------------- */
+save.ny = save.ny || { claimed: {} };
+const NY_START = new Date(2026, 11, 26), NY_DAYS = 14;
+const nyPet = r => (PETS.filter(p => p.r === r)[0] || PETS.filter(p => p.r === 'epic')[0] || PETS[0]).id;
+const NY_REW = [
+  { c: 100 }, { c: 150 }, { ai: 50 }, { c: 200 }, { pet: 'rare' }, { c: 500, eve: 1 }, { c: 1000, pet: 'epic', day1: 1 },
+  { c: 200 }, { ai: 100 }, { c: 250 }, { pet: 'rare' }, { c: 300 }, { ai: 150 }, { c: 500, pet: 'legendary' }
+];
+const nyDate = i => new Date(NY_START.getFullYear(), NY_START.getMonth(), NY_START.getDate() + i);
+const nyKey = d => d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+const nyState = i => { const d = nyDate(i), t = new Date(); t.setHours(0, 0, 0, 0); if (save.ny.claimed[nyKey(d)]) return 'done'; return d <= t ? 'open' : 'locked'; };
+const nyOpenCount = () => NY_REW.filter((_, i) => nyState(i) === 'open').length;
+const nyLabel = r => [r.c ? `🪙 ${r.c}` : '', r.ai ? `⭐ ${r.ai} AI points` : '', r.pet ? `🐾 ${r.pet[0].toUpperCase() + r.pet.slice(1)} pet` : ''].filter(Boolean).join(' + ');
+function nyClaim(i) {
+  if (nyState(i) !== 'open') return; const r = NY_REW[i]; save.ny.claimed[nyKey(nyDate(i))] = 1;
+  if (r.c) save.coins += r.c; if (r.ai) aiGive(r.ai);
+  let msg = '🎆 ' + nyLabel(r); if (r.pet) { const id = nyPet(r.pet), fresh = grantPet(id); msg += fresh ? ` — new pet: ${PETS.find(p => p.id === id).n}!` : ' (you already had it, so it counts as a duplicate)'; }
+  persist(); $('#coinCount').textContent = save.coins; toast(msg, 4000); sfx('win'); nyBadge();
+}
+function nyBadge() { const n = nyOpenCount(), b = $('#nyBadge'); if (b) { b.textContent = n; b.classList.toggle('hidden', !n); } }
+function buildNewYear(body) {
+  const t = new Date(); t.setHours(0, 0, 0, 0);
+  body.innerHTML = `<p class="petinfo">🎆 <b>Happy New Year!</b> A new reward unlocks every day from Dec 26 to Jan 8. Missed a day? You can still claim it later.</p><div class="nygrid">${NY_REW.map((r, i) => {
+    const d = nyDate(i), st = nyState(i); return `<button class="nyday ${st}${r.eve || r.day1 ? ' big' : ''}" data-i="${i}" ${st === 'open' ? '' : 'disabled'}><b>${d.toLocaleDateString('en', { month: 'short', day: 'numeric' })}</b><span>${nyLabel(r)}</span><em>${st === 'done' ? '✅ Claimed' : st === 'open' ? '🎁 Claim!' : '🔒'}</em></button>`;
+  }).join('')}</div>`;
+  body.querySelectorAll('.nyday.open').forEach(b => b.onclick = () => { nyClaim(+b.dataset.i); buildNewYear(body); });
+}
+
+setTimeout(nyBadge, 0);
+
+/* ---------------- Bloxen AI: built-in Script Block helper ---------------- */
+const AI_COST = { write: 20, explain: 10, fix: 15 }, AI_START = 300;
+save.ai = save.ai || { pts: AI_START }; if (typeof save.ai.pts !== 'number') save.ai.pts = AI_START;
+const aiOn = () => !save.aiOff;
+const aiPts = () => save.ai.pts;
+function aiSpend(n) { if (save.ai.pts < n) return false; save.ai.pts -= n; persist(); aiRefresh(); return true; }
+function aiGive(n) { save.ai.pts += n; persist(); aiRefresh(); }
+const AI_NUMW = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twenty: 20, thirty: 30, fifty: 50, hundred: 100 };
+function aiFindItem(text) { // returns [item, qty] for the first known item/block name in the text
+  const w = text.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean);
+  const skip = new Set(['the', 'a', 'an', 'player', 'them', 'me', 'you', 'to', 'some', 'of', 'more']);
+  for (let i = 0; i < w.length; i++) for (const len of [3, 2, 1]) {
+    const parts = w.slice(i, i + len); if (parts.length < len || parts.some(p => skip.has(p))) continue;
+    for (const cand of [parts.join(''), parts.join('').replace(/s$/, '')]) {
+      if (/^\d+$/.test(cand) || ['air'].includes(cand)) continue;
+      const it = scItem(cand); if (it !== null && it !== 0) {
+        let q = 1; for (let j = i - 1; j >= Math.max(0, i - 2); j--) { const v = /^\d+$/.test(w[j]) ? +w[j] : AI_NUMW[w[j]]; if (v) { q = v; break; } }
+        return [it, Math.max(1, Math.min(64, q))];
+      }
+    }
+  }
+  return null;
+}
+function aiWrite(prompt) {
+  const p = ' ' + String(prompt || '').trim().replace(/\s+/g, ' ') + ' ', low = p.toLowerCase(), out = [];
+  let trig = 'click', tn = 0, m;
+  if ((m = low.match(/every (\d+(?:\.\d+)?|a|one|two|three|five|ten|\d+) ?(?:s|sec|secs|second|seconds)?\b/)) && /every/.test(low)) { tn = /^\d/.test(m[1]) ? +m[1] : (AI_NUMW[m[1]] || 1); trig = 'timer'; }
+  else if (/\b(touch|touched|step|steps|stepped|walk|walks|stand|stands|enter|enters|near|run into)\b/.test(low)) trig = 'touch';
+  else if (/\b(start|starts|begin|begins|beginning|game starts|join|joins|spawn)\b/.test(low) && !/\bclick/.test(low)) trig = 'start';
+  const head = trig === 'timer' ? 'on timer ' + Math.max(1, Math.min(3600, tn)) : 'on ' + trig, body = [];
+  if (/\b(only once|once|one time|just once)\b/.test(low) && trig !== 'timer') body.push('once');
+  if ((m = low.match(/cooldown (?:of )?(\d+(?:\.\d+)?)/))) body.push('cooldown ' + Math.min(60, +m[1]));
+  // clauses in order of appearance
+  const clauses = p.split(/\s*(?:,|;|\.|\bthen\b|\band then\b|\bafter that\b|\band\b)\s*(?![^"]*")/i).map(s => s.trim()).filter(Boolean);
+  let sawWin = false, scoreGoal = null;
+  for (let c of clauses) {
+    const lc = c.toLowerCase(); let did = false;
+    if ((m = lc.match(/(?:after|wait|in) (\d+(?:\.\d+)?) ?(?:s|sec|secs|seconds?)\b/)) && !/every/.test(lc)) { body.push('wait ' + Math.min(30, +m[1])); }
+    if ((m = c.match(/\b(?:say|tell(?: them| the player| everyone)?|send (?:a )?(?:chat )?message|message|chat)\b[: ]*["“']?(.+?)["”']?$/i)) && !/\b(win|lose)\b/i.test(m[1].slice(0, 4))) { body.push('say ' + m[1].replace(/^(?:that|saying)\s+/i, '').slice(0, 80)); did = true; }
+    else if ((m = c.match(/\b(?:title|big text|show (?:the )?(?:title|text))\b[: ]*["“']?(.+?)["”']?$/i))) { body.push('title ' + m[1].slice(0, 40)); did = true; }
+    if (!did && /\b(give|gives|get|gets|receive|reward|drop)\b/.test(lc)) { const f = aiFindItem(c.replace(/\b(give|gives|get|gets|receive|reward|drop)\b/i, '')); if (f) { body.push(`give ${typeof f[0] === 'number' ? f[0] : f[0]} ${f[1]}`); did = true; } }
+    if (!did && (m = lc.match(/\b(?:heal|restore|regenerate|recover)\b\D{0,12}(\d+)/))) { body.push('heal ' + Math.min(20, +m[1])); did = true; }
+    else if (!did && /\bheal|full health|restore health\b/.test(lc)) { body.push('heal 20'); did = true; }
+    if (!did && (m = lc.match(/\b(?:damage|hurt|harm|hit)\b\D{0,12}(\d+)/))) { body.push('damage ' + Math.min(20, +m[1])); did = true; }
+    if (!did && (m = lc.match(/\b(?:teleport|tp|send|move|warp)\b[^0-9-]{0,24}(-?\d+)[ ,]+(-?\d+)[ ,]+(-?\d+)/))) { body.push(`tp ${m[1]} ${m[2]} ${m[3]}`); did = true; }
+    if (!did && (m = lc.match(/\b(?:place|set|put|build|spawn|change)\b\s*(?:a |an |the )?([a-z ]+?)\s*(?:block )?(?:at|on|to)\s*(-?\d+)[ ,]+(-?\d+)[ ,]+(-?\d+)/))) { const it = aiFindItem(m[1]) || aiFindItem(m[1] + ' block') || (/\bair|remove|nothing\b/.test(m[1]) ? [0, 1] : null); if (it) { body.push(`setblock ${m[2]} ${m[3]} ${m[4]} ${it[0] === 0 ? 'air' : it[0]}`); did = true; } }
+    if (!did && (m = lc.match(/\b(speed|jump|regen(?:eration)?|fire(?: resistance)?|strength|night(?: vision)?|haste)\b(?:[^0-9]{0,18}(\d+))?/)) && /(effect|potion|boost|give|gain|get|with|speed|jump|haste|strength|regen)/.test(lc) && !/\bnight time|set time|make it night/.test(lc)) {
+      const key = m[1].startsWith('regen') ? 'regen' : m[1].startsWith('fire') ? 'fire' : m[1].startsWith('night') ? 'night' : m[1]; body.push(`effect ${key} ${Math.min(300, +(m[2] || 30))}`); did = true;
+    }
+    if (!did && (m = lc.match(/\b(?:set|make)?\s*(?:the )?(?:time|it)?\s*(?:to )?(day|daytime|sunset|night|nighttime)\b/)) && /\b(time|make it|set)\b/.test(lc)) { body.push('time ' + (m[1].startsWith('day') ? 'day' : m[1].startsWith('night') ? 'night' : 'sunset')); did = true; }
+    if (!did && /\b(play (?:a )?sound|sound|beep|ding)\b/.test(lc)) { body.push('sound ' + (SC_SOUNDS.find(s => lc.includes(s)) || 'coin')); did = true; }
+    if (!did && (m = lc.match(/\b(?:add|plus|increase|count|score)\b\D{0,14}(\d+)?\s*(?:point|points|coin|coins|score)?/)) && /\b(score|point|points|coin|coins|count)\b/.test(lc)) { body.push(`add score ${m[1] || 1}`); did = true; }
+    if ((m = lc.match(/\b(?:score|points|coins)\b[^0-9]{0,18}(\d+)/)) && /\b(reach|reaches|at least|is|gets to|hits|>=)\b/.test(lc) && /\b(win|wins|finish)\b/.test(lc)) scoreGoal = +m[1];
+    if (/\b(win|wins|victory|finish the game|complete the game)\b/.test(lc) && !did) { sawWin = true; const t = (c.match(/win(?:s)?\b[: ]*(?:the game )?(?:with |saying |text )?["“']?(.+?)["”']?$/i) || [])[1]; body.push('win' + (t && t.length > 1 && !/^(the )?game$/i.test(t) ? ' ' + t.slice(0, 50) : ' You win!')); }
+    else if (/\b(lose|game over|die|dies|you lose|defeat)\b/.test(lc) && !did) body.push('lose You lost!');
+  }
+  if (!body.filter(l => !/^(once|cooldown|wait)/.test(l)).length) return { code: null, tip: 'I could not find an action in that. Try: "when clicked, give 5 diamonds and say Nice!" or "every 10 seconds heal 4" or "when touched teleport to 10 20 10".' };
+  if (scoreGoal !== null && sawWin) { const wi = body.findIndex(l => l.startsWith('win')), w = body.splice(wi, 1)[0]; body.push(`if score >= ${scoreGoal}`, '  ' + w, 'end'); }
+  const code = [head, ...body].join('\n'); try { scParse(code); } catch (e) { return { code: null, tip: 'I made some code but it did not pass the check (' + e.message + '). Try describing it a bit differently.' }; }
+  return { code, tip: 'Here is a script for: "' + String(prompt).trim().slice(0, 80) + '". Press Save to use it.' };
+}
+const AI_EXPLAIN = [
+  [/^on click$/, () => 'Runs when a player right-clicks the block.'], [/^on touch$/, () => 'Runs when a player steps on or against the block.'], [/^on start$/, () => 'Runs once when the game begins.'], [/^on timer (\S+)$/, m => `Runs every ${m[1]} seconds.`],
+  [/^once$/, () => 'Only works the first time.'], [/^cooldown (\S+)$/, m => `Waits ${m[1]} seconds before it can run again.`], [/^say (.+)$/, m => `Sends the chat message "${m[1]}".`], [/^title (.+)$/, m => `Shows the big text "${m[1]}".`],
+  [/^give (\S+)(?: (\d+))?$/, m => `Gives the player ${m[2] || 1} × ${(scItem(m[1]) !== null && (typeof scItem(m[1]) === 'number' ? BNAMES[scItem(m[1])] : (ITEMS[scItem(m[1])] || {}).n)) || m[1]}.`], [/^heal (\S+)$/, m => `Heals ${m[1]} health.`], [/^damage (\S+)$/, m => `Hurts the player for ${m[1]}.`],
+  [/^tp (\S+) (\S+) (\S+)$/, m => `Teleports the player to ${m[1]}, ${m[2]}, ${m[3]}.`], [/^setblock (\S+) (\S+) (\S+) (\S+)$/, m => `Places ${m[4]} at ${m[1]}, ${m[2]}, ${m[3]} ("air" removes a block).`], [/^effect (\S+)(?: (\S+))?$/, m => `Gives the ${m[1]} effect for ${m[2] || 30} seconds.`],
+  [/^sound (\S+)$/, m => `Plays the ${m[1]} sound.`], [/^wait (\S+)$/, m => `Waits ${m[1]} seconds.`], [/^time (\S+)$/, m => `Changes the time of day to ${m[1]}.`], [/^set (\S+) (\S+)$/, m => `Sets ${m[1]} to ${m[2]}.`], [/^add (\S+) (\S+)$/, m => `Adds ${m[2]} to ${m[1]}.`],
+  [/^if (.+)$/, m => `Only continues if ${m[1]}.`], [/^else$/, () => 'Otherwise does this instead.'], [/^end$/, () => 'Ends the if/repeat.'], [/^repeat (\S+)$/, m => `Repeats the next commands ${m[1]} times.`], [/^win(?: (.+))?$/, m => `The players win the game${m[1] ? ': "' + m[1] + '"' : ''}.`], [/^lose(?: (.+))?$/, m => `The players lose the game${m[1] ? ': "' + m[1] + '"' : ''}.`]
+];
+function aiExplain(code) {
+  const lines = String(code || '').split('\n').map(t => t.replace(/#.*$/, '').trim()).filter(Boolean); if (!lines.length) return 'The script is empty. Describe what you want and press Write.';
+  return lines.map(l => { const key = l.replace(/^\S+/, w => w.toLowerCase()); let say = 'I am not sure what this does.'; for (const r of AI_EXPLAIN) { const mm = r[0].exec(key); if (mm) { say = r[1](mm); break; } } return '• ' + l + '  →  ' + say; }).join('\n');
+}
+function aiFix(code) {
+  const CMDS = ['on', 'say', 'title', 'give', 'heal', 'damage', 'tp', 'effect', 'setblock', 'sound', 'wait', 'time', 'set', 'add', 'if', 'else', 'end', 'repeat', 'win', 'lose', 'cooldown', 'once'];
+  const lev = (a, b) => { const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; };
+  let lines = String(code || '').split('\n'), notes = [];
+  for (let round = 0; round < 8; round++) {
+    let err = null; try { scParse(lines.join('\n')); } catch (e) { err = e.message; } if (!err) return { code: lines.join('\n'), notes, ok: true };
+    const ln = +(/Line (\d+)/.exec(err) || [])[1]; let fixed = false;
+    if (ln && lines[ln - 1] !== undefined) {
+      const raw = lines[ln - 1], ind = raw.match(/^\s*/)[0], t = raw.trim(), w = t.split(/\s+/)[0].toLowerCase(), rest = t.slice(w.length).trim();
+      const best = CMDS.map(c => [c, lev(w, c)]).sort((a, b) => a[1] - b[1])[0];
+      if (/unknown|not a command|does not know|what is/i.test(err) && best && best[1] > 0 && best[1] <= 2) { lines[ln - 1] = ind + best[0] + (rest ? ' ' + rest : ''); notes.push(`Line ${ln}: "${w}" → "${best[0]}"`); fixed = true; }
+      else if (/needs some text/i.test(err)) { lines[ln - 1] = ind + w + ' Hello!'; notes.push(`Line ${ln}: added some text to "${w}"`); fixed = true; }
+      else if (/needs a number|number/i.test(err) && ['heal', 'damage', 'wait', 'repeat', 'cooldown'].includes(w)) { lines[ln - 1] = ind + w + ' ' + (w === 'wait' || w === 'cooldown' ? 1 : w === 'repeat' ? 3 : 4); notes.push(`Line ${ln}: gave "${w}" a number`); fixed = true; }
+    }
+    if (!fixed && /Trigger must be/i.test(err) && ln && lines[ln - 1] !== undefined) { const t = lines[ln - 1].trim().split(/\s+/), best = ['click', 'touch', 'start', 'timer'].map(c => [c, lev((t[1] || '').toLowerCase(), c)]).sort((a, b) => a[1] - b[1])[0]; if (best[1] <= 2) { lines[ln - 1] = 'on ' + best[0] + (best[0] === 'timer' && t[2] ? ' ' + t[2] : best[0] === 'timer' ? ' 10' : ''); notes.push(`Line ${ln}: trigger "${t[1] || ''}" → "${best[0]}"`); fixed = true; } }
+    if (!fixed && /missing "end"|never closed|expected "end"|unclosed/i.test(err)) { lines.push('end'); notes.push('Added a missing "end" at the bottom'); fixed = true; }
+    if (!fixed && /before any trigger|needs a trigger|outside/i.test(err)) { lines.unshift('on click'); notes.push('Added "on click" at the top'); fixed = true; }
+    if (!fixed) return { code: lines.join('\n'), notes, ok: false, err };
+  }
+  return { code: lines.join('\n'), notes, ok: false, err: 'Too many problems' };
+}
+function aiRefresh() { const el = $('#aiPts'); if (el) el.textContent = save.ai.pts; }
+function aiMount() {
+  const old = $('#aiBox'); if (old) old.remove();
+  const ro = !G.cgBuild; if (!aiOn() || ro) return;
+  const box = document.createElement('div'); box.id = 'aiBox';
+  box.innerHTML = `<div class="ai-h">🤖 <b>Bloxen AI</b> <span class="ai-pts">⭐ <b id="aiPts">${save.ai.pts}</b> points</span></div>
+  <input id="aiIn" maxlength="200" placeholder='Describe it: "when clicked, give 5 diamonds and say Nice!"' autocomplete="off">
+  <div class="ai-b"><button class="btn sm" id="aiWrite">✍️ Write code (${AI_COST.write}⭐)</button><button class="btn sm" id="aiExp">💬 Explain (${AI_COST.explain}⭐)</button><button class="btn sm" id="aiFix">🛠 Fix (${AI_COST.fix}⭐)</button></div>
+  <pre id="aiOut" class="ai-out">Hi! I can write, explain and fix Script Block code. (Built-in helper, no internet needed.)</pre>`;
+  $('#seCode').before(box);
+  const out = t => { $('#aiOut').textContent = t; };
+  const need = n => { if (save.ai.pts < n) { out(`Not enough points: that costs ${n}⭐ and you have ${save.ai.pts}⭐.`); return false; } return true; };
+  $('#aiWrite').onclick = () => {
+    const q = $('#aiIn').value.trim(); if (!q) { out('Tell me what the block should do first.'); return; } if (!need(AI_COST.write)) return;
+    const r = aiWrite(q); if (!r.code) { out(r.tip + '\n(No points used.)'); return; }
+    aiSpend(AI_COST.write); const cur = $('#seCode').value.trim(); $('#seCode').value = cur && !/^on click\nsay Hello from my Script Block!$/.test(cur) ? cur + '\n' + r.code : r.code; out(r.tip + `\n−${AI_COST.write}⭐`);
+  };
+  $('#aiExp').onclick = () => { if (!need(AI_COST.explain)) return; aiSpend(AI_COST.explain); out(aiExplain($('#seCode').value) + `\n−${AI_COST.explain}⭐`); };
+  $('#aiFix').onclick = () => {
+    if (!need(AI_COST.fix)) return; const r = aiFix($('#seCode').value);
+    if (r.ok && !r.notes.length) { out('I checked the code and found no problems. (No points used.)'); return; }
+    if (!r.notes.length) { out('I could not fix it automatically: ' + r.err + '\n(No points used.)'); return; }
+    aiSpend(AI_COST.fix); $('#seCode').value = r.code; out((r.ok ? 'Fixed!' : 'Partly fixed (still: ' + r.err + ')') + '\n' + r.notes.join('\n') + `\n−${AI_COST.fix}⭐`);
+  };
+}
+
+/* ---------------- Live update notice / kick ---------------- */
+const updBanner = document.createElement('div'); updBanner.id = 'updBanner'; updBanner.className = 'hidden'; document.body.appendChild(updBanner);
+const kickScr = document.createElement('div'); kickScr.id = 'kickScr'; kickScr.className = 'hidden';
+kickScr.innerHTML = `<div class="kick-box"><div class="kick-ic">🛠️</div><h2>Bloxen.io is updating</h2><p id="kickMsg"></p><p class="kick-sub" id="kickSub">Trying to reconnect automatically…</p><button class="btn" id="kickOk">OK</button></div>`; document.body.appendChild(kickScr);
+$('#kickOk').onclick = () => kickScr.classList.add('hidden');
+let updEnd = 0, updTimer = null;
+function updTick() { const s = Math.max(0, Math.ceil((updEnd - Date.now()) / 1000)); updBanner.textContent = `⚠️ ${updBanner.dataset.t} (${s}s)`; if (s <= 0) { clearInterval(updTimer); updTimer = null; } }
+function updNotice(secs, text) { updEnd = Date.now() + secs * 1000; updBanner.dataset.t = text || 'Bloxen.io is updating in a minute you will be kicked!'; updBanner.classList.remove('hidden'); clearInterval(updTimer); updTimer = setInterval(updTick, 500); updTick(); chatSys('⚠️ ' + updBanner.dataset.t); sfx('hit'); }
+function updCancel() { clearInterval(updTimer); updTimer = null; updBanner.classList.add('hidden'); toast('✅ The update was cancelled. You can keep playing.', 3500); }
+function updKicked(text) {
+  MP.maint = true; clearInterval(updTimer); updTimer = null; updBanner.classList.add('hidden');
+  if (G.state === 'playing' && MP.room) { quitToMenu(); }
+  $('#kickMsg').textContent = text || 'You were kicked because Bloxen.io is updating. You can join back when it is done.'; $('#kickSub').textContent = 'Trying to reconnect automatically…'; kickScr.classList.remove('hidden');
+}
+function updBack() { MP.maint = false; if (!kickScr.classList.contains('hidden')) { kickScr.classList.add('hidden'); toast('✅ Bloxen.io is back! You are connected again.', 4000); } }
+
 /* ---------------- 99 Nights in the Forest ---------------- */
 const NT = { on: false, kids: [], fuel: 0 }, NT_CAMP = { x: 48, z: 48 }, NT_CYCLE = 75, NT_GOAL = 99, NT_KIDS = ['Timmy', 'Lily', 'Sam', 'Mia'], NT_SKINS = ['rookie', 'neko', 'frost', 'wizard'];
 const NT_FUEL = { 4: 18, 7: 7, 5: 2, 19: 2, 22: 2, stick: 3, coal: 30 };
@@ -3718,7 +4027,7 @@ const SC_SOUNDS = ['coin', 'hit', 'win', 'jump', 'place', 'eat', 'swing'];
 const scKey = (x, y, z) => x + ',' + y + ',' + z;
 function scItem(w) {
   w = String(w || '').toLowerCase().replace(/[^a-z0-9]/g, ''); if (!w) return null; if (w === 'air') return 0;
-  if (/^\d+$/.test(w)) { const n = +w; return n >= 1 && n <= 97 && n !== 97 && (BNAMES[n] || BLOCKS[n]) ? n : null; }
+  if (/^\d+$/.test(w)) { const n = +w; return n >= 1 && n <= 138 && n !== 97 && (BNAMES[n] || BLOCKS[n]) ? n : null; }
   for (const k in ITEMS) if (k.toLowerCase() === w || String(ITEMS[k].n).toLowerCase().replace(/[^a-z0-9]/g, '') === w) return k;
   for (const id in BNAMES) if (+id !== 97 && String(BNAMES[id]).toLowerCase().replace(/[^a-z0-9]/g, '') === w) return +id;
   return null;
@@ -3828,7 +4137,7 @@ function scOpen(x, y, z, isNew) {
   if (!sc) { sc = { x, y, z, code: 'on click\nsay Hello from my Script Block!', prog: null }; G.cgScripts.set(k, sc); }
   scCur = sc; const ro = !G.cgBuild; $('#seCode').value = sc.code; $('#seCode').readOnly = ro; $('#seTitle').textContent = `Script Block (${x}, ${y}, ${z})${ro ? ' — read only' : ''}`; $('#seErr').textContent = '';
   $('#seSave').style.display = $('#seDel').style.display = $('#seShowRow').style.display = ro ? 'none' : ''; $('#seShow').checked = !!G.cgShow;
-  scEd.classList.remove('hidden'); G.scriptOpen = true; G.paused = true; mouse.left = mouse.right = false; if (!IS_TOUCH) document.exitPointerLock(); setTimeout(() => $('#seCode').focus(), 50);
+  scEd.classList.remove('hidden'); G.scriptOpen = true; G.paused = true; mouse.left = mouse.right = false; if (!IS_TOUCH) document.exitPointerLock(); aiMount(); setTimeout(() => $('#seCode').focus(), 50);
 }
 function scClose() { scEd.classList.add('hidden'); G.scriptOpen = false; G.paused = false; scCur = null; if (!IS_TOUCH && G.state === 'playing') { try { const r = canvas.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (e) {} } }
 $('#seCancel').onclick = () => { if (scCur && G.cgBuild && !scCur.prog && !scCur.saved) { const k = scKey(scCur.x, scCur.y, scCur.z); /* keep the default script */ } scClose(); };
