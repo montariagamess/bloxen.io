@@ -496,6 +496,7 @@ wss.on('connection', (ws, req) => {
         if (me.joined) return;
         const name = cleanName(m.name), key = String(m.key || '').slice(0, 64), token = String(m.token || '').slice(0, 96), k = normName(name);
         if (!validName(name)) return deny('Invalid username (3–16 letters, numbers, spaces or _).');
+        if (MAINT.on && !isOwnerName(name) && !(table[k] && table[k].ranks.includes('developer'))) { me.denied = true; send(me, { t: 'maintenance', text: MAINT_TEXT }); clearTimeout(me.timer); me.timer = setTimeout(() => ws.close(), 3000); return; }
         let ranks = [], created = false;
         if (isOwnerName(name)) {
           if (!OWNER_KEY || !safeEq(key, OWNER_KEY)) return deny('That username is reserved for the Montaria Games owner. Enter the owner key or choose another name.');
@@ -514,7 +515,7 @@ wss.on('connection', (ws, req) => {
         accounts[k].name = name; saveDb();
         me.name = name; me.k = k; me.acct = accounts[k]; me.ranks = ranks; me.joined = true; clearTimeout(me.timer);
         let skin = String(m.skin || 'rookie').replace(/[^a-z0-9_]/gi, '').slice(0, 20) || 'rookie'; if (VERIFIED_SKINS.includes(skin) && !ranks.includes('verified')) skin = 'rookie'; me.skin = skin;
-        byName.set(k, me); send(me, youMsg(me, newToken)); presence(me, true); return;
+        byName.set(k, me); send(me, youMsg(me, newToken)); presence(me, true); if (MAINT.timer) send(me, { t: 'update_notice', secs: Math.max(1, Math.round((MAINT.at - Date.now()) / 1000)), text: MAINT_NOTICE }); return;
       }
 
       /* ---- allowed before join: login via linked account ---- */
@@ -584,7 +585,7 @@ wss.on('connection', (ws, req) => {
       if (m.t === 'p') { if (![m.x, m.y, m.z, m.yaw].every(Number.isFinite)) return; me.pos = { x: m.x, y: m.y, z: m.z }; bcastRoom(me, { t: 'p', id: me.id, x: m.x, y: m.y, z: m.z, yaw: m.yaw }); }
       else if (m.t === 'b') {
         if (me.room.sw && me.stage !== 'game') return;
-        if (![m.x, m.y, m.z, m.id].every(Number.isInteger) || m.y < 0 || m.y >= 64 || m.id < 0 || m.id > 127 || Math.abs(m.x) > 100000 || Math.abs(m.z) > 100000) return;
+        if (![m.x, m.y, m.z, m.id].every(Number.isInteger) || m.y < 0 || m.y >= 64 || m.id < 0 || m.id > 255 || Math.abs(m.x) > 100000 || Math.abs(m.z) > 100000) return;
         if (me.room.edits.size < 100000) me.room.edits.set(`${m.x},${m.y},${m.z}`, m.id);
         bcastRoom(me, { t: 'b', x: m.x, y: m.y, z: m.z, id: m.id });
       } else if (m.t === 'chat') {
@@ -607,9 +608,24 @@ function setOnlineRanks(k) {
   const c = byName.get(k); if (!c) return; c.ranks = table[k] ? table[k].ranks.slice() : [];
   send(c, { t: 'rank', id: c.id, ranks: c.ranks }); bcastRoom(c, { t: 'rank', id: c.id, ranks: c.ranks }); presence(c, true);
 }
+const MAINT = { on: false, timer: null, at: 0 }, MAINT_NOTICE = 'Bloxen.io is updating in a minute you will be kicked!', MAINT_TEXT = 'Bloxen.io is updating. You can join back once the update is done.';
+const canUpdate = me => me.ranks.includes('owner') || me.ranks.includes('developer');
+function bcastAll(m) { for (const c of byName.values()) send(c, m); }
+function updateCmd(me, arg, reply) {
+  if (arg === 'cancel') { if (!MAINT.timer && !MAINT.on) return reply('No update is running.'); clearTimeout(MAINT.timer); MAINT.timer = null; MAINT.on = false; bcastAll({ t: 'update_cancel' }); return reply('Update cancelled.'); }
+  if (arg === 'done') { if (!MAINT.on) return reply('The server is not in update mode.'); MAINT.on = false; return reply('Update finished. Players can join again.'); }
+  if (MAINT.timer || MAINT.on) return reply('An update is already running. Use /update done or /update cancel.');
+  MAINT.at = Date.now() + 60000; bcastAll({ t: 'update_notice', secs: 60, text: MAINT_NOTICE });
+  MAINT.timer = setTimeout(() => {
+    MAINT.timer = null; MAINT.on = true;
+    for (const c of [...byName.values()]) { if (canUpdate(c)) { send(c, { t: 'sys', text: 'Everyone else was kicked. Type /update done when the update is finished.' }); continue; } send(c, { t: 'kicked', text: MAINT_TEXT }); setTimeout(() => { try { c.ws.close(); } catch (e) { } }, 400); }
+  }, 60000);
+  reply('Update countdown started: everyone is kicked in 60 seconds. /update cancel stops it, /update done lets players back in.');
+}
 function command(me, text) {
   const reply = t => send(me, { t: 'sys', text: t });
   const parts = text.slice(1).trim().split(/\s+/), cmd = (parts.shift() || '').toLowerCase();
+  if (cmd === 'update') return canUpdate(me) ? updateCmd(me, (parts[0] || '').toLowerCase(), reply) : reply('Only the Owner or a Developer can use /update.');
   if (!['rank', 'unrank', 'ranks', 'rankkey'].includes(cmd)) return reply('Unknown command. Owner commands: /rank <user> <rank>, /unrank <user> [rank], /ranks, /rankkey <user>');
   if (!me.ranks.includes('owner')) return reply('Only the Owner can use that command.');
   if (cmd === 'ranks') { const rows = Object.values(table).map(e => `${e.name}: ${e.ranks.join(', ')}`); return reply(rows.length ? 'Ranks: ' + rows.join(' | ') : 'No ranks given yet.'); }
