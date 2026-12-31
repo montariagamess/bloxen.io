@@ -389,3 +389,26 @@ table.keys td:first-child { white-space: nowrap; font-weight: bold; color: #6bff
 .ntbar { position: relative; width: min(340px, 80vw); height: 18px; margin: 6px auto 0; border-radius: 9px; background: rgba(0,0,0,.6); border: 2px solid #5a3a1c; overflow: hidden; }
 .ntbar i { position: absolute; left: 0; top: 0; bottom: 0; transition: width .25s; }
 .ntbar em { position: absolute; inset: 0; text-align: center; font-style: normal; font-size: 13px; line-height: 14px; font-weight: 700; text-shadow: 0 1px 2px #000; }
+
+/* ---------- New Year rewards ---------- */
+.nygrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; margin-top: 8px; }
+.nyday { display: flex; flex-direction: column; gap: 3px; align-items: center; padding: 8px 6px; border-radius: 10px; border: 2px solid rgba(255,255,255,.18); background: rgba(255,255,255,.06); color: #fff; font-family: inherit; font-size: 14px; cursor: pointer; min-height: 84px; }
+.nyday b { font-size: 15px; } .nyday span { font-size: 13px; opacity: .9; text-align: center; } .nyday em { font-style: normal; font-size: 13px; margin-top: auto; }
+.nyday.open { border-color: #ffd23a; background: linear-gradient(180deg, rgba(255,210,58,.28), rgba(255,120,40,.18)); box-shadow: 0 0 12px rgba(255,210,58,.45); animation: nyPulse 1.4s ease-in-out infinite; }
+.nyday.done { opacity: .55; border-color: #4aff7a; } .nyday.locked { opacity: .45; cursor: default; } .nyday.big { grid-column: span 1; border-width: 3px; }
+@keyframes nyPulse { 50% { transform: scale(1.04); } }
+/* ---------- Bloxen AI ---------- */
+#aiBox { margin: 6px 0; padding: 8px; border-radius: 10px; background: rgba(60,120,255,.12); border: 1px solid rgba(110,160,255,.45); }
+#aiBox .ai-h { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 16px; }
+#aiBox .ai-pts { font-size: 14px; background: rgba(0,0,0,.35); padding: 2px 8px; border-radius: 999px; }
+#aiIn { width: 100%; padding: 8px; border-radius: 8px; border: 1px solid rgba(255,255,255,.25); background: rgba(0,0,0,.45); color: #fff; font: inherit; font-size: 15px; user-select: text; }
+#aiBox .ai-b { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
+.ai-out { white-space: pre-wrap; font-size: 13px; max-height: 120px; overflow: auto; background: rgba(0,0,0,.4); padding: 6px; border-radius: 8px; user-select: text; font-family: ui-monospace, Menlo, monospace; }
+/* ---------- Update notice ---------- */
+#updBanner { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 120; background: linear-gradient(90deg, #b3202a, #e07a1a); color: #fff; padding: 10px 18px; border-radius: 999px; font-weight: 700; font-size: 18px; box-shadow: 0 4px 18px rgba(0,0,0,.55); max-width: 94vw; text-align: center; animation: nyPulse 1.2s ease-in-out infinite; pointer-events: none; }
+#kickScr { position: fixed; inset: 0; z-index: 130; background: rgba(5,8,20,.92); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.kick-box { text-align: center; max-width: 420px; } .kick-ic { font-size: 56px; } .kick-box h2 { margin: 6px 0 10px; } .kick-box p { margin: 6px 0; font-size: 18px; } .kick-sub { opacity: .75; font-size: 15px !important; margin-bottom: 14px !important; }
+/* ---------- Bedwars team picker ---------- */
+#bwPick { position: fixed; inset: 0; z-index: 90; background: rgba(5,8,20,.8); display: flex; align-items: center; justify-content: center; padding: 14px; }
+.bwbox { background: #0d1530; border: 2px solid #d62a2a; border-radius: 16px; padding: 16px 18px; text-align: center; max-width: 560px; } .bwbox h3 { font-size: 26px; } .bwbox p { opacity: .8; margin: 4px 0 12px; }
+.bwopts { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-bottom: 12px; } .bwopts .btn { display: flex; flex-direction: column; gap: 2px; min-width: 150px; font-size: 20px; } .bwopts small { font-size: 13px; opacity: .8; }
